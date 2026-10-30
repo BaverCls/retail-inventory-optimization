@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+.eggs/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Node and local tool caches
+node_modules/
+.npm-cache/
+.pip-cache/
+.vite/
+*.tsbuildinfo
+coverage/
+*.log
+
+# Local environment / credentials (safe examples may be tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Editor / OS local files
+.idea/
+.vscode/
+.vs/
+*.user
+*.suo
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Datasets are opt-in; keep ownership directories
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
