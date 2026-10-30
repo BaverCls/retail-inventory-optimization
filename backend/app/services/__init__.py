@@ -1,1 +1,1 @@
-"""Reserved CENG-1 application services; no analytical algorithms belong here."""
+"""Reserved CENG-1 application orchestration and data-preparation services."""

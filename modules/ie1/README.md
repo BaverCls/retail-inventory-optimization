@@ -1,15 +1,21 @@
-# IE-1 module
+# IE-1 methodology and evaluation
 
-Owner: IE-1. Reserved for forecasting, forecasting-related exploratory analysis,
-assortment/shelf-capacity optimization, and replenishment planning.
+IE-1 leads problem definition, literature review, demand forecasting methodology,
+and forecasting evaluation under finalized Progress Report No. 1.
+Holt-Winters Exponential Smoothing and Gradient Boosting are the proposed methods;
+**CENG-1 implements them** according to the agreed IE methodology.
 
-No algorithms, dependencies, or public payloads are supplied by this skeleton.
-Holt-Winters / Gradient Boosting, Greedy / Dynamic Programming, and `(s,S)` are
-proposal topics, not implemented or finalized choices here.
+Use this area primarily for IE-1 contributions, methodology notes, evaluation
+requirements, and supporting artifacts. It is a responsibility boundary, not a
+requirement that every forecasting implementation file live here. Internal
+organization and supporting work may adapt to dataset/model needs by agreement.
 
-Before integration, confirm [the IE-1 contract](../../docs/contracts/ie1-contract.md)
-with CENG-1 and CENG-2. Keep implementation, dependencies, tests, and module
-documentation here. Choose Python packaging/import names with the module owner.
-Expose a public interface; CENG-1 adapts it in
-`backend/app/integrations/`. Do not import FastAPI routes or modify another
-student's private implementation. Invocation and persistence remain **TBD**.
+Coordinate prepared data, chronological splitting/leakage prevention, MAPE/MASE
+handling, model settings, inputs/outputs, and evaluation with CENG-1. Share
+approved outputs with IE-2 planning and CENG-2 analytical integration through
+documented public interfaces; avoid unnecessary rewrites of others' work.
+
+See [methodology](../../docs/methodology.md),
+[literature review](../../docs/literature-review.md), and the pending
+[IE-1 contract](../../docs/contracts/ie1-contract.md). Do not infer unresolved
+parameters or finalize shared structures without owner/consumer coordination.

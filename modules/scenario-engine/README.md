@@ -1,32 +1,28 @@
-# CENG-2 scenario engine
+# Optional scenario work
 
-Owner: CENG-2. Reserved for scenarios, historical replay, simulation, parameter
-sweeps, experiment/run registry, optional caching, comparison, and a related
-planner/comparison interface if assigned. The interface and simulation rules
-remain **TBD** in [the CENG-2 contract](../../docs/contracts/ceng2-contract.md).
+Status: Preserved optional / secondary / experimental work, subject to team
+reconfirmation. This directory retains the earlier scenario-engine workspace;
+it is **not CENG-2's definitive primary assignment** under finalized Progress
+Report No. 1.
 
-## Migrating an existing implementation
+CENG-2's core responsibilities are LLM-assisted analytics, Text-to-SQL,
+system integration, and testing. Its main implementation placement is coordinated
+with the team; this task does not move code or create a new runtime layout.
 
-1. Clone the shared repository after the team publishes it, then create your own
-   branch. This bootstrap does not initialize a remote or create a commit.
-2. Copy/adapt existing code into this directory, preserving its internal layout
-   where possible. A rewrite is not required.
-3. Add module-local dependencies (`pyproject.toml` or the existing dependency
-   format), tests, usage instructions, and environment examples without secrets.
-4. Agree a stable public entry point and input/output, error, invocation, and data
-   access requirements with CENG-1 and relevant IE owners. Update the contract.
-5. Keep simulation logic independent of FastAPI, CENG-1 routes, UI, and database
-   internals. Expose the existing implementation through a thin wrapper if useful.
-6. Validate the public contract with module tests. CENG-1 implements the adapter
-   in `backend/app/integrations/scenario.py`, replacing an agreed mock if present.
+Existing local scenario code may still be migrated here if the team retains
+scenario analysis. Preserve its internal structure, dependencies, and tests where
+possible; no rewrite is required. Possible replay/simulation, sweeps, caching,
+experiment management, and comparison remain optional scope rather than core
+deliverables. The existing frontend Scenario Analysis page is retained as a
+saved-fixture prototype and does not run a simulation.
 
-`scenario-engine` is the ownership directory, not a Python import statement.
-CENG-2 chooses its distribution/import package (or justified REST boundary).
-Use package installation/public entry points rather than `sys.path` changes or
-imports of private implementation files. Keep dependencies separate until
-runtime compatibility is confirmed; do not inject them into the backend blindly.
+Follow [migration guidance](MIGRATION.md). Confirm optional scope/ownership first,
+then agree public interfaces and data access with the relevant contributors.
+Internal structure may evolve; integrate through documented contracts/adapters
+and avoid duplicate analytical logic or tight coupling to routes/database models.
 
-Public signatures, persistence, run fields, metrics, replay rules, initial
-inventory, lead times, stockouts, replenishment behavior, sweep execution, and
-planner/comparison UI integration all remain **TBD**. CENG-1 must not duplicate
-the engine to compensate for incomplete integration.
+See the [CENG-2 contract](../../docs/contracts/ceng2-contract.md),
+[system overview](../../docs/architecture/system-overview.md), and
+[core roadmap](../../docs/planning/ceng1-roadmap.md). Optional scenario decisions
+must not block the core data, forecasting, optimization, replenishment, and
+LLM/system integration work.

@@ -1,55 +1,67 @@
 # IE-2 Integration Contract
 
-Status: Pending
+Status: Pending — interface details require owner/consumer confirmation.
 
-Owner: IE-2. CENG-1 supplies agreed data access and a platform adapter.
-The analyst primarily interprets existing structured results. It must not
-independently forecast, optimize, or perform inventory actions unless project
-requirements explicitly change.
+Aligned to finalized Progress Report No. 1. IE-2 leads assortment optimization
+formulation, inventory replenishment planning, and operational performance
+analysis. CENG-1 implements the agreed Greedy/Dynamic Programming Knapsack methods
+and supporting replenishment logic when required by IE-2's design. Full
+replenishment ownership does not transfer to CENG-1.
 
-## LLM Analyst
+## Assortment optimization
 
 | Item | Agreement |
 | --- | --- |
 | Input | TBD |
 | Output | TBD |
 | Invocation method | TBD |
-| Data access method | TBD |
-| Required database tables/views | TBD |
-| Structured output format | TBD |
-| LLM provider | TBD |
+| Persistence requirements | TBD |
+| CENG-2 requirements | TBD |
 
-## Lost Sales
+The agreed methodological basis is capacity-constrained Knapsack, comparing
+Greedy and Dynamic Programming by objective value, capacity utilization, and
+computational performance. Exact formulation, coefficients, capacity units,
+input structures, and discretization remain subject to IE-2 confirmation.
 
-| Item | Agreement |
-| --- | --- |
-| Definition | TBD |
-| Calculation owner | TBD |
-| Persistence | TBD |
-
-## Dead Stock
+## Replenishment
 
 | Item | Agreement |
 | --- | --- |
-| Definition | TBD |
-| Calculation owner | TBD |
-| Persistence | TBD |
+| Input | TBD |
+| Output | TBD |
+| Invocation method | TBD |
+| Persistence requirements | TBD |
+| CENG-2 requirements | TBD |
 
-## Text-to-SQL
+The policy family is `(s,S)`. Exact formulas and parameter rules for reorder
+point `s`, order-up-to level `S`, lead times, costs, safety stock, service level,
+estimated lost sales, and replenishment timing remain **TBD** with IE-2.
 
-| Item | Agreement |
-| --- | --- |
-| Enabled | TBD |
-| Allowed database access | TBD |
-| Reporting views | TBD |
+## Operational definitions
 
-## Open Decisions
+IE-2 leads operational interpretation; exact calculation responsibilities and
+interfaces are coordinated with CENG-1 and CENG-2. The following pending items
+are preserved from the initial skeleton without adopting its old LLM ownership.
 
-- Decision Required: exact input/output structures and invocation/error behavior?
-- Decision Required: data access method, permitted scope, and reporting views?
-- Decision Required: lost-sales and dead-stock definitions and calculation owners?
-- Decision Required: whether Text-to-SQL is needed and how access is constrained?
-- Decision Required: provider, credentials, result persistence, and UI needs?
+| Item | Lost sales | Dead stock |
+| --- | --- | --- |
+| Definition | TBD | TBD |
+| Calculation owner | TBD | TBD |
+| Persistence | TBD | TBD |
 
-No LLM is called, no SQL is generated, and no database access is granted by this
-document. All unresolved items remain **TBD** pending owner confirmation.
+Distinguish observed sales/inventory, derived estimates, and assumed parameters.
+Neither a mock screen nor an unprofiled dataset field settles these definitions.
+
+## Related responsibilities and open decisions
+
+LLM/Text-to-SQL is now documented in [the CENG-2 contract](ceng2-contract.md),
+not assigned to IE-2. See [methodology](../methodology.md) for confirmed scope.
+
+- Confirm the mathematical/operational details and required data with IE-2.
+- Confirm input/output, invocation, errors, persistence, and consumers before
+  implementing cross-module interfaces.
+- Confirm operational metrics, calculation assignment, and how assumptions are
+  recorded and interpreted in reports and the analyst.
+
+This document does not finalize a schema, prescribe numeric parameters, or
+implement any optimization/replenishment behavior.

@@ -3,16 +3,21 @@
 A university Interdisciplinary Project developing a decision-support system for
 a small retail point. The planned system combines historical sales data with
 demand forecasting, shelf-constrained assortment and replenishment planning,
-scenario analysis, and an LLM analytics assistant.
+and an LLM analytics assistant.
+
+The finalized Progress Report No. 1 defines an academic, reproducible prototype
+for one retail location and approximately 20–30 products. Scenario analysis is
+optional supporting work; practical feasibility takes priority over production
+deployment or a complex interface.
 
 ## Team responsibilities
 
 | Team member | Responsibility |
 | --- | --- |
-| CENG-1 | Common database, data pipeline, backend/REST API, main dashboard, reporting, integration adapters |
-| IE-1 | Demand forecasting, assortment/shelf optimization, replenishment planning |
-| IE-2 | LLM analyst and natural-language analytics |
-| CENG-2 | Scenario engine, historical replay/simulation, parameter sweeps, experiment registry and comparison |
+| IE-1 | Problem definition, literature review, forecasting methodology and evaluation |
+| IE-2 | Assortment formulation, replenishment planning, operational performance analysis |
+| CENG-1 | Preprocessing, implementation of agreed forecasting/optimization methods, database management, supporting backend/frontend |
+| CENG-2 | LLM-assisted analytics, Text-to-SQL, system integration and testing |
 
 ## Technology stack
 
@@ -23,20 +28,20 @@ scenario analysis, and an LLM analytics assistant.
 
 ## Architecture
 
-The repository is a modular monorepo with a shared platform and independently
-owned analytical modules. Integration uses explicit contracts and adapters so
-module internals can evolve independently. Temporary mock adapters are planned
-once contracts are agreed, allowing platform work to continue before real
-providers are available. See the [system overview](docs/architecture/system-overview.md).
+The modular monorepo separates IE methodology/formulation, CENG-1 software
+implementation and data storage, and CENG-2 analytical integration. Documented
+contracts and adapters connect these contributions to the existing dashboard.
+Mock outputs support interface development while real components are pending.
+See the [system overview](docs/architecture/system-overview.md).
 
 ## Repository structure
 
 ```text
 backend/                  FastAPI application and backend tests
-frontend/                 React application shell and placeholder pages
-modules/ie1/              Forecasting and planning module area
-modules/ie2/              LLM analytics module area
-modules/scenario-engine/  Scenario engine module area
+frontend/                 React dashboard prototype with six mock-data screens
+modules/ie1/              Forecasting methodology and evaluation contributions
+modules/ie2/              Assortment/replenishment formulation and analysis
+modules/scenario-engine/  Preserved optional scenario work and migration guidance
 data/                     Raw and processed dataset locations
 docs/                     Architecture, contracts, database, API, decisions
 scripts/                  Reserved for shared development and data scripts
@@ -45,19 +50,26 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository currently provides an application skeleton:
+The repository currently provides a backend skeleton and a frontend prototype:
 
 - The backend implements `GET /health`, returning `{"status":"ok"}`, with an
   automated test. This checks process liveness only.
-- The frontend includes navigation, a backend-health indicator, and placeholder
-  pages for Overview, Products / Inventory, Forecast, Assortment & Replenishment,
-  and AI Analyst. Final presentation will follow Google Stitch designs.
+- The frontend implements the six design-reference screens: Overview,
+  Products & Inventory, Demand Forecast, Assortment & Replenishment,
+  Scenario Analysis (optional), and AI Analyst. Shared navigation, responsive layouts,
+  charts, tables, and local interactions use frontend-only demo data.
+- Frontend fixtures and TypeScript view models do not define API contracts,
+  database fields, a final dataset, or domain rules. The UI runs without the
+  backend; analytical calculations and real integrations remain pending.
 - Database connectivity, data ingestion, and analytical modules are not yet
   implemented or integrated.
 
-Dataset selection, product scope, the database schema, module contracts, and
-domain definitions remain pending team agreement. Details are tracked in
-[open decisions](docs/decisions/open-decisions.md).
+The leading dataset is the Conlon & Mortimer replication package, with
+`pos_id == 9561` as the current focus. Its reported fields and final data
+dictionary require direct profiling. Forecasting will compare Holt-Winters and
+Gradient Boosting; assortment will compare Greedy and Dynamic Programming
+Knapsack under IE formulation; replenishment uses an `(s,S)` policy whose exact
+rules remain pending IE-2 confirmation. These methods are not implemented yet.
 
 ## Getting started
 
@@ -93,7 +105,7 @@ npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Use `npm` instead of `npm.cmd` on macOS/Linux.
-Keep the backend running for the health indicator.
+The frontend demo works independently of the backend.
 
 ### Validation
 
@@ -108,12 +120,17 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 
 ## Documentation
 
+- [Methodology](docs/methodology.md) and [literature review](docs/literature-review.md)
+- [Implementation status](docs/planning/status.md) and [CENG-1 roadmap](docs/planning/ceng1-roadmap.md)
 - [System overview](docs/architecture/system-overview.md) and [architectural principles](docs/architecture/principles.md)
 - Integration contracts: [IE-1](docs/contracts/ie1-contract.md), [IE-2](docs/contracts/ie2-contract.md), [CENG-2](docs/contracts/ceng2-contract.md)
 - [Database concepts](docs/database/schema.md) and [data workflow](data/README.md)
 - [API design](docs/api/api-design.md)
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
-- Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [CENG-2 migration](modules/scenario-engine/README.md)
+- Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 
-The next development step is to confirm module contracts and the dataset with
-the team before implementing domain-specific functionality.
+Next: profile the identified dataset, agree preprocessing/data structures, then
+build the pipeline/database, forecasting and optimization implementations,
+replenishment support, API/data integration, and CENG-2 integration before final
+evaluation. Keep `main` stable and use feature branches for isolated development;
+the [roadmap](docs/planning/ceng1-roadmap.md) describes the sequence and handoffs.

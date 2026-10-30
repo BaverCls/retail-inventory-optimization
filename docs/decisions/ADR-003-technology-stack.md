@@ -16,8 +16,10 @@ invocation choices remain provisional pending requirements.
 
 Python supports direct integration with analytical and AI components. FastAPI
 provides a small HTTP boundary with typed schemas and API documentation. React,
-Vite, and TypeScript support a replaceable presentation layer for later Stitch
-designs. PostgreSQL provides the intended common relational data store.
+Vite, and TypeScript support the existing six-screen mock frontend as a
+replaceable results/demonstration interface. PostgreSQL provides the intended
+common relational data store. Finalized Progress Report No. 1 changes role/work
+priorities, not these technology choices.
 
 ## Consequences
 

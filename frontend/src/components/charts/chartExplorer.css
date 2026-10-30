@@ -1,0 +1,226 @@
+.chart-explorer {
+  min-width: 0;
+}
+.chart-explorer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.chart-series-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chart-series-button,
+.chart-table-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f8fe;
+  border: 1px solid #e2e9f5;
+  color: #354963;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  min-height: 30px;
+}
+.chart-series-button i,
+.chart-exact-values i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.chart-series-button.is-hidden {
+  color: #7e8899;
+  background: #fff;
+  border-style: dashed;
+  text-decoration: line-through;
+}
+.chart-series-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.chart-table-toggle {
+  margin-left: auto;
+  background: white;
+  color: var(--blue);
+}
+.chart-point-inspector {
+  padding: 11px 12px;
+  background: #f4f7fd;
+  border: 1px solid #e7edf7;
+  border-radius: 7px;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.chart-point-navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.chart-point-navigation > label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #5c6d85;
+}
+.chart-point-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.chart-point-controls select {
+  border: 1px solid #dce5f4;
+  background: white;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #203750;
+  max-width: 240px;
+  min-width: 110px;
+  min-height: 32px;
+}
+.chart-point-counter {
+  font-size: 9px;
+  color: #76849a;
+  white-space: nowrap;
+}
+.chart-exact-values {
+  display: flex;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  margin: 0;
+  min-width: 0;
+}
+.chart-exact-values > div {
+  min-width: 0;
+}
+.chart-exact-values dt {
+  font-size: 9px;
+  color: #62728a;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-exact-values dd {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 650;
+  color: #1c344e;
+  font-variant-numeric: tabular-nums;
+}
+.chart-inspection-hint {
+  font-size: 9px;
+  color: #738198;
+  line-height: 1.5;
+  margin: 6px 1px 0;
+}
+.chart-values-panel {
+  margin-top: 12px;
+  border: 1px solid #e5ebf6;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.chart-values-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 10px;
+}
+.chart-values-heading .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-values-panel .table-scroll {
+  max-height: 280px;
+  overflow: auto;
+  position: relative;
+}
+.chart-values-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.chart-values-table th,
+.chart-values-table td {
+  padding: 9px 12px;
+}
+.chart-values-table tbody th {
+  background: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+  border-bottom: 1px solid #edf1f8;
+  font-size: 11px;
+  font-weight: 500;
+}
+.chart-values-table tbody button {
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  text-align: left;
+  padding: 3px 0;
+  min-height: 26px;
+}
+.chart-values-table tbody button[aria-pressed="true"] {
+  font-weight: 700;
+}
+.chart-frame .recharts-surface {
+  cursor: crosshair;
+}
+.chart-frame .recharts-tooltip-wrapper {
+  z-index: 5;
+}
+.chart-frame {
+  position: relative;
+}
+@media (max-width: 700px) {
+  .chart-point-inspector {
+    padding: 10px;
+    gap: 10px;
+  }
+  .chart-point-navigation {
+    width: 100%;
+  }
+  .chart-point-controls {
+    flex: 1;
+  }
+  .chart-point-controls select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .chart-exact-values {
+    gap: 10px 18px;
+  }
+  .chart-values-heading {
+    align-items: flex-start;
+  }
+  .chart-values-table {
+    min-width: 300px;
+  }
+  .chart-point-controls .icon-button {
+    min-width: 30px;
+  }
+  .chart-series-button,
+  .chart-table-toggle {
+    min-height: 34px;
+  }
+  .chart-inspection-hint {
+    font-size: 10px;
+  }
+}
