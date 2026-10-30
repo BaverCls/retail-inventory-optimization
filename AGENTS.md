@@ -2,11 +2,18 @@
 
 ## Role boundaries
 
-- The primary developer is CENG-1: common database, pipeline, backend/API,
-  main dashboard, reporting, and integration adapters.
-- IE-1 owns forecasting, assortment/shelf optimization, and replenishment.
-- IE-2 owns the LLM analyst and natural-language analytics.
-- CENG-2 owns simulation/replay, scenarios, sweeps, experiments, and comparison.
+- CENG-1 primarily owns `backend/`, `frontend/`, `data/`, and system integration:
+  common database, pipeline, backend/API, main dashboard, reporting, and adapters.
+- IE-1 primarily works in `modules/ie1/`: forecasting, assortment/shelf
+  optimization, and replenishment.
+- IE-2 primarily works in `modules/ie2/`: LLM analyst and natural-language analytics.
+- CENG-2 primarily works in `modules/scenario-engine/`: simulation/replay,
+  scenarios, sweeps, experiments, and comparison.
+- These directories define responsibility boundaries, not rigid technical
+  restrictions. Coordinate changes spanning ownership areas with affected owners.
+- Module owners may adapt internal organization, local data representations,
+  and implementation to their dataset/model needs while preserving agreed public
+  contracts and respecting unresolved domain decisions.
 - Preserve these boundaries. Do not implement another student's domain module
   unless explicitly instructed. Do not duplicate analytical logic in mocks or UI.
 
@@ -15,7 +22,10 @@
 - Never invent inventory rules, data columns, business parameters, or defaults.
 - `TBD` and `Decision Required` mean unresolved; recommendations are not decisions.
 - `docs/contracts/` is the integration source of truth. Update the applicable
-  document with any public contract change; coordinate changes with consumers.
+  document with any public contract change.
+- Coordinate changes to shared contracts, common data structures, and cross-module
+  interfaces with affected owners and consumers before making them. Update the
+  relevant documentation and validation alongside agreed changes.
 - Keep pending contracts pending until owners confirm them. Do not infer fields.
 - Distinguish observed, assumed, simulated, and mock data explicitly.
 
@@ -39,4 +49,6 @@
 - Keep large/raw data out of Git; never manually modify source dataset files.
 - CENG-2 may migrate existing code into `modules/scenario-engine/`. Preserve
   its implementation where possible and integrate with an adapter, not a rewrite.
+- Preserve other students' existing implementations as well; do not unnecessarily
+  rewrite their modules. Shared integration uses documented contracts and adapters.
 - Do not create commits, remotes, pushes, or deployment as part of this bootstrap.
