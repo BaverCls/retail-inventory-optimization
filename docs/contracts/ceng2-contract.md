@@ -1,8 +1,62 @@
 # CENG-2 Integration Contract
 
-Status: Pending
+Status: Pending — interface details require owner/consumer confirmation.
 
-## Scenario Engine
+Aligned to finalized Progress Report No. 1. CENG-2 owns the LLM-assisted analytical
+component, Text-to-SQL implementation, system integration, and testing. CENG-1
+provides prepared data, agreed analytical implementations, database management,
+and supporting software connections. CENG-2's core implementation location is
+coordinated with the team; this document does not mandate a new directory/service.
+
+## LLM analyst
+
+The analyst is read-only, explanatory, and non-autonomous. It may query approved
+structured sales, forecast, optimization, and planning results and summarize or
+explain them. It must not calculate forecasts, solve optimization models, or
+autonomously change inventory decisions.
+
+| Item | Agreement |
+| --- | --- |
+| Input | TBD |
+| Output | TBD |
+| Invocation method | TBD |
+| Data access method | TBD |
+| Required database tables/views | TBD |
+| Structured output format | TBD |
+| LLM provider | TBD |
+
+## Text-to-SQL
+
+Text-to-SQL is included in the finalized methodological scope, not an undecided
+feature. Its implementation and final interface remain pending.
+
+| Item | Agreement |
+| --- | --- |
+| Allowed database access | Read-only requirement; exact mechanism/scope TBD |
+| Reporting views | TBD |
+
+No database access is granted and no query-control mechanism is implemented by
+this document. Agree permitted data/views, query validation, failure behavior,
+and result handling with CENG-1 before connecting the analyst.
+
+## System integration and testing
+
+CENG-2 leads final integration/testing with component support from CENG-1 and
+methodology/evaluation contributions from IE-1 and IE-2. Public interfaces,
+shared data structures, and acceptance criteria must be coordinated before
+changes. Preserve working frontend/backend/tests and use documented contracts
+and adapters rather than rewriting other students' contributions.
+
+## Optional / secondary scenario work
+
+The following sections preserve prior planning. They are **not core commitments**
+of the finalized report and do not define CENG-2's primary assignment. Their
+continuation, ownership, scope, and integration require team reconfirmation.
+The existing `/scenarios` page remains a saved-fixture prototype, not a simulator.
+Existing local scenario code may be migrated to `modules/scenario-engine/` with
+minimal changes if retained; see [migration guidance](../../modules/scenario-engine/MIGRATION.md).
+
+### Scenario engine
 
 | Item | Agreement |
 | --- | --- |
@@ -11,7 +65,7 @@ Status: Pending
 | Invocation method | TBD |
 | Data source | TBD |
 
-## Historical Replay Rules
+### Historical replay rules
 
 | Item | Agreement |
 | --- | --- |
@@ -21,7 +75,7 @@ Status: Pending
 | Stockout behavior | TBD |
 | Replenishment behavior | TBD |
 
-## Scenario Metrics
+### Scenario metrics
 
 | Item | Agreement |
 | --- | --- |
@@ -31,43 +85,25 @@ Status: Pending
 | Average inventory | TBD |
 | Profit/cost metrics | TBD |
 
-Metric definitions, calculation responsibilities, units, and persistence remain
-**TBD**. Names here do not prescribe formulas.
-
-## Experiment Registry
+### Experiment registry and parameter sweep
 
 | Item | Agreement |
 | --- | --- |
-| Persistence | TBD |
+| Registry persistence | TBD |
 | Required fields | TBD |
-
-## Parameter Sweep
-
-| Item | Agreement |
-| --- | --- |
-| Parameters | TBD |
+| Sweep parameters | TBD |
 | Execution strategy | TBD |
+| Main dashboard integration | TBD |
 
-## Main Dashboard Integration
+These names prescribe no formulas, schemas, or execution rules. If retained,
+coordinate operational definitions with IE-2 and avoid duplicating simulation
+logic or coupling internals directly to routes/database models.
 
-TBD. Planner/comparison UI ownership and whether scenario results appear in the
-main dashboard require explicit agreement with CENG-2. No scenario route is
-implemented in the initial frontend.
+## Core open decisions
 
-## CENG-2 Ownership
+- Final analyst input/output, invocation, error behavior, provider, and packaging.
+- Permitted data/views, read-only access/query controls, and result persistence.
+- Component handoffs and system-level evaluation/test acceptance criteria.
 
-**CENG-2 owns the internal simulation logic. CENG-1 must not duplicate it.**
-CENG-2 also owns replay, sweeps, experiment registry, comparison, and optional
-result caching. CENG-1 owns the adapter to its agreed public interface.
-
-Existing code may be migrated into `modules/scenario-engine/` without a rewrite.
-See the [migration guide](../../modules/scenario-engine/README.md). Do not couple
-the engine to FastAPI routes or CENG-1 database internals.
-
-## Open Decisions
-
-- Decision Required: public interface, packaging, invocation, failures, and versions?
-- Decision Required: replay inputs/rules and integration with IE-1 outputs?
-- Decision Required: metric definitions and their relationship to IE-2 analytics?
-- Decision Required: run/result persistence, optional caching, and sweep execution?
-- Decision Required: planner/comparison UI ownership and main dashboard integration?
+Optional scenario questions do not block the core data/forecasting/optimization,
+replenishment, and LLM integration roadmap.

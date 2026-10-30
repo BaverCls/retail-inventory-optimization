@@ -10,7 +10,14 @@ integration contracts, an understandable Git workflow, and a final demonstration
 ## Decision
 
 Use a modular monorepo: CENG-1 owns `backend/`, `frontend/`, and the common data
-and documentation areas; IE-1, IE-2, and CENG-2 own their directories in `modules/`.
+infrastructure; `modules/ie1/` and `modules/ie2/` support their respective
+methodology/formulation contributions. CENG-1 also implements agreed analytical
+methods; CENG-2 owns LLM/Text-to-SQL, system integration, and testing.
+
+Responsibility descriptions are aligned to finalized Progress Report No. 1;
+the monorepo decision is unchanged. Keep `modules/scenario-engine/` as preserved
+optional work, not CENG-2's definitive core workspace. Analytical/LLM packaging
+locations can be coordinated without restructuring this repository now.
 
 ## Reasons
 

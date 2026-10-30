@@ -1,101 +1,107 @@
 # System overview
 
-Status: Initial skeleton. Primary platform owner: CENG-1.
+Aligned to finalized Progress Report No. 1 as summarized in the realignment brief.
+The existing modular monorepo, FastAPI skeleton, React prototype, and planned
+PostgreSQL stack are retained. This is a reproducible academic prototype for one
+retail location and approximately 20–30 products, not a production deployment.
 
-The project is a decision-support system for a single retail point. The proposal
-suggests approximately 20–30 products; the final product scope is **TBD**, not a
-fixed limit. The dataset, domain fields, analytical contracts, and business rules
-are also **TBD**.
-
-## Conceptual flow
+## Conceptual workflow
 
 ```text
-Retail dataset
+Retail dataset (leading source: Conlon & Mortimer)
       |
-CENG-1 reproducible data pipeline (future)
+CENG-1 data preprocessing
       |
-PostgreSQL (planned; schema TBD)
+PostgreSQL / prepared data
       |
-CENG-1 FastAPI backend / application services
-      |-- adapter --> IE-1: forecasting, assortment, replenishment
-      |-- adapter --> IE-2: LLM analysis and explanations
-      |-- adapter --> CENG-2: scenarios, replay, experiments
+CENG-1 forecast implementation (IE-1 methodology/evaluation)
       |
-React dashboard
+CENG-1 optimization implementation (IE-2 formulation)
+      |
+IE-2 replenishment formulation / planning (CENG-1 technical support as agreed)
+      |
+Structured analytical outputs
+      |
+CENG-2 LLM / Text-to-SQL integration and system testing
+      |
+Dashboard / final system
 ```
 
-This diagram is conceptual, not a deployment or mandatory HTTP-call diagram.
-Prefer direct Python integration in the same runtime where appropriate; use
-REST/JSON only when an explicit service boundary is useful. Invocation methods
-remain **TBD** in the contracts. No service topology is committed here.
+This is a conceptual collaboration/data flow, not a compulsory runtime order or
+deployment topology. Modules may operate independently through public contracts.
+Prefer direct Python integration where appropriate; REST/JSON remains an option
+when an explicit service boundary is useful. Invocation details remain **TBD**.
 
-## Ownership and layers
+## Responsibilities and existing workspaces
 
-| Area | Owner | Responsibility |
-| --- | --- | --- |
-| `backend/`, `frontend/`, `data/`, shared `docs/` | CENG-1 | Common database, ingestion, API, main dashboard, reporting, integration |
-| `modules/ie1/` | IE-1 | Forecasting, assortment/shelf optimization, replenishment |
-| `modules/ie2/` | IE-2 | LLM analyst, natural-language analytics, possible Text-to-SQL |
-| `modules/scenario-engine/` | CENG-2 | Scenarios, historical replay, simulation, sweeps, experiments/comparison |
+| Contributor / area | Responsibility |
+| --- | --- |
+| IE-1; `modules/ie1/` | Problem definition, literature review, forecasting methodology/evaluation |
+| IE-2; `modules/ie2/` | Assortment formulation, replenishment planning, operational analysis |
+| CENG-1; existing `backend/`, `frontend/`, `data/` and coordinated analytical implementation locations | Preprocessing, agreed forecasting/optimization software, database management, supporting infrastructure/results interface |
+| CENG-2; main LLM implementation placement to be coordinated | LLM analytics, Text-to-SQL, system integration and testing |
+| Existing `modules/scenario-engine/` and `/scenarios` prototype | Preserved optional/secondary scenario work; not CENG-2's definitive core assignment |
 
-Backend routes handle HTTP; schemas describe confirmed request/response shapes;
-services hold CENG-1 application logic; models/db reserve persistence concerns;
-integrations translate agreed contracts to module public interfaces. Services
-must never import another student's implementation internals.
+Directories identify responsibility areas, not rigid technical restrictions or
+new service boundaries. Module owners may adapt internal structure and local
+representations to dataset/model needs while preserving agreed interfaces.
+No directory is moved or new analytical runtime layout finalized in this task.
 
-Currently only `GET /health` is implemented. The database is not connected and no
-domain persistence models, ingestion transformations, business APIs, or analytical
-algorithms exist. Reserved package locations are intentionally empty of domain
-logic. Health reports process liveness, not database or module readiness.
+CENG-1 implements IE-agreed mathematical methods rather than redefining them.
+IE-2 retains replenishment planning; CENG-1 supports its agreed technical design.
+CENG-2 owns LLM implementation and final integration/testing, with component-level
+support from CENG-1 and the IE contributors.
 
-## Contract-first integration
+## Layers and contracts
 
-1. The module owner supplies/approves inputs, outputs, invocation, failures, and
-   data/persistence requirements.
-2. Update the applicable document in `docs/contracts/` together with the owner.
-3. Implement a clearly labeled mock against that agreed contract if needed.
-   Mocks return explicit placeholders, never invented analytical calculations.
-4. Build CENG-1 services/API and UI against that contract and provider interface.
-5. Add a real adapter and validate the contract; switch providers at the
-   composition boundary without changing routes or presentation.
+HTTP routes remain thin, schemas describe confirmed shapes, services orchestrate
+application behavior, and models/db reserve persistence concerns. Analytical
+implementations remain modular and independent of route/UI presentation.
+Adapters connect agreed public interfaces rather than importing private internals.
 
-Integration files reserve adapter locations only. Callable domain providers and
-mock payloads are deferred because their input/output contracts are **TBD**.
-Do not treat a placeholder file as a completed contract or integration.
+1. Confirm IE methodology/formulation, data requirements, and public interfaces
+   with the relevant owners and consumers.
+2. Update [contract documents](../contracts/) before or alongside agreed changes.
+3. Implement modular CENG-1 analytics and supporting data/persistence components;
+   use explicit placeholders where an agreed dependency is still unavailable.
+4. Validate real/mock providers against their agreed interfaces, without fake
+   analytical algorithms hidden inside mocks.
+5. CENG-2 integrates structured outputs into its read-only analyst and leads
+   system integration/testing; connect approved outputs to the existing frontend.
 
-For CENG-2, first migrate the owner's existing code into
-`modules/scenario-engine/`, preserving its internal organization where possible.
-Validate its public contract, then implement the CENG-1 adapter. See the
-[migration guide](../../modules/scenario-engine/README.md). Its distribution name
-and import path remain owner decisions; the directory's hyphen is not a Python
-import path. CENG-1 must not import that path directly or rewrite the engine.
+Current adapter files reserve locations only; no domain payload, provider, or
+business API contract is finalized by them or by frontend view models.
 
-## Data workflow
+## Data and persistence
 
-```text
-Dataset selected -> profiling -> agreed common data schema -> database schema
--> reproducible data pipeline -> PostgreSQL
-```
+Profile the reported `vv_snacks.parquet`, `vvi_all.parquet`, and
+`product_data.parquet` files and verify `pos_id == 9561` before approving the data
+dictionary. Then agree common data structures -> reproducible preprocessing ->
+reviewed PostgreSQL schema/loading -> validation of counts and relationships.
 
-The future pipeline is source data -> validation -> cleaning -> transformation /
-aggregation -> processed data -> PostgreSQL. Preserve originals in `data/raw/`;
-write generated outputs to `data/processed/`. Dataset selection precedes
-dataset-specific transformations. Separate observed, assumed, simulated, and mock
-data explicitly; provenance format is **TBD**.
+Preserve raw originals; separate observed data, derived/model outputs, and
+explicit operational assumptions. Database categories support products, sales,
+prepared data, forecasts, optimization outputs, and relevant planning results;
+actual tables/fields depend on profiling and integration requirements.
+See [data guidance](../../data/README.md) and [database concepts](../database/schema.md).
 
-## Frontend and Stitch
+## Existing frontend and optional scenarios
 
-React Router owns route definitions, `AppShell` owns navigation/layout, page
-components own replaceable presentation, and `src/api/` owns HTTP access. The
-current pages are structural placeholders. Later: Google Stitch designs -> page
-presentation -> existing shell/routing -> approved API integration.
+The six-screen React prototype is supporting demonstration infrastructure with
+separate mock fixtures and responsive components. It is not a live analytical
+system. Preserve pages, routing, charts, tests, and reusable components; replace
+fixtures with agreed API/data loaders outside presentation as outputs stabilize.
+Visual polish or new pages are not current priorities.
 
-The development and local preview servers proxy `/api/health` to FastAPI's
-`/health`. This proxy is local tooling, not a new backend endpoint. No deployment
-or production proxy configuration is supplied. Scenario UI ownership and its
-integration into the dashboard require agreement with CENG-2.
+The retained health client and Vite `/api/health` proxy are local tooling and are
+not mounted by the current demo. Backend `GET /health` reports liveness only;
+no domain APIs or database connection currently exist.
 
-## Open decisions
+Scenario Analysis and `modules/scenario-engine/` remain optional/experimental.
+Existing local scenario code may be migrated with minimal changes if the team
+reconfirms its use; preserve working tests and use a documented adapter. See
+[the optional migration guide](../../modules/scenario-engine/MIGRATION.md).
+Do not require scenario simulation, sweeps, or experiments for core completion.
 
-See [the decision register](../decisions/open-decisions.md) and the
-[architectural principles](principles.md). Recommendations are not decisions.
+See [methodology](../methodology.md), [principles](principles.md),
+[status](../planning/status.md), and [roadmap](../planning/ceng1-roadmap.md).

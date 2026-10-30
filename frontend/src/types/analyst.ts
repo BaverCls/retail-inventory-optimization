@@ -1,6 +1,6 @@
 import type { Product, Tone } from "./viewModels";
 
-// Replaceable screen data, not an IE-2 response contract.
+// Replaceable screen data, not a CENG-2 LLM/Text-to-SQL response contract.
 export type AnalystView = "stockout" | "forecast" | "sales" | "lostSales";
 export interface AnalystResult {
   id: AnalystView;

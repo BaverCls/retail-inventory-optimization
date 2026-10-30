@@ -1,4 +1,4 @@
-// Local presentation fixtures; CENG-2 owns the eventual experiment contract.
+// Optional scenario presentation fixtures; any experiment contract needs team reconfirmation.
 export interface ScenarioConfiguration {
   assortment: string;
   reorderPoint: string;

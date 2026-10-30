@@ -4,6 +4,13 @@ React + Vite + TypeScript dashboard using the six final design references in
 [`docs/design/mockups/`](../docs/design/mockups/). The screens use real React
 components, charts, and tables; reference screenshots are not application assets.
 
+Under finalized Progress Report No. 1, this frontend is supporting infrastructure
+for results display and academic demonstration. Preserve useful screens and
+components while prioritizing data and analytical implementation. Scenario
+Analysis is optional/secondary/experimental, subject to team reconfirmation;
+it is not a mandatory core deliverable. No new pages or visual expansion are
+required by the [current roadmap](../docs/planning/ceng1-roadmap.md).
+
 ## Run and validate
 
 Use Node 20.19+ on the 20.x line, or Node 22.12+, with npm. From `frontend/`
@@ -114,13 +121,17 @@ module readiness when real integration is added.
 - `lucide-react` supplies consistent, individually imported interface icons.
 - React, React Router, Vite, and TypeScript remain the existing application stack.
 
-CENG-1 owns this unified frontend. IE-1 retains forecasting, assortment, and
-replenishment logic; IE-2 retains analyst/LLM logic; CENG-2 retains simulation,
-scenario comparison, sweeps, and experiment logic. The scenario screen is a modular
-visual prototype for later CENG-2 integration, not an engine implementation.
+CENG-1 maintains this supporting frontend and implements preprocessing, agreed
+forecasting/optimization methods, and database management. IE-1 leads forecasting
+methodology/evaluation; IE-2 leads assortment formulation, replenishment planning,
+and operational analysis. CENG-2 owns LLM/Text-to-SQL, final system integration,
+and testing. The scenario screen is preserved optional prototype UI, not an engine
+implementation or CENG-2's definitive main responsibility.
 
-Relevant future integration needs remain **TBD**: dataset and product scope;
-confirmed module inputs/outputs and invocation; metric definitions and units;
+The leading dataset is Conlon & Mortimer, targeting `pos_id == 9561` and roughly
+20–30 products; its dictionary and exact subset require profiling. Relevant
+integration details remain **TBD**: confirmed inputs/outputs and invocation;
+metric definitions and units;
 data provenance and freshness; failure/loading behavior; and scenario/analyst
 result persistence. [`docs/contracts/`](../docs/contracts/) remains the integration
 source of truth. No pending contract or domain decision is resolved by these

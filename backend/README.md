@@ -28,11 +28,23 @@ API documentation is at `/docs`. Health means process liveness only.
 | `core/` | Future environment/configuration handling |
 | `integrations/` | Reserved forecast, assortment, replenishment, LLM, scenario adapters |
 
+Under finalized Progress Report No. 1, CENG-1 also implements preprocessing and
+the agreed forecasting/optimization methods, with modular analytical software
+kept separate from routes and presentation. IE-1 defines/evaluates forecasting
+methodology; IE-2 formulates assortment and owns replenishment planning. CENG-2
+owns LLM/Text-to-SQL, final system integration, and testing. Supporting adapters
+do not transfer these methodological or integration responsibilities.
+The scenario adapter location is preserved optional work, not a core dependency.
+
 Reserved packages have no domain behavior. PostgreSQL, an ORM, migrations,
 environment loading, and external providers are deliberately not initialized.
 `.env.example` documents future placeholders; the current app reads no secrets.
 Do not add business endpoints, database columns, or callable mock payloads before
 the relevant [contracts](../docs/contracts/) are confirmed.
+
+Next work follows [the CENG-1 roadmap](../docs/planning/ceng1-roadmap.md): profile
+the identified dataset, then build preparation/database and analytical software
+before finalizing business APIs. No algorithms are added in this realignment task.
 
 Runtime dependencies and test extras live in `pyproject.toml`. Run dependencies
 through the project virtual environment; module owners keep analytical

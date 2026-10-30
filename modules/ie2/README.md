@@ -1,13 +1,25 @@
-# IE-2 module
+# IE-2 formulation and operational analysis
 
-Owner: IE-2. Reserved for the LLM analyst, natural-language analytics, and possible
-Text-to-SQL. No provider is selected and no provider call is implemented.
+IE-2 leads assortment optimization formulation, inventory replenishment planning,
+and operational performance analysis under finalized Progress Report No. 1.
+The methodological basis is capacity-constrained Knapsack (Greedy / Dynamic
+Programming comparison) and an `(s,S)` inventory policy.
 
-The analyst primarily explains existing structured results. Independent
-forecasting, optimization, and inventory actions are outside its current role.
-Lost-sales and dead-stock definitions/calculation ownership remain **TBD**.
+CENG-1 implements the agreed optimization methods and may supply supporting
+replenishment software when required. IE-2 retains mathematical/operational
+formulation and replenishment-planning ownership. CENG-2, rather than IE-2, owns
+LLM-assisted analytics, Text-to-SQL, system integration, and testing.
 
-Confirm [the IE-2 contract](../../docs/contracts/ie2-contract.md) before implementing
-platform access. Keep module dependencies, tests, and documentation here; expose
-a public interface for the CENG-1 adapter. Do not couple the module to FastAPI
-routes or assume database tables, views, unrestricted SQL, or credentials.
+Use this area primarily for IE-2 formulations, operational definitions, analysis,
+and supporting artifacts. Internal organization may adapt to dataset/model needs;
+directories are responsibility boundaries, not rigid technical restrictions.
+Coordinate shared data and interfaces before changes and preserve others' work.
+
+Exact objectives, capacity/profit inputs, parameter formulas, safety stock,
+service-level/lost-sales/dead-stock definitions, inputs/outputs, and persistence
+remain pending confirmation. Do not turn mock screen values or reported dataset
+fields into mathematical rules.
+
+See [methodology](../../docs/methodology.md) and the pending
+[IE-2 contract](../../docs/contracts/ie2-contract.md). Expose agreed contributions
+through documented contracts/adapters rather than private implementation imports.

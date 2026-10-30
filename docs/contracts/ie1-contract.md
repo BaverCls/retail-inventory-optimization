@@ -1,11 +1,13 @@
 # IE-1 Integration Contract
 
-Status: Pending
+Status: Pending — interface details require owner/consumer confirmation.
 
-Owner: IE-1. CENG-1 owns platform adapters; CENG-2 may consume agreed outputs.
-Possible algorithms mentioned in the proposal are not selected implementations.
+Aligned to finalized Progress Report No. 1. IE-1 leads problem definition,
+literature review, forecasting methodology, and forecasting evaluation. CENG-1
+implements Holt-Winters and Gradient Boosting according to the agreed methodology;
+CENG-2 integrates approved structured outputs into the analytical interface.
 
-## Demand Forecasting
+## Demand forecasting
 
 | Item | Agreement |
 | --- | --- |
@@ -16,36 +18,27 @@ Possible algorithms mentioned in the proposal are not selected implementations.
 | Persistence requirements | TBD |
 | Dashboard requirements | TBD |
 
-## Assortment Optimization
+Chronological splitting, leakage prevention, MAPE and MASE are methodological
+requirements. Exact inputs, horizon, aggregation, settings, evaluation windows,
+scaling/baseline and zero/low-demand handling remain subject to IE-1 confirmation.
+See [methodology](../methodology.md); no payload or algorithm implementation is
+defined by this document.
 
-| Item | Agreement |
-| --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Persistence requirements | TBD |
-| CENG-2 requirements | TBD |
+## Related responsibilities
 
-## Replenishment
+Assortment and replenishment formulation/planning belong to IE-2; their pending
+interface sections are now in [the IE-2 contract](ie2-contract.md). LLM/Text-to-SQL
+and final integration/testing belong to [CENG-2](ceng2-contract.md). This corrects
+the initial skeleton's ownership split without finalizing any API schema.
 
-| Item | Agreement |
-| --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Persistence requirements | TBD |
-| CENG-2 requirements | TBD |
+## Open decisions
 
-## Open Decisions
+- Confirm prepared input/output structures, identifiers, units, time granularity,
+  validation, and handling of incomplete/assumed data after dataset profiling.
+- Confirm forecasting settings and evaluation details with IE-1 and CENG-1.
+- Confirm invocation, errors/versioning, persistence, and consumer requirements
+  with CENG-1, IE-2 planning, and CENG-2 analytical integration.
 
-- Decision Required: which dataset and product scope can IE-1 support?
-- Decision Required: exact input/output shapes, identifiers, units, time
-  granularity, and validation for each operation?
-- Decision Required: invocation, error handling, and version compatibility?
-- Decision Required: which outputs need common persistence and reporting?
-- Decision Required: which outputs and parameters does CENG-2 need?
-- Decision Required: who confirms algorithms and analytical evaluation criteria?
-
-**Do not infer missing contract fields from general inventory-management
-knowledge. Wait for IE-1 confirmation.** No domain provider, mock result, or
-business endpoint is defined by this pending document.
+Do not infer unresolved domain fields or evaluation defaults. Method selection
+does not make its detailed contract final. No mock payload or business endpoint
+is established here.

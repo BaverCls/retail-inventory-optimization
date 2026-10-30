@@ -4,8 +4,11 @@ Status: Accepted
 
 ## Context
 
-CENG-1 must develop the platform while IE-1, IE-2, and CENG-2 develop independently.
-Their current inputs, outputs, and invocation requirements are pending.
+CENG-1 implements the data layer and IE-agreed forecasting/optimization software
+while IE-1 defines/evaluates forecasting methodology, IE-2 formulates assortment
+and replenishment planning, and CENG-2 develops LLM/Text-to-SQL and leads final
+integration/testing. Responsibilities follow finalized Progress Report No. 1;
+the contract/adapter strategy is unchanged. Detailed interfaces remain pending.
 
 ## Decision
 
