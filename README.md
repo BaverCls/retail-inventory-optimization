@@ -33,7 +33,7 @@ providers are available. See the [system overview](docs/architecture/system-over
 
 ```text
 backend/                  FastAPI application and backend tests
-frontend/                 React application shell and placeholder pages
+frontend/                 React dashboard prototype with six mock-data screens
 modules/ie1/              Forecasting and planning module area
 modules/ie2/              LLM analytics module area
 modules/scenario-engine/  Scenario engine module area
@@ -45,13 +45,17 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository currently provides an application skeleton:
+The repository currently provides a backend skeleton and a frontend prototype:
 
 - The backend implements `GET /health`, returning `{"status":"ok"}`, with an
   automated test. This checks process liveness only.
-- The frontend includes navigation, a backend-health indicator, and placeholder
-  pages for Overview, Products / Inventory, Forecast, Assortment & Replenishment,
-  and AI Analyst. Final presentation will follow Google Stitch designs.
+- The frontend implements the six design-reference screens: Overview,
+  Products & Inventory, Demand Forecast, Assortment & Replenishment,
+  Scenario Analysis, and AI Analyst. Shared navigation, responsive layouts,
+  charts, tables, and local interactions use frontend-only demo data.
+- Frontend fixtures and TypeScript view models do not define API contracts,
+  database fields, a final dataset, or domain rules. The UI runs without the
+  backend; analytical calculations and real integrations remain pending.
 - Database connectivity, data ingestion, and analytical modules are not yet
   implemented or integrated.
 
@@ -93,7 +97,7 @@ npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Use `npm` instead of `npm.cmd` on macOS/Linux.
-Keep the backend running for the health indicator.
+The frontend demo works independently of the backend.
 
 ### Validation
 
