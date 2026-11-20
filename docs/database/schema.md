@@ -37,11 +37,29 @@ then import the workbook. The loader replaces the dedicated dataset in one
 transaction and checks counts before committing. PostgreSQL serializes concurrent
 imports, and each API response reads a single repeatable snapshot.
 
+## Forecast results
+
+Revision `0002_weekly_forecasting` adds four tables.
+
+| Table | Primary key | Purpose |
+| --- | --- | --- |
+| `forecast_runs` | `run_id` | UUID, UTC execution time, anchor week, horizon, holdout, and versioned run settings |
+| `forecast_products` | `(run_id, product_id)` | Source coverage, input fingerprint, split cutoff, naive scale, and model preference |
+| `forecast_models` | `(run_id, product_id, model)` | Evaluation and future fit settings, outcomes, reasons, and nullable MAPE/MASE |
+| `forecast_values` | `(run_id, product_id, model, kind, week_start)` | Nonnegative fractional estimates and historical actuals for evaluation rows only |
+
+Run, product-result, and model foreign keys make the stored predictions
+traceable. The product/run index supports recent-result lookup. A deferred
+catalog foreign key allows the existing atomic reload to replace and restore
+product IDs while preserving saved runs. Removing a referenced product ID
+fails the reload at commit. The forecasting service and canonical loader
+coordinate on the products table to keep the source snapshot consistent.
+See [weekly forecasting](../forecasting.md) for the run protocol.
+
 ## Later analytical results
 
-Forecast inputs can use product-week history, with censoring and sparse-coverage
-handling to be confirmed by IE-1. Recorded slot capacities, unit prices, costs,
-and stock support IE-2's review of inputs. Future forecasting, assortment, and
-replenishment outputs require agreed contracts, persistence needs and writers.
+Recorded slot capacities, unit prices, costs, and stock support IE-2's review
+of inputs. Assortment and replenishment outputs require agreed contracts,
+persistence needs and writers.
 Operational assumptions and CENG-2 read access to approved analytical results
 remain TBD in the [integration contracts](../contracts/).

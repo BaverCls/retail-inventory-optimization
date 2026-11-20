@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError
 
+from app.api.forecast import router as forecast_router
 from app.api.health import router as health_router
 from app.api.retail import router as retail_router
 from app.core.config import DatabaseConfigurationError
@@ -13,6 +14,7 @@ from app.core.config import DatabaseConfigurationError
 app = FastAPI(title="Retail Decision Support — CENG-1", version="0.1.0")
 app.include_router(health_router)
 app.include_router(retail_router)
+app.include_router(forecast_router)
 logger = logging.getLogger(__name__)
 
 

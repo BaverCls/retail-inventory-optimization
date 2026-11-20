@@ -14,9 +14,21 @@
   dated stock observations, and historical weekly sales. `/health` still
   reports process liveness independently of the database.
 
-Migration, repeat ingestion, counts, and read API responses were verified in
-an isolated local PostgreSQL 18 cluster. See the [backend setup](../../backend/README.md)
+Migration, repeat ingestion, counts, and read API responses were verified on
+Supabase and in an isolated local PostgreSQL 18 cluster. See the [backend setup](../../backend/README.md)
 for reproduction and the separate automated suite.
+
+## CENG-1 forecasting implementation
+
+Holt-Winters and Gradient Boosting use canonical weekly sales and a chronological
+holdout. The CLI persists fit configurations, evaluations, and separate future
+series. The forecast API serves those saved runs. Live Supabase validation at
+revision `0002_weekly_forecasting` verified 49 product results, 98 model results,
+688 holdout points, and 188 future points. Five products had insufficient
+history. Holt-Winters reported two evaluation convergence failures and one
+future-refit convergence failure. The
+[forecasting guide](../forecasting.md) documents the prototype choices for IE-1
+review, with the shared analytical contract still pending.
 
 ## Frontend prototype
 

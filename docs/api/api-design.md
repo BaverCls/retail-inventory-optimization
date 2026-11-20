@@ -37,11 +37,29 @@ Unknown products return HTTP 404. Invalid query or path parameters return 422.
 Missing database configuration and connection failures return 503. A schema
 error requires checking the applied migration.
 
+## Forecasting API
+
+These routes read completed runs created by the [forecasting CLI](../forecasting.md).
+
+| Route | Response |
+| --- | --- |
+| `GET /api/v1/forecasts` | Latest saved summary per product, including ineligible products |
+| `GET /api/v1/forecasts/{product_id}` | Run settings, input coverage, train/test dates, preference, and both model outcomes |
+| `GET /api/v1/forecasts/{product_id}/evaluation` | Dated holdout predictions with actuals and model metrics |
+| `GET /api/v1/forecasts/{product_id}/future` | Dated predictions beyond the run's anchor week with null actuals |
+
+Product routes default to the latest run for that product and accept an optional
+`run_id` UUID. An unknown product or unavailable run returns 404. An invalid
+ID format returns 422. A saved result with insufficient history, an inactive
+product, or a model failure returns the available status and series, which may
+be empty. These are prototype CENG-1 read endpoints. Shared analytical interfaces
+remain subject to owner and consumer review.
+
 ## Integration scope
 
 The frontend continues to use its own mock data. Future API consumption will
-adapt real values into its presentation models. Forecast, assortment, and
-replenishment result APIs are planned after those implementations and their
+adapt real values into its presentation models. Assortment and replenishment
+result APIs are planned after those implementations and their
 [IE-1](../contracts/ie1-contract.md) and [IE-2](../contracts/ie2-contract.md)
 contracts are confirmed. [CENG-2](../contracts/ceng2-contract.md) retains the
 LLM/Text-to-SQL and final system integration responsibilities.

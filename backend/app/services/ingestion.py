@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import DatabaseConfigurationError
 from app.db.session import get_engine
-from app.models.retail import Base, Visit
+from app.models.retail import Product, SlotVisit, Visit, WeeklyProductSale
 from app.services.preprocessing import Dataset, prepare_dataset
 from app.services.workbook import DEFAULT_SOURCE, WorkbookError, read_workbook
 
@@ -26,7 +26,8 @@ class DatabaseLoadError(RuntimeError):
 
 def load_dataset(engine: Engine, dataset: Dataset) -> dict[str, int]:
     rows_by_table = dataset.tables
-    tables = Base.metadata.sorted_tables
+    # Forecast runs are independent of canonical snapshot replacement.
+    tables = (Product.__table__, Visit.__table__, SlotVisit.__table__, WeeklyProductSale.__table__)
     with engine.begin() as connection:
         if connection.dialect.name == "postgresql":
             # Serialize snapshot imports while allowing existing readers to finish.

@@ -21,8 +21,11 @@ CENG-2 integrates approved structured outputs into the analytical interface.
 Chronological splitting, leakage prevention, MAPE and MASE are methodological
 requirements. Exact inputs, horizon, aggregation, settings, evaluation windows,
 scaling/baseline and zero/low-demand handling remain subject to IE-1 confirmation.
-See [methodology](../methodology.md); no payload or algorithm implementation is
-defined by this document.
+See [methodology](../methodology.md). The CENG-1 prototype now runs the approved
+model families on canonical weekly sales and exposes persisted results through
+its [forecasting read API](../api/api-design.md#forecasting-api). Its
+[implementation settings](../forecasting.md) are review inputs. The interface
+agreements in this contract remain pending with IE-1 and consumers.
 
 ## Related responsibilities
 
@@ -39,6 +42,5 @@ the initial skeleton's ownership split without finalizing any API schema.
 - Confirm invocation, errors/versioning, persistence, and consumer requirements
   with CENG-1, IE-2 planning, and CENG-2 analytical integration.
 
-Do not infer unresolved domain fields or evaluation defaults. Method selection
-does not make its detailed contract final. No mock payload or business endpoint
-is established here.
+Detailed methodology and shared payload approval remain with the owners and
+consumers listed above.

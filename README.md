@@ -55,6 +55,8 @@ The repository provides the initial CENG-1 data platform and a frontend prototyp
 - A reproducible import validates the curated workbook for machine 9561, creates
   canonical weekly sales, and loads the migrated PostgreSQL schema. FastAPI
   exposes the historical [read API](docs/api/api-design.md) and `GET /health`.
+- The [weekly forecasting CLI](docs/forecasting.md) evaluates Holt-Winters and
+  Gradient Boosting and stores evaluation and future predictions for the read API.
 - The frontend has four primary screens guided by the simplified mockups:
   Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
   Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
@@ -67,10 +69,9 @@ The repository provides the initial CENG-1 data platform and a frontend prototyp
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
 prepared from the Conlon & Mortimer replication package. Its
 [profile](docs/data/dataset-profile.md) and [dictionary](docs/data/data-dictionary.md)
-document the available fields and quality limitations. Forecasting will compare
-Holt-Winters and Gradient Boosting; assortment will compare Greedy and Dynamic Programming
-Knapsack under IE formulation; replenishment uses an `(s,S)` policy whose exact
-rules remain pending IE-2 confirmation. These methods are not implemented yet.
+document the available fields and quality limitations. Assortment will compare
+Greedy and Dynamic Programming Knapsack under IE formulation. The exact
+replenishment policy rules for `(s,S)` remain pending IE-2 confirmation.
 
 ## Getting started
 
@@ -136,6 +137,6 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
 - Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 
-Next, confirm analytical inputs and evaluation with the module owners, then
-implement the agreed forecasting, assortment, and replenishment work. The
+Next, review the forecasting settings and results with IE-1 and confirm inputs
+and rules for assortment and replenishment with IE-2. The
 [roadmap](docs/planning/ceng1-roadmap.md) describes the handoffs.

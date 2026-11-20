@@ -37,6 +37,19 @@ without a database.
 Visit [FastAPI documentation](http://127.0.0.1:8000/docs) to call the
 [core data endpoints](../docs/api/api-design.md).
 
+## Generate weekly forecasts
+
+After migrating and loading the canonical dataset, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.services.forecasting
+.\.venv\Scripts\python.exe -m app.services.forecasting --product-id 6472 --horizon 8
+```
+
+Each invocation saves a forecast run. The default future horizon is four weeks.
+See [weekly forecasting](../docs/forecasting.md) for the split, settings, and metrics
+or [API design](../docs/api/api-design.md#forecasting-api) to read saved results.
+
 ## Validation
 
 ```powershell
