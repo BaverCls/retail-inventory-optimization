@@ -1,8 +1,24 @@
-"""FastAPI composition root. No domain providers or database are wired yet."""
+"""Compose the liveness and historical data routes."""
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import InterfaceError, OperationalError
 
 from app.api.health import router as health_router
+from app.api.retail import router as retail_router
+from app.core.config import DatabaseConfigurationError
 
 app = FastAPI(title="Retail Decision Support — CENG-1", version="0.1.0")
 app.include_router(health_router)
+app.include_router(retail_router)
+logger = logging.getLogger(__name__)
+
+
+@app.exception_handler(DatabaseConfigurationError)
+@app.exception_handler(InterfaceError)
+@app.exception_handler(OperationalError)
+async def database_unavailable(_request: Request, exc: Exception) -> JSONResponse:
+    logger.warning("Historical data database unavailable (%s)", type(exc).__name__)
+    return JSONResponse(status_code=503, content={"detail": "Historical data is unavailable"})

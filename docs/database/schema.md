@@ -1,56 +1,47 @@
-# Database concepts
+# PostgreSQL data model
 
-Owner: CENG-1 database management. Intended database: PostgreSQL.
-Final schema and data dictionary: **TBD after direct dataset profiling and
-model/integration confirmation**. No tables, ORM entities, migrations, loading
-pipeline, or database connection are implemented; `/health` needs no database.
+CENG-1 maintains four tables for the curated vending-machine 9561 snapshot.
+The [workbook profile](../data/dataset-profile.md) verifies keys and coverage.
+The [data dictionary](../data/data-dictionary.md) records source mappings,
+types, and provenance.
 
-## Source and scope
-
-The leading source is the Conlon & Mortimer replication package, targeting
-`pos_id == 9561` and approximately 20–30 products. Reported visits, slot inventory,
-capacity, refill targets, additions, sales, spoilage, prices/costs, and product
-categories must be verified against `vv_snacks.parquet`, `vvi_all.parquet`, and
-`product_data.parquet`. See [data guidance](../../data/README.md).
-These descriptions are not approved column definitions or relationship keys.
-
-## Likely storage categories
-
-| Category | Role | Schema status |
+| Table | Primary key | Relationships and purpose |
 | --- | --- | --- |
-| Product information | Identify the working assortment and available product attributes | TBD |
-| Historical sales | Preserve validated product-level observations | TBD |
-| Cleaned/prepared data | Support reproducible transformations and agreed model inputs | TBD |
-| Forecast outputs/evaluation | Store agreed Holt-Winters/Gradient Boosting results where required | TBD |
-| Optimization outputs | Store agreed Knapsack results/comparisons where required | TBD |
-| Relevant planning results | Support IE-2 replenishment planning and operational analysis | TBD |
-| Read-only analytical views/results | Support CENG-2 LLM/Text-to-SQL access to approved structured outputs | TBD |
+| `products` | `product_id` | Source catalog with historical product names, categories and manufacturers |
+| `visits` | `visit_id` | Machine ID, timestamp, interval and original operator totals |
+| `slot_visits` | `(visit_id, slot_id)` | Many observations per visit and per product. Both source IDs are foreign keys. |
+| `weekly_product_sales` | `(product_id, week_start)` | One derived Monday-based observation per product-week. Product ID is a foreign key. |
 
-Categories are not tables. Product and Sale remain core concepts, but their
-fields/keys/relationships are unconfirmed. Inventory representation, forecast
-metrics, assortment/replenishment results, and analytical-query persistence are
-candidates subject to need. ScenarioRun/ScenarioResult and experiment storage
-belong to optional scenario work and are not mandatory schema requirements.
+Primary-key indexes cover visit-to-slot joins and product weekly lookups.
+`visits(visited_at, visit_id)` supports chronological and latest-visit access.
+`slot_visits(product_id, visit_id)` supports product observation lookup.
+Timestamps are timezone-free as in the workbook. Quantities use integers,
+monetary values use `NUMERIC(18,4)`, and the workbook's binary flags use
+booleans. QA flag text is nullable.
 
-## Observations, derivations, and assumptions
+## Source and derived data
 
-Keep observed records distinct from derived values, model outputs, and assumed
-operational inputs. Missing costs, lead times, shelf dimensions, safety stock, or
-lost-sales penalties may be represented as explicit reviewed assumptions. Their
-provenance and parameter representation remain to be agreed, not hardcoded.
+Products, visits, and slot observations preserve the curated source values.
+Upstream imputation and corrections remain documented in the workbook and its
+QA flags. Original visit totals and curated totals have distinct semantics.
+Weekly rows are regenerated from slots and reconciled against both workbook
+weekly controls before a load. Overview and product summaries aggregate these
+weekly rows. ABC, workbook summaries, and weekly totals remain reporting
+derivations or workbook controls, with no independent storage tables.
 
-Names such as `lead_time`, `holding_cost`, `ordering_cost`, `safety_stock`,
-`reorder_point`, `order_up_to_level`, and `shelf_capacity` describe possible
-planning needs, not approved permanent columns or numeric defaults. The agreed
-`(s,S)` policy does not finalize parameter formulas or a persistence schema.
+## Setup and lifecycle
 
-## Implementation sequence
+Alembic revision `0001_retail_dataset` creates all four tables. Follow the
+[backend setup](../../backend/README.md) to migrate an empty PostgreSQL database
+then import the workbook. The loader replaces the dedicated dataset in one
+transaction and checks counts before committing. PostgreSQL serializes concurrent
+imports, and each API response reads a single repeatable snapshot.
 
-Profile source and target location -> validate dictionary/common structures with
-IE owners -> design reproducible preprocessing and reviewed PostgreSQL schema ->
-implement/load -> validate counts, relationships, units, and provenance.
+## Later analytical results
 
-Confirm persistence granularity, output writers, retention, and reporting views
-with CENG-1, IE-1/IE-2, and CENG-2 before implementation. CENG-2's analyst must use
-agreed read-only access; this requirement is not a configured database permission.
-Driver/ORM/migration tooling remains a later implementation decision.
+Forecast inputs can use product-week history, with censoring and sparse-coverage
+handling to be confirmed by IE-1. Recorded slot capacities, unit prices, costs,
+and stock support IE-2's review of inputs. Future forecasting, assortment, and
+replenishment outputs require agreed contracts, persistence needs and writers.
+Operational assumptions and CENG-2 read access to approved analytical results
+remain TBD in the [integration contracts](../contracts/).
