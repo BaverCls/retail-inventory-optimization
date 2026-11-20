@@ -1,56 +1,58 @@
 # CENG-1 backend
 
-Python 3.11+ / FastAPI. Run the following from the repository root (PowerShell).
-The full path is useful on this workstation because its `python` command points
-to an unusable Windows app alias. On another machine, use a working Python 3.11+
-executable for the first command.
+Python 3.11+, FastAPI, SQLAlchemy, Alembic, and PostgreSQL via psycopg.
+Run these PowerShell commands from the repository root.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
-.\.venv\Scripts\python.exe -m pytest backend/tests
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-No virtual environment activation or PowerShell execution-policy changes are
-needed. On POSIX systems, create `.venv` with `python3 -m venv .venv`, then use
-`.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
+If Windows resolves `python` to an unusable app alias, use `py -3` or the path
+to the installed Python executable. On POSIX systems use `python3` and
+`.venv/bin/python`.
 
-`GET http://127.0.0.1:8000/health` returns HTTP 200 and `{"status":"ok"}`.
-API documentation is at `/docs`. Health means process liveness only.
+## Load PostgreSQL and start FastAPI
 
-| Package | Responsibility |
-| --- | --- |
-| `api/` | HTTP routing |
-| `schemas/` | Confirmed request/response shapes |
-| `services/` | Future CENG-1 application behavior and ingestion |
-| `db/`, `models/` | Future common PostgreSQL persistence |
-| `core/` | Future environment/configuration handling |
-| `integrations/` | Reserved forecast, assortment, replenishment, LLM, scenario adapters |
+1. Create a dedicated, empty PostgreSQL database such as `retail_9561`.
+2. Set `DATABASE_URL` in the environment or copy [`.env.example`](../.env.example)
+   to an ignored root `.env` and supply local credentials. Use the
+   `postgresql+psycopg://` scheme. The environment takes precedence.
+3. Apply the migration, load the workbook, and start the backend:
 
-Under finalized Progress Report No. 1, CENG-1 also implements preprocessing and
-the agreed forecasting/optimization methods, with modular analytical software
-kept separate from routes and presentation. IE-1 defines/evaluates forecasting
-methodology; IE-2 formulates assortment and owns replenishment planning. CENG-2
-owns LLM/Text-to-SQL, final system integration, and testing. Supporting adapters
-do not transfer these methodological or integration responsibilities.
-The scenario adapter location is preserved optional work, not a core dependency.
+   ```powershell
+   .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
+   .\.venv\Scripts\python.exe -m app.services.ingestion --source data/reference/Otomat_9561_Veri_Seti.xlsx
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+   ```
 
-Reserved packages have no domain behavior. PostgreSQL, an ORM, migrations,
-environment loading, and external providers are deliberately not initialized.
-`.env.example` documents future placeholders; the current app reads no secrets.
-Do not add business endpoints, database columns, or callable mock payloads before
-the relevant [contracts](../docs/contracts/) are confirmed.
+Each successful import replaces the four canonical tables for the dedicated
+9561 dataset in one transaction. The command prints prepared and loaded counts
+and preserves the workbook. The loader rejects a database with visits for
+another machine. A validation or load failure leaves the last
+successful snapshot available. Use `--validate-only` to inspect the input
+without a database.
 
-Next work follows [the CENG-1 roadmap](../docs/planning/ceng1-roadmap.md): profile
-the identified dataset, then build preparation/database and analytical software
-before finalizing business APIs. No algorithms are added in this realignment task.
+`GET /health` reports liveness without opening a database connection.
+Visit [FastAPI documentation](http://127.0.0.1:8000/docs) to call the
+[core data endpoints](../docs/api/api-design.md).
 
-Runtime dependencies and test extras live in `pyproject.toml`. Run dependencies
-through the project virtual environment; module owners keep analytical
-dependencies in their own modules. There is no Python lockfile yet; the declared
-compatible ranges are not a fully reproducible environment lock.
+## Validation
 
-Test extras use `httpx2`, supported by the current
-[FastAPI TestClient dependencies](https://fastapi.tiangolo.com/#dependencies),
-to avoid Starlette's deprecated `httpx` fallback.
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests
+.\.venv\Scripts\python.exe -m app.services.profile_dataset --output docs/data/dataset-profile.md
+```
+
+The automated suite reads the actual workbook and uses a temporary SQLite
+database with foreign keys enabled. It requires no personal PostgreSQL
+credentials. To verify the real dialect, migrate a dedicated empty PostgreSQL
+database, run the import twice, run `alembic -c backend/alembic.ini check` from
+the project virtual environment, then compare the reported counts and query
+`/api/v1/overview` and a product detail. The migration, loader, and FastAPI
+session code use PostgreSQL for the deployed data path.
+
+Workbook parsing, canonical preprocessing, ingestion, and read queries are
+under `app/services/`. `app/models/` owns persistence, `app/schemas/` defines
+response shapes, and `app/api/` handles HTTP routing. The existing analytical
+adapters remain reserved for agreed module integrations.

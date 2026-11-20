@@ -1,1 +1,1 @@
-"""Reserved PostgreSQL infrastructure; no connection is created at import time."""
+"""PostgreSQL engine and request-session lifecycle."""

@@ -23,7 +23,7 @@ deployment or a complex interface.
 
 - Frontend: React, Vite, TypeScript.
 - Backend: Python, FastAPI.
-- Database: PostgreSQL (planned).
+- Database: PostgreSQL with SQLAlchemy and Alembic.
 - Analytical modules: primarily Python (pending integration).
 
 ## Architecture
@@ -37,12 +37,12 @@ See the [system overview](docs/architecture/system-overview.md).
 ## Repository structure
 
 ```text
-backend/                  FastAPI application and backend tests
+backend/                  FastAPI application, migrations, ingestion, and tests
 frontend/                 React dashboard prototype with four mock-data screens
 modules/ie1/              Forecasting methodology and evaluation contributions
 modules/ie2/              Assortment/replenishment formulation and analysis
 modules/scenario-engine/  Preserved optional scenario work and migration guidance
-data/                     Raw and processed dataset locations
+data/                     Curated workbook plus raw and processed data locations
 docs/                     Architecture, contracts, database, API, decisions
 scripts/                  Reserved for shared development and data scripts
 tests/                    Reserved for system and cross-module tests
@@ -50,10 +50,11 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository currently provides a backend skeleton and a frontend prototype:
+The repository provides the initial CENG-1 data platform and a frontend prototype:
 
-- The backend implements `GET /health`, returning `{"status":"ok"}`, with an
-  automated test. This checks process liveness only.
+- A reproducible import validates the curated workbook for machine 9561, creates
+  canonical weekly sales, and loads the migrated PostgreSQL schema. FastAPI
+  exposes the historical [read API](docs/api/api-design.md) and `GET /health`.
 - The frontend has four primary screens guided by the simplified mockups:
   Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
   Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
@@ -62,20 +63,20 @@ The repository currently provides a backend skeleton and a frontend prototype:
 - Frontend fixtures and TypeScript view models do not define API contracts,
   database fields, a final dataset, or domain rules. The UI runs without the
   backend; analytical calculations and real integrations remain pending.
-- Database connectivity, data ingestion, and analytical modules are not yet
-  implemented or integrated.
 
-The leading dataset is the Conlon & Mortimer replication package, with
-`pos_id == 9561` as the current focus. Its reported fields and final data
-dictionary require direct profiling. Forecasting will compare Holt-Winters and
-Gradient Boosting; assortment will compare Greedy and Dynamic Programming
+The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
+prepared from the Conlon & Mortimer replication package. Its
+[profile](docs/data/dataset-profile.md) and [dictionary](docs/data/data-dictionary.md)
+document the available fields and quality limitations. Forecasting will compare
+Holt-Winters and Gradient Boosting; assortment will compare Greedy and Dynamic Programming
 Knapsack under IE formulation; replenishment uses an `(s,S)` policy whose exact
 rules remain pending IE-2 confirmation. These methods are not implemented yet.
 
 ## Getting started
 
 Prerequisites: Python 3.11+ and Node.js 20.19+ (20.x) or 22.12+, with npm.
-The current skeleton requires no PostgreSQL instance, API keys, or `.env` file.
+PostgreSQL is required for historical data endpoints. The frontend demo and
+`/health` can run independently.
 
 ### Backend
 
@@ -84,6 +85,9 @@ From the repository root, using PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
+# Create the dedicated database and set DATABASE_URL first.
+.\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
+.\.venv\Scripts\python.exe -m app.services.ingestion
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -91,6 +95,8 @@ Use a command that resolves to Python 3.11+ for environment creation; on Windows
 `py -3` may be used instead of `python`. On macOS/Linux, use `python3` to create
 the environment and `.venv/bin/python` for subsequent commands. Activation is
 not required.
+
+See the [backend setup guide](backend/README.md) for PostgreSQL configuration.
 
 Health endpoint: <http://127.0.0.1:8000/health>.
 Interactive API documentation: <http://127.0.0.1:8000/docs>.
@@ -130,8 +136,6 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
 - Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 
-Next: profile the identified dataset, agree preprocessing/data structures, then
-build the pipeline/database, forecasting and optimization implementations,
-replenishment support, API/data integration, and CENG-2 integration before final
-evaluation. Keep `main` stable and use feature branches for isolated development;
-the [roadmap](docs/planning/ceng1-roadmap.md) describes the sequence and handoffs.
+Next, confirm analytical inputs and evaluation with the module owners, then
+implement the agreed forecasting, assortment, and replenishment work. The
+[roadmap](docs/planning/ceng1-roadmap.md) describes the handoffs.

@@ -1,66 +1,33 @@
 # Implementation status
 
-Documentation aligned on 2026-10-30 to the finalized Progress Report No. 1 as
-summarized in the project realignment brief. This is a repository snapshot,
-not a claim that the planned analytical system is complete.
+## CENG-1 data platform
 
-## Implemented and preserved
+- The curated 9561 workbook has been [profiled](../data/dataset-profile.md).
+  Canonical fields, provenance, and known source limitations are documented in
+  the [data dictionary](../data/data-dictionary.md).
+- Preprocessing validates source structure, primary keys, foreign keys, and
+  timestamps. It regenerates weekly data and reconciles both workbook controls.
+- SQLAlchemy models and an initial Alembic migration define the four-table
+  [PostgreSQL schema](../database/schema.md). Ingestion loads the dataset
+  atomically and verifies the resulting counts.
+- The versioned [read API](../api/api-design.md) exposes overview, catalog,
+  dated stock observations, and historical weekly sales. `/health` still
+  reports process liveness independently of the database.
 
-- Modular monorepo, documentation structure, and contract/adapter boundaries.
-- FastAPI backend skeleton, `GET /health`, and its automated health test.
-- React/Vite/TypeScript frontend with six mock-data screens: Overview,
-  Products & Inventory, Demand Forecast, Assortment & Replenishment,
-  Scenario Analysis, and AI Analyst.
-- Separate mock-data layer, view models, reusable components, responsive layouts,
-  charts, tables, and local inspection/filter/export interactions.
-- Backend tests, frontend tests/typecheck/build commands, and established local
-  setup. See the [root setup guide](../../README.md).
+Migration, repeat ingestion, counts, and read API responses were verified in
+an isolated local PostgreSQL 18 cluster. See the [backend setup](../../backend/README.md)
+for reproduction and the separate automated suite.
 
-The frontend uses saved fixtures, not real forecasts, optimization, inventory
-actions, simulations, LLM calls, or SQL generation. Its scenario action loads
-predefined results only. The retained health client/component is not currently
-mounted by the prototype; `/health` reports process liveness only.
+## Frontend prototype
 
-The interface supports demonstration and later analytical output integration.
-Scenario Analysis is optional/secondary/experimental, subject to final team
-integration decisions; keeping its existing page does not make a scenario engine
-a mandatory deliverable or CENG-2's primary assignment.
-
-## Agreed direction, not yet implemented
-
-- The leading dataset is the Conlon & Mortimer replication package, targeting
-  `pos_id == 9561` and approximately 20–30 products. No dataset files are present
-  in the shared raw/processed directories; reported field semantics are unverified.
-- Final ingestion/preprocessing pipeline and final PostgreSQL schema/loading.
-- CENG-1 Holt-Winters and Gradient Boosting software per IE-1 methodology.
-- CENG-1 Greedy and Dynamic Programming Knapsack software per IE-2 formulation.
-- Final `(s,S)` replenishment logic/support under IE-2 planning.
-- CENG-2 LLM/Text-to-SQL integration, final system integration, and testing.
-- Real business API/data integration and integrated academic evaluation.
-
-Read-only LLM access is a confirmed requirement; the provider, query controls,
-interfaces, and access setup are not implemented or finalized.
-
-## Realignment validation
-
-On 2026-10-30, the existing backend health test passed (1 test), dependency
-consistency check passed, and frontend tests (10 tests), TypeScript validation,
-and production build passed. Frontend tests emit Node's existing experimental
-type-stripping warning; no test failed. These checks validate the preserved
-skeleton/prototype, not the unimplemented analytical models.
-
-Source review found only responsibility comments/docstrings changed: Python
-ASTs excluding docstrings and frontend non-comment token streams are unchanged.
-Pages, fixtures, components, routing, styles, tests, dependency manifests, and
-technology configuration were preserved. No algorithm or API schema was added.
-Documentation links resolve and `git diff --check` passed. No branch or commit
-was created as part of the realignment.
+Overview, Products & Data, Planning, and AI Analyst use standalone fixtures.
+The optional Scenario Sandbox loads saved fixtures within Planning. Frontend
+API integration and analytical output handling are future work.
 
 ## Next work
 
-Documentation realignment completes phase 1 of the [CENG-1 roadmap](ceng1-roadmap.md).
-Next, obtain/profile the identified dataset and confirm preprocessing/common data
-structures with the relevant IE owners. Implementation then follows the roadmap's
-methodology, formulation, and integration handoffs. Outstanding details are in
-[open decisions](../decisions/open-decisions.md); confirmed roles/methods should
-not be relisted as undecided.
+IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms
+assortment and replenishment inputs and rules. The team still needs to agree
+analytical result contracts, then connect the frontend and carry out CENG-2
+LLM/Text-to-SQL and system integration. See the [roadmap](ceng1-roadmap.md)
+and [open decisions](../decisions/open-decisions.md).

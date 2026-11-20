@@ -1,1 +1,1 @@
-"""Confirmed API schemas only. Domain inputs and outputs remain TBD."""
+"""Pydantic response schemas for the implemented API."""
