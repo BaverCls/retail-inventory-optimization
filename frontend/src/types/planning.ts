@@ -1,16 +1,9 @@
-import type { Product, Tone } from "./viewModels";
+import type { Product } from "./viewModels";
 
-// Presentation models only; not an agreed IE-2-formulated planning output contract.
+// Presentation-only results for the saved knapsack comparison.
 export interface AssortmentResult {
   product: Product;
   selected: boolean;
   expectedContribution: number;
-  capacityShare: string;
-  status: string;
-  tone: Tone;
-}
-export interface ReplenishmentRecommendation {
-  product: Product;
-  priority: "High" | "Medium" | "Low" | "None";
-  note: string;
+  requiredCapacity: number;
 }

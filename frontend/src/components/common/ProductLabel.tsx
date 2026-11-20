@@ -2,47 +2,36 @@ import { Coffee, CupSoda, Milk, Cookie, Wheat, Package } from "lucide-react";
 import type { Product, InventoryStatus, Tone } from "../../types/viewModels";
 import { StatusBadge } from "./Ui";
 
-export const inventoryTone: Record<InventoryStatus, Tone> = {
+const inventoryTone: Record<InventoryStatus, Tone> = {
   Healthy: "green",
   "Low Stock": "amber",
-  Critical: "red",
-  Excess: "blue",
+  Empty: "red",
 };
 
-export function ProductGlyph({ category }: { category: string }) {
-  const Icon =
-    (
-      {
-        "Coffee & Tea": Coffee,
-        Beverages: CupSoda,
-        "Dairy & Alt": Milk,
-        Snacks: Cookie,
-        Bakery: Wheat,
-      } as Record<string, typeof Coffee>
-    )[category] ?? Package;
-  return (
-    <span className="product-glyph">
-      <Icon size={19} aria-hidden="true" />
-    </span>
-  );
-}
+const categoryIcons: Record<string, typeof Coffee> = {
+  "Coffee & Tea": Coffee,
+  Beverages: CupSoda,
+  "Dairy & Alt": Milk,
+  Snacks: Cookie,
+  Bakery: Wheat,
+};
 
 export function ProductLabel({
   product,
-  compact = false,
+  secondary = product.id,
 }: {
   product: Product;
-  compact?: boolean;
+  secondary?: string;
 }) {
+  const Icon = categoryIcons[product.category] ?? Package;
   return (
     <span className="product-label">
-      {!compact && <ProductGlyph category={product.category} />}
+      <span className="product-glyph">
+        <Icon size={16} aria-hidden="true" />
+      </span>
       <span>
         <span className="product-name">{product.name}</span>
-        <span className="product-id">
-          {product.id}
-          {!compact && ` · ${product.sku}`}
-        </span>
+        {secondary && <span className="product-id">{secondary}</span>}
       </span>
     </span>
   );

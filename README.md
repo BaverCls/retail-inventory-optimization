@@ -38,7 +38,7 @@ See the [system overview](docs/architecture/system-overview.md).
 
 ```text
 backend/                  FastAPI application and backend tests
-frontend/                 React dashboard prototype with six mock-data screens
+frontend/                 React dashboard prototype with four mock-data screens
 modules/ie1/              Forecasting methodology and evaluation contributions
 modules/ie2/              Assortment/replenishment formulation and analysis
 modules/scenario-engine/  Preserved optional scenario work and migration guidance
@@ -54,10 +54,11 @@ The repository currently provides a backend skeleton and a frontend prototype:
 
 - The backend implements `GET /health`, returning `{"status":"ok"}`, with an
   automated test. This checks process liveness only.
-- The frontend implements the six design-reference screens: Overview,
-  Products & Inventory, Demand Forecast, Assortment & Replenishment,
-  Scenario Analysis (optional), and AI Analyst. Shared navigation, responsive layouts,
-  charts, tables, and local interactions use frontend-only demo data.
+- The frontend has four primary screens guided by the simplified mockups:
+  Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
+  Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
+  Scenario Sandbox. Charts, tables, and local interactions use frontend-only
+  demo data.
 - Frontend fixtures and TypeScript view models do not define API contracts,
   database fields, a final dataset, or domain rules. The UI runs without the
   backend; analytical calculations and real integrations remain pending.

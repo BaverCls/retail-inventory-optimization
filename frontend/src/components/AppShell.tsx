@@ -1,100 +1,92 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
-  ArrowUpRight,
+  Archive,
+  BrainCircuit,
   CalendarDays,
-  ChartNoAxesCombined,
-  ChartColumn,
+  ChevronDown,
+  Database,
+  GraduationCap,
   LayoutDashboard,
   Menu,
-  Package,
-  PanelsTopLeft,
-  RefreshCw,
   SlidersHorizontal,
-  Store,
+  UserRound,
   X,
 } from "lucide-react";
+import { getReportingContext } from "../data/workspace";
 
 const navigation = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
-  { to: "/products", label: "Products & Inventory", icon: Package },
-  { to: "/forecast", label: "Forecast", icon: ChartNoAxesCombined },
-  { to: "/planning", label: "Assortment & Replenishment", icon: PanelsTopLeft },
-  { to: "/scenarios", label: "Scenario Analysis", icon: SlidersHorizontal },
-  { to: "/ai-analyst", label: "AI Analyst", icon: ChartColumn },
+  { to: "/products", label: "Products & Data", icon: Database },
+  { to: "/planning", label: "Planning", icon: SlidersHorizontal },
+  { to: "/analyst", label: "AI Analyst", icon: BrainCircuit },
 ];
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  const location = useLocation();
+  const { pathname } = useLocation();
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  const sidebar = useRef<HTMLElement>(null);
+  const { range, dates, retailPoint } = getReportingContext();
+
+  function closeNavigation() {
     setMenuOpen(false);
-    setMessage("");
+    menuButton.current?.focus();
+  }
+
+  useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+  }, [pathname]);
+
   useEffect(() => {
     if (!menuOpen) return;
     closeButton.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButton.current?.focus();
-      }
-      if (event.key === "Tab") {
-        const controls = document.querySelectorAll<HTMLElement>(
-          ".sidebar button, .sidebar a",
-        );
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first?.focus();
-        }
+      if (event.key === "Escape") closeNavigation();
+      if (event.key !== "Tab") return;
+      const controls =
+        sidebar.current?.querySelectorAll<HTMLElement>("button, a");
+      const first = controls?.[0];
+      const last = controls?.[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       {menuOpen && (
-        <div
-          className="drawer-backdrop"
-          onClick={() => {
-            setMenuOpen(false);
-            menuButton.current?.focus();
-          }}
-        />
+        <div className="drawer-backdrop" onClick={closeNavigation} />
       )}
       <aside
+        ref={sidebar}
         className={`sidebar ${menuOpen ? "is-open" : ""}`}
         id="app-navigation"
         aria-label="Application navigation"
       >
         <div className="brand">
           <span className="brand-mark">
-            <ChartNoAxesCombined size={23} aria-hidden="true" />
+            <Archive size={17} aria-hidden="true" />
           </span>
           <span>
-            Retail Inventory<small>Optimization & Analytics</small>
+            RIOA Core<small>DSS Decision Engine</small>
           </span>
           <button
             ref={closeButton}
             className="icon-button drawer-close"
             aria-label="Close navigation"
-            onClick={() => {
-              setMenuOpen(false);
-              menuButton.current?.focus();
-            }}
+            onClick={closeNavigation}
           >
             <X size={20} />
           </button>
@@ -104,25 +96,24 @@ export function AppShell() {
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
-              onClick={() => setMenuOpen(false)}
+              end
+              onClick={() => {
+                if (menuOpen) {
+                  setMenuOpen(false);
+                  document.getElementById("main")?.focus();
+                }
+              }}
             >
-              <Icon size={18} aria-hidden="true" />
+              <Icon size={17} aria-hidden="true" />
               <span>{label}</span>
             </NavLink>
           ))}
         </nav>
         <div className="workspace-card">
-          <div>
-            <span>Environment</span>
-            <span className="workspace-tag">Prototype</span>
-          </div>
-          <strong>Decision Support System</strong>
-          <p>
-            <span className="status-dot" />
-            Academic project · Demo workspace
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </p>
+          <strong>
+            <GraduationCap size={15} aria-hidden="true" /> Research Prototype
+          </strong>
+          <p>Academic prototype · Single retail point</p>
         </div>
       </aside>
       <div className="app-workspace">
@@ -138,39 +129,31 @@ export function AppShell() {
             <Menu size={21} />
           </button>
           <div className="topbar-context">
-            <strong>Retail Inventory Optimization</strong>
-            <span>/</span>
-            <span>Decision Support System</span>
+            <strong>Retail Inventory Optimization &amp; Analytics</strong>
+            <small>
+              Decision Support System · Shelf-Constrained Retail Point
+            </small>
           </div>
+          <span className="retail-chip">
+            <span className="status-dot" />
+            {retailPoint}
+          </span>
           <div className="topbar-controls">
-            <div className="context-chip period-chip">
-              <CalendarDays size={17} aria-hidden="true" />
-              <span>
-                Analysis period<small>Oct 1 – Oct 31, 2024</small>
-              </span>
-            </div>
-            <div className="context-chip capacity-chip">
-              <Store size={17} aria-hidden="true" />
-              <span>
-                Retail Point A<small>Shelf capacity: 450 units</small>
-              </span>
-            </div>
-            <button
-              className="btn btn-primary refresh-button"
-              title="Check the loaded snapshot without clearing your selections"
-              onClick={() => {
-                setMessage("Demo data unchanged. Selections preserved.");
-              }}
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              <span>Refresh Data</span>
-            </button>
+            <details className="reporting-period">
+              <summary aria-label="Reporting date range">
+                <CalendarDays size={14} /> {range} <ChevronDown size={13} />
+              </summary>
+              <div className="period-details">
+                <strong>{dates}</strong>
+                <small>Saved mock reporting period</small>
+              </div>
+            </details>
+            <span className="profile-mark" aria-hidden="true">
+              <UserRound size={16} />
+            </span>
           </div>
         </header>
         <main id="main" tabIndex={-1}>
-          <div className="refresh-status" role="status">
-            {message}
-          </div>
           <Outlet />
         </main>
       </div>

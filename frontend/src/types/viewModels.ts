@@ -1,26 +1,21 @@
-// Frontend-only demo view models. These are not API contracts or database fields.
+// Frontend presentation models. The backend response schema is defined separately.
 export type Tone = "blue" | "green" | "amber" | "red" | "neutral";
-export type InventoryStatus = "Healthy" | "Low Stock" | "Critical" | "Excess";
+export type InventoryStatus = "Healthy" | "Low Stock" | "Empty";
+
 export interface Product {
   id: string;
   sku: string;
   name: string;
   category: string;
-  stock: number;
-  demand: number;
+  unitsSold: number;
   price: number;
+  unitCost: number;
+  stock: number;
+  capacity: number;
   status: InventoryStatus;
-  demand7: number[];
-  recommendedOrder: number;
+  weeklyDemand: number[];
+  demand: number;
   reorderPoint: number;
   targetStock: number;
-  leadTime: number;
-  shelfRequirement: number;
-  contribution: number;
-  daysSupply: number;
-  lostSales: number;
-}
-export interface ChartPoint {
-  label: string;
-  [key: string]: string | number | null | [number, number];
+  recommendedOrder: number;
 }

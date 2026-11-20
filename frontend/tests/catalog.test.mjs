@@ -7,7 +7,7 @@ test("catalog combines category, status and text without changing the source cat
   const original = products.map((product) => product.id);
   const result = queryCatalog(
     products,
-    { search: "MINERAL", category: "Beverages", status: "Critical" },
+    { search: "MINERAL", category: "Beverages", status: "Empty" },
     { key: "catalog", direction: "asc" },
   );
   assert.deepEqual(

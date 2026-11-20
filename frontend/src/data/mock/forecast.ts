@@ -5,8 +5,6 @@ import type { ForecastSnapshot } from "../../types/forecast";
 export const forecastSnapshots: ForecastSnapshot[] = [
   {
     productId: "P-014",
-    productName: "Organic Roast Coffee 250g",
-    category: "Coffee & Tea",
     historical: [
       4, 5, 3, 4, 6, 7, 5, 4, 3, 5, 4, 6, 7, 5, 4, 3, 4, 6, 5, 4, 5, 7, 6, 4, 3,
       5, 4, 5, 6, 4, 5,
@@ -43,17 +41,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
       [4, 1, 7],
       [5, 2, 8],
     ],
-    metrics: {
-      7: { total: 34, prior: 31.22, average: "4.86", peak: 7, change: "+8.9%" },
-      14: { total: 70, prior: 64, average: "5.00", peak: 7, change: "+9.4%" },
-      30: {
-        total: 151,
-        prior: 137.1,
-        average: "5.03",
-        peak: 7,
-        change: "+10.1%",
-      },
-    },
     mape: "8.4%",
     mase: "0.76",
     comparisonMape: "10.9%",
@@ -61,8 +48,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
   },
   {
     productId: "P-082",
-    productName: "Artisan Sourdough Loaf",
-    category: "Bakery",
     historical: [
       5, 6, 7, 5, 4, 8, 9, 6, 5, 6, 7, 8, 9, 6, 5, 4, 6, 7, 8, 6, 5, 6, 7, 5, 6,
       8, 9, 6, 5, 7, 6,
@@ -99,17 +84,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
       [6, 2, 10],
       [7, 3, 11],
     ],
-    metrics: {
-      7: { total: 45, prior: 41.5, average: "6.43", peak: 8, change: "+8.4%" },
-      14: { total: 92, prior: 84, average: "6.57", peak: 8, change: "+9.5%" },
-      30: {
-        total: 203,
-        prior: 184,
-        average: "6.77",
-        peak: 9,
-        change: "+10.3%",
-      },
-    },
     mape: "9.1%",
     mase: "0.82",
     comparisonMape: "11.8%",
@@ -117,8 +91,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
   },
   {
     productId: "P-105",
-    productName: "Cold Pressed Orange Juice 500ml",
-    category: "Beverages",
     historical: [
       3, 4, 5, 4, 3, 6, 5, 4, 3, 4, 5, 4, 6, 4, 3, 4, 5, 3, 4, 6, 5, 3, 4, 5, 4,
       3, 6, 5, 4, 3, 4,
@@ -155,17 +127,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
       [3, 1, 5],
       [4, 2, 6],
     ],
-    metrics: {
-      7: { total: 28, prior: 29, average: "4.00", peak: 5, change: "−3.4%" },
-      14: { total: 55, prior: 58, average: "3.93", peak: 5, change: "−5.2%" },
-      30: {
-        total: 116,
-        prior: 124.1,
-        average: "3.87",
-        peak: 5,
-        change: "−6.5%",
-      },
-    },
     mape: "11.2%",
     mase: "0.94",
     comparisonMape: "12.6%",
@@ -173,8 +134,6 @@ export const forecastSnapshots: ForecastSnapshot[] = [
   },
   {
     productId: "P-009",
-    productName: "Earl Grey Tea 100g",
-    category: "Coffee & Tea",
     historical: [
       3, 4, 5, 4, 3, 5, 6, 4, 3, 4, 5, 4, 6, 5, 3, 4, 5, 4, 3, 6, 5, 4, 3, 5, 4,
       5, 6, 4, 3, 4, 5,
@@ -211,21 +170,9 @@ export const forecastSnapshots: ForecastSnapshot[] = [
       [4, 1, 7],
       [5, 2, 8],
     ],
-    metrics: {
-      7: { total: 31, prior: 30.5, average: "4.43", peak: 6, change: "+1.6%" },
-      14: { total: 63, prior: 61.5, average: "4.50", peak: 6, change: "+2.4%" },
-      30: { total: 136, prior: 132, average: "4.53", peak: 6, change: "+3.0%" },
-    },
     mape: "9.7%",
     mase: "0.85",
     comparisonMape: "11.3%",
     comparisonMase: "0.98",
   },
-];
-
-export const forecastCategories = [
-  "All Categories",
-  "Coffee & Tea",
-  "Bakery",
-  "Beverages",
 ];

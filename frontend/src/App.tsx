@@ -1,41 +1,30 @@
-import { Route, Routes } from "react-router-dom";
-import { lazy, Suspense } from "react";
-
+import { lazy, Suspense, type ComponentType } from "react";
+import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const OverviewPage = lazy(() =>
-  import("./pages/OverviewPage").then((module) => ({
-    default: module.OverviewPage,
+  import("./pages/OverviewPage").then(({ OverviewPage }) => ({
+    default: OverviewPage,
   })),
 );
 const ProductsPage = lazy(() =>
-  import("./pages/ProductsPage").then((module) => ({
-    default: module.ProductsPage,
-  })),
-);
-const ForecastPage = lazy(() =>
-  import("./pages/ForecastPage").then((module) => ({
-    default: module.ForecastPage,
+  import("./pages/ProductsPage").then(({ ProductsPage }) => ({
+    default: ProductsPage,
   })),
 );
 const PlanningPage = lazy(() =>
-  import("./pages/PlanningPage").then((module) => ({
-    default: module.PlanningPage,
-  })),
-);
-const ScenariosPage = lazy(() =>
-  import("./pages/ScenariosPage").then((module) => ({
-    default: module.ScenariosPage,
+  import("./pages/PlanningPage").then(({ PlanningPage }) => ({
+    default: PlanningPage,
   })),
 );
 const AiAnalystPage = lazy(() =>
-  import("./pages/AiAnalystPage").then((module) => ({
-    default: module.AiAnalystPage,
+  import("./pages/AiAnalystPage").then(({ AiAnalystPage }) => ({
+    default: AiAnalystPage,
   })),
 );
 
-function screen(Page: typeof OverviewPage) {
+function screen(Page: ComponentType) {
   return (
     <Suspense
       fallback={
@@ -49,16 +38,26 @@ function screen(Page: typeof OverviewPage) {
   );
 }
 
+function PlanningRedirect({ tab }: { tab: string }) {
+  const [params] = useSearchParams();
+  const next = new URLSearchParams(params);
+  next.set("tab", tab);
+  return (
+    <Navigate to={{ pathname: "/planning", search: next.toString() }} replace />
+  );
+}
+
 export function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={screen(OverviewPage)} />
         <Route path="products" element={screen(ProductsPage)} />
-        <Route path="forecast" element={screen(ForecastPage)} />
         <Route path="planning" element={screen(PlanningPage)} />
-        <Route path="scenarios" element={screen(ScenariosPage)} />
-        <Route path="ai-analyst" element={screen(AiAnalystPage)} />
+        <Route path="analyst" element={screen(AiAnalystPage)} />
+        <Route path="forecast" element={<PlanningRedirect tab="forecast" />} />
+        <Route path="scenarios" element={<PlanningRedirect tab="scenario" />} />
+        <Route path="ai-analyst" element={<Navigate to="/analyst" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
