@@ -1,0 +1,262 @@
+"""Discrete-time (daily) Monte Carlo simulation of the vending machine.
+
+Each simulated day:
+1. On a service day (not day 0), every slot is filled up to its fill target
+   ``min(par_level, capacity)``; day 0 starts full.
+2. Each product receives first-choice demand drawn from its daily NB model
+   (weekend days scaled by the weekend factor).
+3. Demand is served from the product's slots while stock lasts.
+4. Each unserved customer walks away with probability ``walk_away_prob``;
+   otherwise they pick another in-stock product with probability proportional
+   to its market share (share of total mean demand). If nothing is in stock the
+   sale is lost.
+
+Random numbers come from separate streams per (replication, product) and per
+replication for substitution, so scenarios compared with the same seed use
+common random numbers.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+@dataclass(frozen=True)
+class DemandModel:
+    """Per-product daily demand (weekday mean and NB shape) plus the weekend factor."""
+
+    params: pd.DataFrame  # product_id, mean_daily, shape
+    weekend_factor: float
+
+
+@dataclass(frozen=True)
+class Scenario:
+    """Settings for one simulated plan. ``slot_plan`` defines the shelf."""
+
+    slot_plan: pd.DataFrame  # slot_id, product_id, capacity, par_level, unit_price, unit_cost
+    name: str = "baseline"
+    restock_weekdays: tuple[int, ...] = (0, 1, 2, 3, 4)  # 0 = Monday
+    restock_every_days: int | None = None  # if set, overrides restock_weekdays
+    walk_away_prob: float = 0.5  # ASSUMPTION: not observable in the data
+    demand_multiplier: float = 1.0
+    horizon_days: int = 30
+    replications: int = 1000
+    start_weekday: int = 0
+    seed: int = 2026
+    keep_trace: bool = False  # keep the day-by-day path of replication 0
+
+    def settings(self) -> dict:
+        d = asdict(self)
+        d.pop("slot_plan")
+        d["n_slots"] = int(len(self.slot_plan))
+        d["products"] = sorted(int(p) for p in self.slot_plan["product_id"].unique())
+        d["shelf_capacity_units"] = int(self.slot_plan["capacity"].sum())
+        return d
+
+
+@dataclass
+class ScenarioResult:
+    scenario: dict
+    replications: pd.DataFrame  # one row of KPIs per replication
+    summary: pd.DataFrame  # mean and 95% CI per KPI
+    products: pd.DataFrame  # per-product means across replications
+    trace: pd.DataFrame | None = field(default=None)
+
+    def to_dict(self) -> dict:
+        return {
+            "scenario": self.scenario,
+            "kpis": self.summary.reset_index().to_dict(orient="records"),
+            "products": self.products.to_dict(orient="records"),
+        }
+
+    def save(self, directory: Path | str) -> Path:
+        out = Path(directory) / self.scenario["name"]
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "result.json").write_text(json.dumps(self.to_dict(), indent=2, default=float), encoding="utf-8")
+        self.summary.to_csv(out / "kpi_summary.csv")
+        self.products.to_csv(out / "products.csv", index=False)
+        self.replications.to_csv(out / "replications.csv", index=False)
+        if self.trace is not None:
+            self.trace.to_csv(out / "trace_rep0.csv", index=False)
+        return out
+
+
+def _restock_days(sc: Scenario) -> np.ndarray:
+    days = np.arange(sc.horizon_days)
+    if sc.restock_every_days is not None:
+        if sc.restock_every_days < 1:
+            raise ValueError("restock_every_days must be >= 1")
+        is_service = days % sc.restock_every_days == 0
+    else:
+        weekday = (sc.start_weekday + days) % 7
+        is_service = np.isin(weekday, sc.restock_weekdays)
+    is_service[0] = False  # day 0 starts full; no visit counted
+    return is_service
+
+
+def _take(stock: np.ndarray, slot_idx: np.ndarray, qty: int) -> None:
+    """Remove ``qty`` units from the given slots, fullest slot first."""
+    if len(slot_idx) == 1:
+        stock[slot_idx[0]] -= qty
+        return
+    for s in slot_idx[np.argsort(-stock[slot_idx], kind="stable")]:
+        take = min(stock[s], qty)
+        stock[s] -= take
+        qty -= take
+        if qty == 0:
+            return
+
+
+def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
+    """Simulate ``scenario.replications`` independent runs and summarise KPIs."""
+    sc = scenario
+    if not 0 <= sc.walk_away_prob <= 1:
+        raise ValueError("walk_away_prob must be within [0, 1]")
+    plan = sc.slot_plan.reset_index(drop=True)
+    product_ids = np.array(sorted(plan["product_id"].unique()))
+    params = demand.params.set_index("product_id")
+    missing = set(product_ids) - set(params.index)
+    if missing:
+        raise ValueError(f"no demand parameters for products {sorted(missing)}")
+
+    n_prod = len(product_ids)
+    p_index = {pid: i for i, pid in enumerate(product_ids)}
+    slot_product = plan["product_id"].map(p_index).to_numpy()
+    slots_of = [np.flatnonzero(slot_product == i) for i in range(n_prod)]
+    fill_target = np.minimum(plan["par_level"], plan["capacity"]).to_numpy().astype(np.int64)
+
+    prices = plan.groupby("product_id")[["unit_price", "unit_cost"]].mean().loc[product_ids]
+    price = prices["unit_price"].to_numpy()
+    margin = price - prices["unit_cost"].to_numpy()
+
+    lam = params.loc[product_ids, "mean_daily"].to_numpy() * sc.demand_multiplier
+    shape = params.loc[product_ids, "shape"].to_numpy()
+    nb_p = shape / (shape + lam)
+    share = lam / lam.sum()
+
+    days = np.arange(sc.horizon_days)
+    weekday = (sc.start_weekday + days) % 7
+    day_factor = np.where(weekday >= 5, demand.weekend_factor, 1.0)
+    is_service = _restock_days(sc)
+
+    rep_rows, prod_rows, trace_rows = [], [], []
+    for rep in range(sc.replications):
+        # common random numbers: one demand stream per product, one for substitution
+        dem = np.empty((sc.horizon_days, n_prod), dtype=np.int64)
+        for i, pid in enumerate(product_ids):
+            rng_d = np.random.default_rng([sc.seed, rep, 1, int(pid)])
+            dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, nb_p[i])
+        rng_s = np.random.default_rng([sc.seed, rep, 2])
+
+        stock = fill_target.copy()
+        first = np.zeros(n_prod, dtype=np.int64)
+        subs_in = np.zeros(n_prod, dtype=np.int64)
+        lost = np.zeros(n_prod, dtype=np.int64)
+        stockout_days = np.zeros(n_prod, dtype=np.int64)
+        weekend_stockouts = 0
+        visits = restocked = 0
+        stock_sum = 0.0
+
+        for t in days:
+            if is_service[t]:
+                gap = np.maximum(fill_target - stock, 0)
+                restocked += int(gap.sum())
+                stock += gap
+                visits += 1
+            d = dem[t]
+            p_stock = np.bincount(slot_product, weights=stock, minlength=n_prod).astype(np.int64)
+            served = np.minimum(d, p_stock)
+            for i in np.flatnonzero(served):
+                _take(stock, slots_of[i], int(served[i]))
+            p_stock -= served
+            first += served
+            unmet = d - served
+            stockout_days += unmet > 0
+            if weekday[t] >= 5:
+                weekend_stockouts += int((unmet > 0).sum())
+            subs_today = np.zeros(n_prod, dtype=np.int64)
+            if unmet.any():
+                customers = np.repeat(np.arange(n_prod), unmet)
+                rng_s.shuffle(customers)
+                for c in customers:
+                    if rng_s.random() < sc.walk_away_prob:
+                        lost[c] += 1
+                        continue
+                    w = share * (p_stock > 0)
+                    w[c] = 0.0
+                    total = w.sum()
+                    if total <= 0:
+                        lost[c] += 1
+                        continue
+                    j = rng_s.choice(n_prod, p=w / total)
+                    _take(stock, slots_of[j], 1)
+                    p_stock[j] -= 1
+                    subs_in[j] += 1
+                    subs_today[j] += 1
+            stock_sum += stock.sum()
+            if sc.keep_trace and rep == 0:
+                for i, pid in enumerate(product_ids):
+                    trace_rows.append(
+                        {"day": int(t), "weekday": WEEKDAY_NAMES[weekday[t]], "service_day": bool(is_service[t]),
+                         "product_id": int(pid), "demand": int(d[i]), "first_choice_sales": int(served[i]),
+                         "substitute_sales": int(subs_today[i]), "end_stock": int(p_stock[i])}
+                    )
+
+        customers_total = int(dem.sum())
+        sold = first + subs_in
+        rep_rows.append(
+            {
+                "replication": rep,
+                "customers": customers_total,
+                "units_sold": int(sold.sum()),
+                "first_choice_sales": int(first.sum()),
+                "substitute_sales": int(subs_in.sum()),
+                "lost_sales": int(lost.sum()),
+                "fill_rate": sold.sum() / customers_total if customers_total else np.nan,
+                "first_choice_fill_rate": first.sum() / customers_total if customers_total else np.nan,
+                "revenue": float(sold @ price),
+                "gross_profit": float(sold @ margin),
+                "lost_revenue_first_choice": float(lost @ price),
+                "stockout_product_days": int(stockout_days.sum()),
+                "weekend_stockout_product_days": weekend_stockouts,
+                "restock_visits": visits,
+                "units_restocked": restocked,
+                "avg_end_of_day_stock": stock_sum / sc.horizon_days,
+            }
+        )
+        prod_rows.append(
+            pd.DataFrame(
+                {"product_id": product_ids, "demand": dem.sum(axis=0), "first_choice_sales": first,
+                 "substitute_sales": subs_in, "lost_sales": lost, "stockout_days": stockout_days}
+            )
+        )
+
+    reps = pd.DataFrame(rep_rows)
+    products = pd.concat(prod_rows).groupby("product_id").mean().reset_index()
+    products["fill_rate_first_choice"] = products["first_choice_sales"] / products["demand"]
+    products["share"] = share
+    products["slots"] = [len(s) for s in slots_of]
+    products["shelf_units"] = [int(fill_target[s].sum()) for s in slots_of]
+    trace = pd.DataFrame(trace_rows) if sc.keep_trace else None
+    return ScenarioResult(scenario=sc.settings(), replications=reps, summary=summarise(reps), products=products, trace=trace)
+
+
+def summarise(reps: pd.DataFrame, confidence: float = 0.95) -> pd.DataFrame:
+    """Mean, standard deviation and t-based confidence interval of each KPI."""
+    kpis = reps.drop(columns=["replication"])
+    n = len(kpis)
+    mean = kpis.mean()
+    std = kpis.std(ddof=1) if n > 1 else kpis.std(ddof=0)
+    half = stats.t.ppf(0.5 + confidence / 2, df=max(n - 1, 1)) * std / np.sqrt(n)
+    return pd.DataFrame({"mean": mean, "std": std, "ci_low": mean - half, "ci_high": mean + half})
+
+
+__all__ = ["DemandModel", "Scenario", "ScenarioResult", "run_scenario", "summarise"]
