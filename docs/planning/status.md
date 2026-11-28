@@ -30,6 +30,31 @@ future-refit convergence failure. The
 [forecasting guide](../forecasting.md) documents the prototype choices for IE-1
 review, with the shared analytical contract still pending.
 
+## CENG-1 assortment implementation and replenishment handoff
+
+Both 0/1 Knapsack solvers, the comparison CLI, revision
+`0003_assortment_optimization` and the read API were verified on isolated
+PostgreSQL 18 and on Supabase. The Supabase migration was applied on 2026-11-28.
+Row counts and content hashes for the eight canonical and forecast tables
+matched their live pre-migration values after the migration and demonstration.
+`alembic check` found no pending schema changes.
+
+Live optimization run `f20dfda3-800a-4428-b298-ffac89f6b534` used the
+existing forecast run `a57bb067-66b5-442b-b49c-2a9072710bba`. SQL
+verified 22 candidate snapshots, two results and 32 selection rows. Both
+solvers selected the same 16 products, used all 20 assumed slot positions,
+and scored 551.051347 forecast sales units, for a zero objective gap. The
+result remains provisional pending IE-2 approval of the assortment inputs.
+[Optimization guide](../optimization.md)
+
+Both optimization endpoints matched the SQL results over the live connection.
+Existing retail and forecasting endpoints passed their regression checks. All
+36 backend tests passed separately.
+
+The [IE-2 handoff](../contracts/ie2-contract.md#replenishment) describes which
+identifiers and source values are available. The policy and approved output
+format remain with IE-2.
+
 ## Frontend prototype
 
 Overview, Products & Data, Planning, and AI Analyst use standalone fixtures.

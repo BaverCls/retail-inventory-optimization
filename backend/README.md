@@ -28,7 +28,8 @@ to the installed Python executable. On POSIX systems use `python3` and
 
 Each successful import replaces the four canonical tables for the dedicated
 9561 dataset in one transaction. The command prints prepared and loaded counts
-and preserves the workbook. The loader rejects a database with visits for
+and preserves the workbook and saved analytical results. A reload must retain
+product IDs referenced by saved runs. The loader rejects a database with visits for
 another machine. A validation or load failure leaves the last
 successful snapshot available. Use `--validate-only` to inspect the input
 without a database.
@@ -50,6 +51,20 @@ Each invocation saves a forecast run. The default future horizon is four weeks.
 See [weekly forecasting](../docs/forecasting.md) for the split, settings, and metrics
 or [API design](../docs/api/api-design.md#forecasting-api) to read saved results.
 
+## Compare saved assortment inputs
+
+Run both solvers against the same manifest. The forecast-backed demo uses an
+existing saved forecast UUID and a provisional capacity budget.
+
+```powershell
+$forecastRunId = "<saved forecast run UUID>"
+.\.venv\Scripts\python.exe -m app.services.optimization --input data/reference/assortment-forecast-demo.json --forecast-run $forecastRunId
+```
+
+The [optimization guide](../docs/optimization.md) defines both input modes and
+explains how to reproduce the demonstration. The
+[read API](../docs/api/api-design.md#optimization-api) serves completed results.
+
 ## Validation
 
 ```powershell
@@ -67,5 +82,7 @@ session code use PostgreSQL for the deployed data path.
 
 Workbook parsing, canonical preprocessing, ingestion, and read queries are
 under `app/services/`. `app/models/` owns persistence, `app/schemas/` defines
-response shapes, and `app/api/` handles HTTP routing. The existing analytical
-adapters remain reserved for agreed module integrations.
+response shapes, and `app/api/` handles HTTP routing.
+`app/integrations/assortment.py` adapts recorded assignments and saved forecasts
+for the provisional comparison. Downstream integrations follow the
+[owner contracts](../docs/contracts/).

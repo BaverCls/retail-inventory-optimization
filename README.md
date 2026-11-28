@@ -57,6 +57,9 @@ The repository provides the initial CENG-1 data platform and a frontend prototyp
   exposes the historical [read API](docs/api/api-design.md) and `GET /health`.
 - The [weekly forecasting CLI](docs/forecasting.md) evaluates Holt-Winters and
   Gradient Boosting and stores evaluation and future predictions for the read API.
+- The [assortment CLI](docs/optimization.md) compares Greedy and Dynamic Programming
+  on shared inputs and saves results for the optimization read API. The
+  workbook-backed demonstration uses provisional assumptions.
 - The frontend has four primary screens guided by the simplified mockups:
   Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
   Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
@@ -64,14 +67,13 @@ The repository provides the initial CENG-1 data platform and a frontend prototyp
   demo data.
 - Frontend fixtures and TypeScript view models do not define API contracts,
   database fields, a final dataset, or domain rules. The UI runs without the
-  backend; analytical calculations and real integrations remain pending.
+  backend. Dashboard and downstream analytical integrations remain pending.
 
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
 prepared from the Conlon & Mortimer replication package. Its
 [profile](docs/data/dataset-profile.md) and [dictionary](docs/data/data-dictionary.md)
-document the available fields and quality limitations. Assortment will compare
-Greedy and Dynamic Programming Knapsack under IE formulation. The exact
-replenishment policy rules for `(s,S)` remain pending IE-2 confirmation.
+document the available fields and quality limitations. IE-2 approval of
+assortment inputs and the exact `(s,S)` replenishment policy remains pending.
 
 ## Getting started
 
@@ -134,6 +136,7 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 - Integration contracts: [IE-1](docs/contracts/ie1-contract.md), [IE-2](docs/contracts/ie2-contract.md), [CENG-2](docs/contracts/ceng2-contract.md)
 - [Database concepts](docs/database/schema.md) and [data workflow](data/README.md)
 - [API design](docs/api/api-design.md)
+- [Assortment optimization](docs/optimization.md)
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
 - Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 

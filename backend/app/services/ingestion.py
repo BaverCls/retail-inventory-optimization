@@ -26,7 +26,7 @@ class DatabaseLoadError(RuntimeError):
 
 def load_dataset(engine: Engine, dataset: Dataset) -> dict[str, int]:
     rows_by_table = dataset.tables
-    # Forecast runs are independent of canonical snapshot replacement.
+    # Saved analytical runs are independent of canonical snapshot replacement.
     tables = (Product.__table__, Visit.__table__, SlotVisit.__table__, WeeklyProductSale.__table__)
     with engine.begin() as connection:
         if connection.dialect.name == "postgresql":
