@@ -1,21 +1,28 @@
-export const number = (value: number) => value.toLocaleString("en-US");
+import { translator, type Language } from "../i18n/messages.ts";
 
-// Preserve the API's decimal precision without assigning a currency.
-export function decimal(value: string) {
-  const [whole, fraction] = value.split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const digits = fraction?.replace(/0+$/, "");
-  return digits ? grouped + "." + digits : grouped;
-}
+export function makeFormatters(language: Language) {
+  const locale = language === "tr" ? "tr-TR" : "en-US";
+  const unavailable = translator(language)("unavailable");
+  const integers = new Intl.NumberFormat(locale);
+  const fractional = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
+  const day = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const separator = fractional.formatToParts(1.1).find(({ type }) => type === "decimal")!.value;
 
-export const ratio = (value: number | null) => value === null
-  ? "Unavailable"
-  : value.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 2 });
-
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
-});
-
-export function historicalDate(value: string | null) {
-  return value ? dayFormat.format(new Date(value.slice(0, 10) + "T00:00:00Z")) : "Unavailable";
+  return {
+    number: (value: number) => integers.format(value),
+    decimal(value: string) {
+      // The API sends exact decimal strings. Group the integer digits without Number conversion.
+      const [whole, fraction] = value.split(".");
+      const digits = fraction?.replace(/0+$/, "");
+      const grouped = integers.format(BigInt(whole));
+      const signed = whole === "-0" && digits ? "-" + grouped : grouped;
+      return digits ? signed + separator + digits : signed;
+    },
+    ratio: (value: number | null) => value === null ? unavailable : percent.format(value),
+    metric: (value: number | null | undefined, isMape = false) => value == null
+      ? unavailable : isMape ? percent.format(value / 100) : fractional.format(value),
+    historicalDate: (value: string | null) => value
+      ? day.format(new Date(value.slice(0, 10) + "T00:00:00Z")) : unavailable,
+  };
 }

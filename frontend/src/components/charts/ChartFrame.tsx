@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { ResponsiveContainer } from "recharts";
 
 export const chartColors = {
@@ -26,6 +26,7 @@ export function ChartFrame({
   height?: number;
   label: string;
 }) {
+  const [size, setSize] = useState("");
   return (
     <div
       className="chart-frame"
@@ -33,8 +34,10 @@ export function ChartFrame({
       role="group"
       aria-label={label}
     >
-      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-        {children}
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}
+        onResize={(width, height) => setSize(Math.round(width) + ":" + Math.round(height))}>
+        {/* A tooltip's saved chart coordinates are invalid after a resize. */}
+        <Fragment key={size}>{children}</Fragment>
       </ResponsiveContainer>
     </div>
   );

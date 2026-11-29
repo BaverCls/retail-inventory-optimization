@@ -1,3 +1,4 @@
+import { useLocale } from "../../i18n/locale";
 import type { ReactNode } from "react";
 import type { Tone } from "../../types/viewModels";
 import type { Resource } from "../../data/useResource";
@@ -126,21 +127,23 @@ export function LoadState({
   loading: string;
   missing?: string;
 }) {
+  const { t } = useLocale();
   const { state, retry } = resource;
   if (state.status === "loading") return <Notice>{loading}</Notice>;
   if (state.status !== "error") return null;
   if (state.notFound && missing) return <EmptyState>{missing}</EmptyState>;
   return (
     <div className="notice load-error" role="alert">
-      <span>{state.message}</span>
-      <button type="button" className="btn btn-ghost" onClick={retry}>Retry</button>
+      <span>{t(state.message)}</span>
+      <button type="button" className="btn btn-ghost" onClick={retry}>{t("retry")}</button>
     </div>
   );
 }
 
 export function AwaitingIntegration({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useLocale();
   return (
-    <SectionCard title={title} action={<StatusBadge tone="amber">Awaiting integration</StatusBadge>}>
+    <SectionCard title={title} action={<StatusBadge tone="amber">{t("awaiting")}</StatusBadge>}>
       <EmptyState>{children}</EmptyState>
     </SectionCard>
   );

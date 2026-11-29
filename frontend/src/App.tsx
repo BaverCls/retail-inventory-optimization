@@ -1,3 +1,4 @@
+import { useLocale } from "./i18n/locale";
 import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
@@ -24,12 +25,12 @@ const AiAnalystPage = lazy(() =>
   })),
 );
 
-function screen(Page: ComponentType) {
+function screen(Page: ComponentType, loading: string) {
   return (
     <Suspense
       fallback={
         <p className="notice" role="status">
-          Loading workspace…
+          {loading}
         </p>
       }
     >
@@ -48,13 +49,14 @@ function PlanningRedirect({ tab }: { tab: string }) {
 }
 
 export function App() {
+  const { t } = useLocale();
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={screen(OverviewPage)} />
-        <Route path="products" element={screen(ProductsPage)} />
-        <Route path="planning" element={screen(PlanningPage)} />
-        <Route path="analyst" element={screen(AiAnalystPage)} />
+        <Route index element={screen(OverviewPage, t("loadingWorkspace"))} />
+        <Route path="products" element={screen(ProductsPage, t("loadingWorkspace"))} />
+        <Route path="planning" element={screen(PlanningPage, t("loadingWorkspace"))} />
+        <Route path="analyst" element={screen(AiAnalystPage, t("loadingWorkspace"))} />
         <Route path="forecast" element={<PlanningRedirect tab="forecast" />} />
         <Route path="scenarios" element={<PlanningRedirect tab="scenario" />} />
         <Route path="ai-analyst" element={<Navigate to="/analyst" replace />} />

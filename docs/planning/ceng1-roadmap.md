@@ -41,6 +41,8 @@ integration, LLM/system integration, and final evaluation follow.
 The Phase 3 implementation brief covers the assortment work in row 5,
 the replenishment handoff in row 6, and the assortment read API in row 7.
 The Phase 4 brief covers the dashboard integration in row 8.
+Phase 4.1 audits the existing implementation and adds English/Turkish
+localization ahead of final integration. [Audit findings](phase-4.1-quality-audit.md)
 
 The current frontend is sufficient as a prototype. Visual polish, new pages,
 authentication/admin/settings, additional algorithms, and production

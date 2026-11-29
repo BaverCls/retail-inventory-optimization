@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { ApiError } from "../api/client";
+import { ApiError, type ApiErrorCode } from "../api/client";
 
 type ResourceState<T> =
   | { status: "idle" | "loading" }
   | { status: "ready"; data: T }
-  | { status: "error"; message: string; notFound: boolean };
+  | { status: "error"; message: ApiErrorCode | "errorUnknown"; notFound: boolean };
 
 export interface Resource<T> {
   state: ResourceState<T>;
@@ -30,7 +30,7 @@ export function useResource<T>(key: string | null, load: (signal: AbortSignal) =
           key: request,
           state: {
             status: "error",
-            message: error instanceof ApiError ? error.message : "This data could not be loaded.",
+            message: error instanceof ApiError ? error.code : "errorUnknown",
             notFound: error instanceof ApiError && error.status === 404,
           },
         });

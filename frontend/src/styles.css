@@ -651,6 +651,23 @@ progress::-moz-progress-bar {
 .chart-frame {
   width: 100%;
   min-width: 0;
+  overflow: clip;
+}
+.chart-frame .recharts-tooltip-wrapper {
+  max-width: 100%;
+}
+.chart-frame .recharts-default-tooltip {
+  white-space: normal !important;
+}
+.language-select {
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 4px;
+  color: var(--blue);
+  background: var(--pale);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
 }
 .chart-frame .recharts-cartesian-axis-tick text {
   font-family: inherit;

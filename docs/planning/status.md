@@ -71,6 +71,19 @@ unfinished modules, and recovery after blocking API requests. The frontend
 suite passed 18 tests, and the backend suite passed 37 tests. Type checking
 and the production build passed.
 
+## Phase 4.1 quality audit
+
+Phase 4.1 audits the ETL, live results, and dashboard, and adds persisted
+English/Turkish selection. It corrects the forecast empty state, chart
+tooltip resizing, stock context, OpenAPI error documentation, and CSV
+handling. Verification passed with 40 backend tests, 22 frontend tests, the
+production build, and both locales in Chrome at 1280, 820, and 390 px.
+QA-06 was resolved on Supabase at `0004_project_table_access`. Both client
+roles were denied access to all 13 project tables, and FastAPI retained
+access. The 12 canonical and analytical tables matched their pre-change
+counts and content digests. The Data API toggle is a separate Dashboard
+setting that remains to be confirmed. [Phase 4.1 audit](phase-4.1-quality-audit.md)
+
 ## Next work
 
 IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms

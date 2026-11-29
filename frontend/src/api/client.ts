@@ -1,8 +1,12 @@
+export type ApiErrorCode = "errorNetwork" | "errorDatabase" | "errorNotFound" | "errorHttp" | "errorInvalid";
+
 export class ApiError extends Error {
+  readonly code: ApiErrorCode;
   readonly status?: number;
 
-  constructor(message: string, status?: number) {
-    super(message);
+  constructor(code: ApiErrorCode, status?: number) {
+    super(code);
+    this.code = code;
     this.status = status;
   }
 }
@@ -24,21 +28,21 @@ export function apiClient(baseUrl = import.meta.env?.VITE_API_BASE_URL ?? "") {
       });
     } catch (error) {
       if (signal.aborted) throw error;
-      throw new ApiError("Could not reach the backend. Check the connection and try again.");
+      throw new ApiError("errorNetwork");
     }
     if (!response.ok) {
-      const message = response.status === 503
-        ? "The backend cannot access the database right now."
+      const code = response.status === 503
+        ? "errorDatabase"
         : response.status === 404
-          ? "The requested record is no longer available."
-          : "The backend could not load this data.";
-      throw new ApiError(message, response.status);
+          ? "errorNotFound"
+          : "errorHttp";
+      throw new ApiError(code, response.status);
     }
     try {
       return await response.json() as T;
     } catch (error) {
       if (signal.aborted) throw error;
-      throw new ApiError("The backend returned an unreadable response.");
+      throw new ApiError("errorInvalid");
     }
   };
 }

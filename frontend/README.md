@@ -65,6 +65,23 @@ show an error and retry control. Archived fixtures under `src/data/mock/`
 remain available for design reference and fixture tests. Production screens
 use API data.
 
+## Language and CSV
+
+Use the EN/TR selector in the header. English is the default. A valid
+preference persists per browser origin in `localStorage` under `rioa.language`.
+Update both members of the message pair in `src/i18n/messages.ts` when adding
+interface text. The locale provider formats dates, numbers, and availability
+labels for `en-US` or `tr-TR`. Product names, categories, manufacturers,
+identifiers, authored input descriptions, and declared custom units stay in
+their source form. Built-in demonstration descriptions and documented status
+codes have translated display labels.
+
+CSV exports all rows matching the active catalog filters across pages. The
+`products.csv` file uses a UTF-8 BOM, English column headings, unlocalized
+IDs, `Yes`/`No` for final-visit presence, and empty fields for missing data.
+Quotation marks, commas, and line breaks are escaped. Formula-like text is
+prefixed with an apostrophe for spreadsheet import.
+
 ## Checks
 
 Run from `frontend/`.

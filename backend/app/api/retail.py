@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.orm import Session
 
+from app.api.errors import DATABASE_UNAVAILABLE, not_found
 from app.db.session import get_session
 from app.schemas.retail import (
     OverviewSummary,
@@ -15,7 +16,7 @@ from app.schemas.retail import (
 )
 from app.services import retail
 
-router = APIRouter(prefix="/api/v1", tags=["retail data"])
+router = APIRouter(prefix="/api/v1", tags=["retail data"], responses={503: DATABASE_UNAVAILABLE})
 DatabaseSession = Annotated[Session, Depends(get_session)]
 ProductId = Annotated[int, Path(ge=0, le=2**31 - 1)]
 
@@ -41,7 +42,7 @@ def list_products(
     return retail.list_products(session, search, category, page, page_size)
 
 
-@router.get("/products/{product_id}")
+@router.get("/products/{product_id}", responses=not_found("Product not found"))
 def product_detail(product_id: ProductId, session: DatabaseSession) -> ProductDetail:
     result = retail.product_detail(session, product_id)
     if result is None:
@@ -49,7 +50,7 @@ def product_detail(product_id: ProductId, session: DatabaseSession) -> ProductDe
     return result
 
 
-@router.get("/products/{product_id}/weekly-sales")
+@router.get("/products/{product_id}/weekly-sales", responses=not_found("Product not found"))
 def product_weekly_sales(
     product_id: ProductId, session: DatabaseSession
 ) -> list[ProductWeeklySales]:

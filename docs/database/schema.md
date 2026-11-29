@@ -82,6 +82,19 @@ within one transaction. Removing a referenced ID fails at commit. The
 comparison writer uses the same snapshot lock as the forecast writer.
 [Optimization input and execution](../optimization.md)
 
+## Project table access
+
+Revision `0004_project_table_access` revokes client and `PUBLIC` grants
+from the named project tables and `alembic_version`. It enables RLS without
+forcing it on the owner. The migration runs as the project table owner and
+works on PostgreSQL instances where Supabase client roles are absent.
+
+In `public`, the migration owner's defaults no longer grant table
+privileges to `anon` or `authenticated`. Keep the documented owner for
+subsequent migrations and explicitly enable RLS on new project tables.
+Downgrading this revision leaves access protections in place.
+[QA-06 verification](../planning/phase-4.1-quality-audit.md#qa-06-remediation-and-verification)
+
 ## Replenishment handoff
 
 Recorded stock, slot capacity, unit prices and costs support IE-2's review.

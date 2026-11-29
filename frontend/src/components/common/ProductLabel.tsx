@@ -1,3 +1,4 @@
+import { useLocale } from "../../i18n/locale";
 import { Coffee, CupSoda, Milk, Cookie, Wheat, Package } from "lucide-react";
 import type { Product } from "../../types/viewModels";
 import { StatusBadge } from "./Ui";
@@ -32,9 +33,10 @@ export function ProductLabel({
 }
 
 export function VisitBadge({ present }: { present?: boolean }) {
+  const { t } = useLocale();
   return (
     <StatusBadge tone={present ? "green" : "neutral"} dot>
-      {present === undefined ? "Unavailable" : present ? "At final visit" : "Historical only"}
+      {present === undefined ? t("unavailable") : present ? t("atFinal") : t("historicalOnly")}
     </StatusBadge>
   );
 }

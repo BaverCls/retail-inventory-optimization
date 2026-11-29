@@ -1,12 +1,14 @@
+import { useLocale } from "../i18n/locale";
 import { AwaitingIntegration, PageHeader } from "../components/common/Ui";
 
 export function AiAnalystPage() {
+  const { t } = useLocale();
   return (
     <>
-      <PageHeader title="AI Analyst" description="Read-only analysis of retail data and saved planning results." />
+      <PageHeader title={t("analyst")} description={t("analystDescription")} />
       <div className="stack">
-        <AwaitingIntegration title="Analytical Questions">
-          The AI Analyst awaits CENG-2’s integration of the analytical service.
+        <AwaitingIntegration title={t("analyticQuestions")}>
+          {t("analystPending")}
         </AwaitingIntegration>
       </div>
     </>

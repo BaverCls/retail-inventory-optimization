@@ -81,6 +81,16 @@ provenance before displaying or interpreting a provisional run.
 An unknown UUID returns 404. Malformed UUIDs and invalid pagination return
 422. Database availability failures follow the existing 503 handling.
 
+## Error responses
+
+OpenAPI documents the existing responses for database-backed reads. An
+unknown product, unavailable forecast for a product, or missing optimization
+run returns `404` with a string `detail`. Invalid path and query parameters
+return FastAPI's `422` validation payload. Database configuration or
+connectivity errors mapped by the application return `503` with
+`{"detail":"Historical data is unavailable"}`. `GET /health` checks liveness
+independently.
+
 ## Integration scope
 
 The dashboard consumes these read routes through its workspace adapter.

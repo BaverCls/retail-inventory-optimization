@@ -170,6 +170,19 @@ def test_catalog_reports_presence_at_final_visit(client):
         assert products[product_id]["present_at_latest_machine_visit"] == detail["present_at_latest_machine_visit"]
 
 
+def test_product_340_stock_preserves_the_same_visit_and_slot_anomaly(client, dataset):
+    source_rows = [s for s in dataset.slot_visits if s["product_id"] == 340 and s["visit_id"] == 931854]
+    assert len(source_rows) == 1
+    source = source_rows[0]
+    assert (source["slot_id"], source["arrival_stock"], source["counted_arrival_stock"],
+            source["capacity"], source["quality_flags"]) == ("T4-C2", 19, 19, 15, None)
+    response = client.get("/api/v1/products/340")
+    assert response.status_code == 200
+    assert response.json()["latest_stock_observation"] == {
+        "visit_id": 931854, "visited_at": "2008-04-04T05:37:00", "slot_count": 1,
+        "capacity": 15, "arrival_stock": 19, "ending_stock": 0,
+    }
+
 def test_product_weekly_sales_are_ordered_and_unknown_products_return_404(client):
     response = client.get("/api/v1/products/6472/weekly-sales")
     assert response.status_code == 200

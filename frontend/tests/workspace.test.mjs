@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createWorkspace } from "../src/data/workspace.ts";
 import { filterProducts, forecastChart, preferredForecastTotal, salesTimeline } from "../src/utils/retailPresentation.ts";
-import { decimal, ratio } from "../src/utils/format.ts";
+import { makeFormatters } from "../src/utils/format.ts";
+
+const { decimal, ratio } = makeFormatters("en");
 
 function mockApi(t, handler) {
   return t.mock.method(globalThis, "fetch", async (input, options) => {
@@ -136,8 +138,8 @@ test("503 and missing-product responses reach the caller without substituting fi
     ? new Response(null, { status: 404 })
     : new Response(null, { status: 503 }));
   const workspace = createWorkspace();
-  await assert.rejects(workspace.overview(signal), { status: 503, message: /cannot access the database/ });
-  await assert.rejects(workspace.product(33, signal), { status: 404, message: /no longer available/ });
+  await assert.rejects(workspace.overview(signal), { status: 503, code: "errorDatabase" });
+  await assert.rejects(workspace.product(33, signal), { status: 404, code: "errorNotFound" });
   await assert.rejects(workspace.optimizationRuns(signal), { status: 503 });
 });
 
@@ -147,7 +149,7 @@ test("offline requests reject and successful empty results remain empty", async 
     return Response.json({ page: 1, page_size: 100, total: 0, items: [] });
   });
   const workspace = createWorkspace();
-  await assert.rejects(workspace.forecasts(signal), /Could not reach the backend/);
+  await assert.rejects(workspace.forecasts(signal), { code: "errorNetwork" });
   assert.deepEqual(await workspace.catalog(signal), []);
   assert.deepEqual((await workspace.optimizationRuns(signal)).items, []);
 });

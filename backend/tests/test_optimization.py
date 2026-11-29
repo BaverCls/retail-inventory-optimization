@@ -76,16 +76,17 @@ def test_exact_solver_matches_exhaustive_reference_for_tiny_cases():
              (4, "-7.1", 1), (5, 0, 1), (6, "2.0", 2))
     for capacity in range(10):
         inputs = problem(capacity, items)
-        feasible_objectives = [
-            sum(item.contribution for item in chosen)
+        feasible = {
+            tuple(sorted(item.product_id for item in chosen)): sum(item.contribution for item in chosen)
             for n in range(len(items) + 1)
             for chosen in combinations(inputs.candidates, n)
             if sum(item.capacity_requirement for item in chosen) <= capacity
-        ]
+        }
         result = compare(inputs)
-        assert result.dynamic_programming.objective_value == max(feasible_objectives)
+        assert result.dynamic_programming.objective_value == max(feasible.values())
         assert result.dynamic_programming.objective_value >= result.greedy.objective_value
         for algorithm in (result.greedy, result.dynamic_programming):
+            assert feasible[algorithm.selected_product_ids] == algorithm.objective_value
             assert algorithm.capacity_used <= capacity
             assert len(set(algorithm.selected_product_ids)) == algorithm.selected_count
             assert set(algorithm.selected_product_ids).isdisjoint({4, 5})

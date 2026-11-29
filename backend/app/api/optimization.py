@@ -6,11 +6,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from app.api.errors import DATABASE_UNAVAILABLE, not_found
 from app.db.session import get_session
 from app.schemas.optimization import OptimizationDetail, OptimizationPage
 from app.services import optimization_reads
 
-router = APIRouter(prefix="/api/v1/optimization/runs", tags=["optimization"])
+router = APIRouter(
+    prefix="/api/v1/optimization/runs", tags=["optimization"], responses={503: DATABASE_UNAVAILABLE},
+)
 DatabaseSession = Annotated[Session, Depends(get_session)]
 
 
@@ -23,7 +26,7 @@ def list_runs(
     return optimization_reads.list_runs(session, page, page_size)
 
 
-@router.get("/{run_id}")
+@router.get("/{run_id}", responses=not_found("Optimization run not found"))
 def detail(run_id: UUID, session: DatabaseSession) -> OptimizationDetail:
     result = optimization_reads.run_detail(session, run_id)
     if result is None:
