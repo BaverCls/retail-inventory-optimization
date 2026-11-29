@@ -53,7 +53,7 @@ export function PlanningPage() {
     <>
       <PageHeader
         title="Planning"
-        description="Review saved demand forecasts, assortment choices, and replenishment recommendations."
+        description="Review saved sales forecasts and assortment comparisons for the historical retail point."
       />
       <nav className="planning-tabs" aria-label="Planning views">
         {tabs.map(({ id, label, icon: Icon, optional }) => (

@@ -128,16 +128,12 @@ selection rows. Invalid or unavailable inputs fail before a completed run is
 published. Use the CLI error or saved exclusion reasons to diagnose incomplete
 inputs. [Database schema](database/schema.md#optimization-results) · [Read API](api/api-design.md#optimization-api)
 
-The Planning workspace can map counts and capacity from the run and results,
-and map each comparison row from `algorithm`, `objective_value`,
-`capacity_used` and `runtime_ns`. Candidate rows supply catalog
-IDs/names, contributions and weights. Selected flags come from membership in
-the chosen algorithm's `selected_product_ids`. Catalog category can be
-looked up by ID. The mock currently uses currency formatting, generic capacity
-labels and preformatted timings. The eventual adapter should format the
-run's declared units, parse decimal strings for presentation, and show the
-approval status. The mock row set also has only one selection flag, so the
-consumer needs to pick which algorithm's selection to display.
+The Planning workspace displays the saved objectives with the run's declared
+units, the budget and capacity used, the objective gap, and measured runtimes.
+Candidate rows use the saved product names and compare both
+`selected_product_ids` sets. Run approval, the source forecast, and
+input provenance are displayed with the comparison. The dashboard reads
+previously saved CLI runs through the optimization read API.
 
 IE-2 still needs to approve the eligible pool, contribution definition and
 values, capacity basis/budget/weights, any exact discretization and the Greedy

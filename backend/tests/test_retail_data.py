@@ -159,6 +159,17 @@ def test_product_detail_does_not_treat_old_stock_as_current(client):
     assert stock["slot_count"] >= 1
 
 
+def test_catalog_reports_presence_at_final_visit(client):
+    response = client.get("/api/v1/products", params={"page_size": 100})
+    assert response.status_code == 200
+    products = {item["product_id"]: item for item in response.json()["items"]}
+    assert sum(item["present_at_latest_machine_visit"] for item in products.values()) == 25
+    assert {item["present_at_latest_machine_visit"] for item in products.values()} == {True, False}
+    for product_id in (563, 6472):
+        detail = client.get(f"/api/v1/products/{product_id}").json()
+        assert products[product_id]["present_at_latest_machine_visit"] == detail["present_at_latest_machine_visit"]
+
+
 def test_product_weekly_sales_are_ordered_and_unknown_products_return_404(client):
     response = client.get("/api/v1/products/6472/weekly-sales")
     assert response.status_code == 200

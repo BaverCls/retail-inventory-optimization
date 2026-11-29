@@ -15,7 +15,7 @@ See [implementation status](status.md) and [methodology](../methodology.md).
 | 5. Assortment implementation | Implement the 0/1 Knapsack input layer, Greedy and Dynamic Programming comparison, and result storage | [Implemented and verified on Supabase with provisional inputs](../optimization.md). IE-2's objective, candidate policy, capacity and discretization approval remain pending. |
 | 6. Replenishment support/integration | Prepare canonical and saved-run references for future `(s,S)` outputs | [Handoff documented](../contracts/ie2-contract.md#replenishment). IE-2 confirms rules and output shape before validation, storage or exposure. |
 | 7. Backend/API layer | Expose historical data, saved forecasts and assortment comparisons | [Read APIs](../api/api-design.md) implemented. Shared analytical result agreements remain pending. |
-| 8. Real frontend data integration | Replace presentation fixtures with API-backed data and analytical results; add agreed loading/error handling | Existing components/screens connected to real outputs; preserve useful UI rather than redesigning it |
+| 8. Real frontend data integration | Connect the existing dashboard to canonical retail data and saved analytical results | Overview, Products & Data, Demand Forecast, and Assortment Optimization read FastAPI. External-module views show integration status. [Frontend guide](../../frontend/README.md) |
 | 9. CENG-2 integration | Supply agreed structured data/results for LLM Analyst and Text-to-SQL; support system-level testing | CENG-2-owned LLM integration and final system integration/testing; CENG-1 supports its component handoffs |
 | 10. Evaluation and finalization | End-to-end validation, comparative and agreed baseline evaluation, reproducibility, limitations, documentation, report and presentation | Integrated academic evaluation and final demonstration with all contributors |
 
@@ -40,6 +40,7 @@ integration, LLM/system integration, and final evaluation follow.
 
 The Phase 3 implementation brief covers the assortment work in row 5,
 the replenishment handoff in row 6, and the assortment read API in row 7.
+The Phase 4 brief covers the dashboard integration in row 8.
 
 The current frontend is sufficient as a prototype. Visual polish, new pages,
 authentication/admin/settings, additional algorithms, and production

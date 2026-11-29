@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// Local tooling only: the backend's actual endpoint is GET /health.
+const target = process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000';
 const proxy = {
-  '/api': {
-    target: 'http://127.0.0.1:8000',
-    rewrite: (path: string) => path.replace(/^\/api/, ''),
+  '/api/v1': { target },
+  '/api/health': {
+    target,
+    rewrite: () => '/health',
   },
 };
 

@@ -14,6 +14,8 @@ PostgreSQL database. [OpenAPI](http://127.0.0.1:8000/docs) · [Backend setup](..
 | `GET /api/v1/products/{product_id}/weekly-sales` | Product-week sales totals, distinct slot count, mean capacity, and mean unit price, oldest first |
 
 Catalog metadata contains `product_id`, `name`, `category`, and `manufacturer`.
+List items also include `present_at_latest_machine_visit`, which reports
+whether a product was assigned at the final recorded visit.
 List search matches a case-insensitive name substring or exact numeric ID.
 Category is an optional case-insensitive exact match. Pagination is one-based
 with a default page size of 8 and a maximum of 100, ordered by name then ID.
@@ -81,8 +83,7 @@ An unknown UUID returns 404. Malformed UUIDs and invalid pagination return
 
 ## Integration scope
 
-The frontend continues to use its own mock data. The
-[optimization guide](../optimization.md#saved-results-and-consumers) describes
-how a later Planning adapter can map the saved fields. Replenishment interfaces
-require [IE-2 approval](../contracts/ie2-contract.md). [CENG-2](../contracts/ceng2-contract.md)
-retains LLM/Text-to-SQL and final system integration responsibilities.
+The dashboard consumes these read routes through its workspace adapter.
+Demand Forecast pins related requests to the listed run. Assortment displays
+saved comparisons and provenance. The unfinished views show their integration
+status. [Frontend integration](../../frontend/README.md)

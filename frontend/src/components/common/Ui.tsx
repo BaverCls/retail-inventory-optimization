@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Tone } from "../../types/viewModels";
+import type { Resource } from "../../data/useResource";
 
 export function PageHeader({
   eyebrow,
@@ -115,5 +116,32 @@ export function Notice({ children }: { children: ReactNode }) {
     <p className="notice" role="status">
       {children}
     </p>
+  );
+}
+
+export function LoadState({
+  resource, loading, missing,
+}: {
+  resource: Resource<unknown>;
+  loading: string;
+  missing?: string;
+}) {
+  const { state, retry } = resource;
+  if (state.status === "loading") return <Notice>{loading}</Notice>;
+  if (state.status !== "error") return null;
+  if (state.notFound && missing) return <EmptyState>{missing}</EmptyState>;
+  return (
+    <div className="notice load-error" role="alert">
+      <span>{state.message}</span>
+      <button type="button" className="btn btn-ghost" onClick={retry}>Retry</button>
+    </div>
+  );
+}
+
+export function AwaitingIntegration({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <SectionCard title={title} action={<StatusBadge tone="amber">Awaiting integration</StatusBadge>}>
+      <EmptyState>{children}</EmptyState>
+    </SectionCard>
   );
 }

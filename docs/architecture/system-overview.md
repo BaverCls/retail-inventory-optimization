@@ -88,16 +88,12 @@ See [data guidance](../../data/README.md) and [database concepts](../database/sc
 
 ## Existing frontend and optional scenarios
 
-The six-screen React prototype is supporting demonstration infrastructure with
-separate mock fixtures and responsive components. It is not a live analytical
-system. Preserve pages, routing, charts, tests, and reusable components; replace
-fixtures with agreed API/data loaders outside presentation as outputs stabilize.
-Visual polish or new pages are not current priorities.
-
-The retained health client and Vite `/api/health` proxy are local tooling and are
-not mounted by the current demo. Backend `GET /health` reports liveness.
-Historical data, forecasts, and assortment comparisons use PostgreSQL.
-[Read API](../api/api-design.md)
+The responsive React shell uses a workspace adapter and typed HTTP client for
+historical retail data, saved forecasts, and saved assortment comparisons. Vite
+proxies same-origin reads to FastAPI, which reads PostgreSQL. Replenishment,
+Scenario Sandbox, and AI Analyst display their respective integration status.
+Backend `GET /health` reports process liveness.
+[Read API](../api/api-design.md) · [Frontend setup](../../frontend/README.md)
 
 Scenario Analysis and `modules/scenario-engine/` remain optional/experimental.
 Existing local scenario code may be migrated with minimal changes if the team

@@ -590,6 +590,35 @@ main {
   margin-top: 12px;
   padding: 9px 12px;
 }
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.saved-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+.saved-metadata dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.saved-metadata dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.result-warnings {
+  padding-left: 28px;
+}
+.product-sales-chart {
+  min-width: 0;
+  padding: 6px;
+}
 .empty-state {
   padding: 26px 14px;
   text-align: center;

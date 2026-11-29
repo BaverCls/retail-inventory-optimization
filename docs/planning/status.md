@@ -55,16 +55,25 @@ The [IE-2 handoff](../contracts/ie2-contract.md#replenishment) describes which
 identifiers and source values are available. The policy and approved output
 format remain with IE-2.
 
-## Frontend prototype
+## CENG-1 dashboard integration
 
-Overview, Products & Data, Planning, and AI Analyst use standalone fixtures.
-The optional Scenario Sandbox loads saved fixtures within Planning. Frontend
-API integration and analytical output handling are future work.
+Overview, Products & Data, Demand Forecast, and Assortment Optimization use the
+FastAPI read API through the existing React dashboard. The supported views show
+loading, empty, and retryable error states. Planning identifies the historical
+forecast anchor and provisional optimization inputs. Replenishment, optional
+Scenario Sandbox, and AI Analyst show their integration status.
+[Frontend guide](../../frontend/README.md)
+
+Live validation used the running Vite proxy and FastAPI against Supabase.
+An isolated Chrome session checked 1280 px, 820 px, and 390 px layouts,
+product selection, saved forecast metrics and series, assortment selections,
+unfinished modules, and recovery after blocking API requests. The frontend
+suite passed 18 tests, and the backend suite passed 37 tests. Type checking
+and the production build passed.
 
 ## Next work
 
 IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms
-assortment and replenishment inputs and rules. The team still needs to agree
-analytical result contracts, then connect the frontend and carry out CENG-2
-LLM/Text-to-SQL and system integration. See the [roadmap](ceng1-roadmap.md)
-and [open decisions](../decisions/open-decisions.md).
+assortment and replenishment inputs and rules. The team still needs to agree on
+the downstream analytical contracts and complete CENG-2 LLM/Text-to-SQL and
+system integration. [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)

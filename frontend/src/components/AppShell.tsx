@@ -13,7 +13,9 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { getReportingContext } from "../data/workspace";
+import { workspace } from "../data/workspace";
+import { useResource } from "../data/useResource";
+import { historicalDate } from "../utils/format";
 
 const navigation = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
@@ -28,7 +30,12 @@ export function AppShell() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
-  const { range, dates, retailPoint } = getReportingContext();
+  const overview = useResource("overview", workspace.overview);
+  const summary = overview.state.status === "ready" ? overview.state.data : null;
+  const hasPeriod = summary?.first_visit_at && summary.last_visit_at;
+  const range = hasPeriod
+    ? historicalDate(summary.last_visit_at)
+    : overview.state.status === "loading" ? "Loading period…" : "Period unavailable";
 
   function closeNavigation() {
     setMenuOpen(false);
@@ -136,7 +143,7 @@ export function AppShell() {
           </div>
           <span className="retail-chip">
             <span className="status-dot" />
-            {retailPoint}
+            {summary && summary.visit_count ? "Machine " + summary.pos_id : "Retail workspace"}
           </span>
           <div className="topbar-controls">
             <details className="reporting-period">
@@ -144,8 +151,12 @@ export function AppShell() {
                 <CalendarDays size={14} /> {range} <ChevronDown size={13} />
               </summary>
               <div className="period-details">
-                <strong>{dates}</strong>
-                <small>Saved mock reporting period</small>
+                <strong>
+                  {hasPeriod
+                    ? historicalDate(summary.first_visit_at) + " – " + historicalDate(summary.last_visit_at)
+                    : range}
+                </strong>
+                <small>Historical reporting period</small>
               </div>
             </details>
             <span className="profile-mark" aria-hidden="true">
@@ -154,7 +165,7 @@ export function AppShell() {
           </div>
         </header>
         <main id="main" tabIndex={-1}>
-          <Outlet />
+          <Outlet context={overview} />
         </main>
       </div>
     </div>

@@ -1,62 +1,153 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  getAnalystQuestions,
-  getAnalystResult,
-  getAssortment,
-  getCatalog,
-  getForecasts,
-  getOverview,
-  getReplenishment,
-} from "../src/data/workspace.ts";
+import { createWorkspace } from "../src/data/workspace.ts";
+import { filterProducts, forecastChart, preferredForecastTotal, salesTimeline } from "../src/utils/retailPresentation.ts";
+import { decimal, ratio } from "../src/utils/format.ts";
 
-test("overview totals and forecast fixtures agree with the catalog", () => {
-  const overview = getOverview();
-  const { products } = getCatalog();
-  assert.equal(products.length, 26);
-  assert.equal(new Set(products.map(({ id }) => id)).size, products.length);
-  assert.equal(
-    overview.weeklySales.reduce((sum, week) => sum + week.units, 0),
-    overview.unitsSold,
-  );
-  assert.equal(
-    overview.availability.reduce((sum, row) => sum + row.count, 0),
-    products.length,
-  );
-  assert.ok(
-    products.every(({ stock, capacity }) => stock >= 0 && stock <= capacity),
-  );
-  for (const { product, future } of getForecasts()) {
-    assert.equal(future.length, 30);
-    assert.equal(
-      future.slice(0, 7).reduce((sum, [value]) => sum + value, 0),
-      product.demand,
-    );
-  }
+function mockApi(t, handler) {
+  return t.mock.method(globalThis, "fetch", async (input, options) => {
+    assert.equal(options.headers.Accept, "application/json");
+    assert.ok(options.signal instanceof AbortSignal);
+    return handler(new URL(input, "http://frontend.test"));
+  });
+}
+
+const signal = new AbortController().signal;
+
+test("overview and weekly sales come from the configured API and retain nulls and recorded zeros", async (t) => {
+  const observed = { pos_id: 9561, first_visit_at: null, empty_on_arrival_rate: null, sales: { units_sold: 3921 } };
+  const weekly = [{ week_start: "2009-01-05", units_sold: 0 }, { week_start: "2009-01-19", units_sold: 125 }];
+  mockApi(t, (url) => {
+    assert.equal(url.origin, "http://fastapi.test");
+    assert.ok(url.pathname.startsWith("/retail/api/v1/overview"));
+    return Response.json(url.pathname.endsWith("weekly-sales") ? weekly : observed);
+  });
+  const workspace = createWorkspace("http://fastapi.test/retail/");
+  assert.deepEqual(await workspace.overview(signal), observed);
+  assert.deepEqual(salesTimeline(await workspace.weeklySales(signal)), [
+    { week: "2009-01-05", units: 0 },
+    { week: "2009-01-12", units: null },
+    { week: "2009-01-19", units: 125 },
+  ]);
 });
 
-test("saved analyst answers reflect the displayed planning outputs", () => {
-  const questions = getAnalystQuestions();
-  assert.equal(questions.length, 4);
-  const answers = questions.map(getAnalystResult);
-  assert.ok(answers.every((answer) => answer.rows.length > 0));
-  const assortment = getAssortment();
-  assert.ok(assortment.capacityUsed <= assortment.capacityLimit);
-  assert.deepEqual(
-    answers
-      .find(({ id }) => id === "assortment")
-      .rows.map(({ product }) => product.id),
-    assortment.results
-      .filter(({ selected }) => !selected)
-      .map(({ product }) => product.id),
-  );
-  assert.deepEqual(
-    answers
-      .find(({ id }) => id === "replenishment")
-      .rows.map(({ product }) => product.id),
-    getReplenishment()
-      .filter(({ recommendedOrder }) => recommendedOrder > 0)
-      .map(({ id }) => id),
-  );
-  assert.equal(getAnalystResult("Give me a different analysis"), undefined);
+test("catalog follows API pagination and filters by recorded final-visit presence", async (t) => {
+  const catalog = [
+    { product_id: 81, name: "Snack", category: "Bars", present_at_latest_machine_visit: true },
+    { product_id: 18, name: "Second snack", category: "Bars", present_at_latest_machine_visit: false },
+  ];
+  const fetch = mockApi(t, (url) => {
+    assert.equal(url.pathname, "/api/v1/products");
+    assert.equal(url.searchParams.get("page_size"), "100");
+    const page = Number(url.searchParams.get("page"));
+    return Response.json({ items: [catalog[page - 1]], page, page_size: 1, total: 2 });
+  });
+  const result = await createWorkspace().catalog(signal);
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.deepEqual(filterProducts(result, "SNACK", "bars", "historical"), [catalog[1]]);
+  assert.deepEqual(filterProducts(result, "81", "", "final"), [catalog[0]]);
+  assert.deepEqual(filterProducts(result, "no match", "", ""), []);
+});
+
+test("selected product loads its detail and its own weekly history, preserving missing stock", async (t) => {
+  const details = { product_id: 142, latest_stock_observation: null, present_at_latest_machine_visit: false };
+  const weekly = [{ week_start: "2009-02-02", units_sold: 13 }];
+  mockApi(t, (url) => {
+    assert.match(url.pathname, /^\/api\/v1\/products\/142(\/weekly-sales)?$/);
+    return Response.json(url.pathname.endsWith("weekly-sales") ? weekly : details);
+  });
+  assert.deepEqual(await createWorkspace().product(142, signal), { detail: details, weekly });
+});
+
+test("forecast loads a product catalog and pins detail, holdout and future requests to the listed run", async (t) => {
+  const run = { run_id: "saved-run", anchor_week: "2009-02-16", horizon_weeks: 2 };
+  const detail = { product_id: 71, run, preferred_model: "holt_winters", models: [{ mape: 12.75, mase: null }] };
+  const evaluation = [{ week_start: "2009-02-16", model: "holt_winters", actual_units: 0, predicted_units: 2 }];
+  const future = [{ week_start: "2009-02-23", model: "holt_winters", actual_units: null, predicted_units: 1 }];
+  const fetch = mockApi(t, (url) => {
+    if (url.pathname === "/api/v1/forecasts") return Response.json([detail]);
+    assert.match(url.pathname, /^\/api\/v1\/forecasts\/71(\/evaluation|\/future)?$/);
+    assert.equal(url.searchParams.get("run_id"), "saved-run");
+    if (url.pathname.endsWith("/evaluation")) return Response.json({ points: evaluation });
+    if (url.pathname.endsWith("/future")) return Response.json({ points: future });
+    return Response.json(detail);
+  });
+  const workspace = createWorkspace();
+  const [saved] = await workspace.forecasts(signal);
+  const result = await workspace.forecast(saved.product_id, saved.run.run_id, signal);
+  assert.equal(fetch.mock.callCount(), 4);
+  assert.equal(result.detail.models[0].mape, 12.75);
+  assert.equal(result.detail.models[0].mase, null);
+  assert.deepEqual(result.evaluation, evaluation);
+  assert.deepEqual(result.future, future);
+});
+
+test("forecast chart preserves actual zeros and gaps and omits failed-model forecasts", () => {
+  const detail = {
+    preferred_model: "holt_winters",
+    run: { anchor_week: "2009-02-09", horizon_weeks: 2 },
+    models: [
+      { model: "holt_winters", evaluation_status: "ok", future_status: "ok" },
+      { model: "gradient_boosting", evaluation_status: "failed", future_status: "failed" },
+    ],
+  };
+  const chart = forecastChart(detail, [
+    { model: "holt_winters", week_start: "2009-02-02", actual_units: 0, predicted_units: 1.5 },
+  ], [
+    { model: "gradient_boosting", week_start: "2009-02-16", actual_units: null, predicted_units: 99 },
+    { model: "holt_winters", week_start: "2009-02-23", actual_units: null, predicted_units: 11 },
+  ]);
+  assert.deepEqual(chart.map(({ actual }) => actual), [0, null, null, null]);
+  assert.deepEqual(chart.map(({ holt_winters_evaluation }) => holt_winters_evaluation), [1.5, null, null, null]);
+  assert.deepEqual(chart.map(({ gradient_boosting_future }) => gradient_boosting_future), [null, null, null, null]);
+  assert.deepEqual(chart.map(({ holt_winters_future }) => holt_winters_future), [null, null, null, 11]);
+  assert.equal(preferredForecastTotal(detail, chart), null);
+  chart[2].holt_winters_future = 0;
+  assert.equal(preferredForecastTotal(detail, chart), 11);
+  assert.equal(preferredForecastTotal({ ...detail, preferred_model: null }, chart), null);
+});
+
+test("optimization keeps API provenance, separate selections and precise non-monetary objectives", async (t) => {
+  const summary = { run_id: "live-selected-run", approval_status: "provisional", relative_objective_gap: null };
+  const detail = {
+    ...summary, provenance: { total_capacity: { kind: "assumed" } },
+    results: [
+      { algorithm: "greedy", objective_value: "1234567890123.123456", selected_product_ids: [17] },
+      { algorithm: "dynamic_programming", objective_value: "1234567890124.123456", selected_product_ids: [16, 18] },
+    ],
+  };
+  mockApi(t, (url) => {
+    if (url.pathname === "/api/v1/optimization/runs") return Response.json({ items: [summary] });
+    assert.equal(url.pathname, "/api/v1/optimization/runs/live-selected-run");
+    return Response.json(detail);
+  });
+  const workspace = createWorkspace();
+  const page = await workspace.optimizationRuns(signal);
+  const result = await workspace.optimizationRun(page.items[0].run_id, signal);
+  assert.deepEqual(result, detail);
+  assert.equal(result.approval_status, "provisional");
+  assert.equal(decimal(result.results[1].objective_value), "1,234,567,890,124.123456");
+  assert.equal(ratio(result.relative_objective_gap), "Unavailable");
+  assert.equal(ratio(0), "0%");
+});
+
+test("503 and missing-product responses reach the caller without substituting fixtures", async (t) => {
+  mockApi(t, (url) => url.pathname.includes("/products/")
+    ? new Response(null, { status: 404 })
+    : new Response(null, { status: 503 }));
+  const workspace = createWorkspace();
+  await assert.rejects(workspace.overview(signal), { status: 503, message: /cannot access the database/ });
+  await assert.rejects(workspace.product(33, signal), { status: 404, message: /no longer available/ });
+  await assert.rejects(workspace.optimizationRuns(signal), { status: 503 });
+});
+
+test("offline requests reject and successful empty results remain empty", async (t) => {
+  mockApi(t, (url) => {
+    if (url.pathname.endsWith("/forecasts")) throw new TypeError("Failed to fetch");
+    return Response.json({ page: 1, page_size: 100, total: 0, items: [] });
+  });
+  const workspace = createWorkspace();
+  await assert.rejects(workspace.forecasts(signal), /Could not reach the backend/);
+  assert.deepEqual(await workspace.catalog(signal), []);
+  assert.deepEqual((await workspace.optimizationRuns(signal)).items, []);
 });

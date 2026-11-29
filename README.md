@@ -31,14 +31,15 @@ deployment or a complex interface.
 The modular monorepo separates IE methodology/formulation, CENG-1 software
 implementation and data storage, and CENG-2 analytical integration. Documented
 contracts and adapters connect these contributions to the existing dashboard.
-Mock outputs support interface development while real components are pending.
+The dashboard reads historical observations and saved analytical results
+through FastAPI.
 See the [system overview](docs/architecture/system-overview.md).
 
 ## Repository structure
 
 ```text
 backend/                  FastAPI application, migrations, ingestion, and tests
-frontend/                 React dashboard prototype with four mock-data screens
+frontend/                 React dashboard for historical data and planning results
 modules/ie1/              Forecasting methodology and evaluation contributions
 modules/ie2/              Assortment/replenishment formulation and analysis
 modules/scenario-engine/  Preserved optional scenario work and migration guidance
@@ -50,7 +51,7 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository provides the initial CENG-1 data platform and a frontend prototype:
+The repository provides the CENG-1 data platform and integrated dashboard.
 
 - A reproducible import validates the curated workbook for machine 9561, creates
   canonical weekly sales, and loads the migrated PostgreSQL schema. FastAPI
@@ -60,14 +61,9 @@ The repository provides the initial CENG-1 data platform and a frontend prototyp
 - The [assortment CLI](docs/optimization.md) compares Greedy and Dynamic Programming
   on shared inputs and saves results for the optimization read API. The
   workbook-backed demonstration uses provisional assumptions.
-- The frontend has four primary screens guided by the simplified mockups:
-  Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
-  Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
-  Scenario Sandbox. Charts, tables, and local interactions use frontend-only
-  demo data.
-- Frontend fixtures and TypeScript view models do not define API contracts,
-  database fields, a final dataset, or domain rules. The UI runs without the
-  backend. Dashboard and downstream analytical integrations remain pending.
+- Overview, Products & Data, Demand Forecast, and Assortment Optimization use
+  the read API. Replenishment, Scenario Sandbox, and AI Analyst show their
+  integration status until their respective components are available.
 
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
 prepared from the Conlon & Mortimer replication package. Its
@@ -78,12 +74,18 @@ assortment inputs and the exact `(s,S)` replenishment policy remains pending.
 ## Getting started
 
 Prerequisites: Python 3.11+ and Node.js 20.19+ (20.x) or 22.12+, with npm.
-PostgreSQL is required for historical data endpoints. The frontend demo and
-`/health` can run independently.
+The dashboard requires FastAPI and a migrated, loaded PostgreSQL database.
+`/health` reports FastAPI process liveness independently.
 
 ### Backend
 
 From the repository root, using PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+For a new environment or an empty dedicated database, use the full setup:
 
 ```powershell
 python -m venv .venv
@@ -115,7 +117,8 @@ npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Use `npm` instead of `npm.cmd` on macOS/Linux.
-The frontend demo works independently of the backend.
+Vite proxies `/api/v1` to FastAPI. The [frontend guide](frontend/README.md)
+covers configuration and manual review.
 
 ### Validation
 
