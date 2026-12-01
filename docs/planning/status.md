@@ -84,6 +84,15 @@ access. The 12 canonical and analytical tables matched their pre-change
 counts and content digests. The Data API toggle is a separate Dashboard
 setting that remains to be confirmed. [Phase 4.1 audit](phase-4.1-quality-audit.md)
 
+The 2026-12-01 acceptance follow-up corrected the Turkish forecast legend.
+Product 155 now fits at 1280, 820, and 390 px in both languages. The isolated
+Chrome retest also verified the 25-record filtered CSV export from page 2,
+the Vite proxy from port 5174 to FastAPI on 8001, localized chart tooltips,
+and bilingual loading, empty, error, and retry states. The Overview tooltip
+resize regression check passed. All 40 backend tests, 22 frontend tests,
+frontend type checking, the production build, and `git diff --check` passed.
+[Final acceptance evidence](phase-4.1-quality-audit.md#final-acceptance-follow-up-2026-12-01)
+
 ## Next work
 
 IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms

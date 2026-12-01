@@ -2,7 +2,8 @@
 
 The CENG-1 FastAPI service exposes read-only historical data and saved analytical
 results for vending machine 9561. Data endpoints require a migrated and loaded
-PostgreSQL database. [OpenAPI](http://127.0.0.1:8000/docs) · [Backend setup](../../backend/README.md)
+PostgreSQL database. FastAPI serves OpenAPI at `/docs` on the configured backend
+port. [Backend setup](../../backend/README.md)
 
 | Route | Response |
 | --- | --- |

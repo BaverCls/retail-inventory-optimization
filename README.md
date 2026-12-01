@@ -82,7 +82,8 @@ The dashboard requires FastAPI and a migrated, loaded PostgreSQL database.
 From the repository root, using PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+$env:UVICORN_PORT = "8001"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
 ```
 
 For a new environment or an empty dedicated database, use the full setup:
@@ -93,7 +94,8 @@ python -m venv .venv
 # Create the dedicated database and set DATABASE_URL first.
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
 .\.venv\Scripts\python.exe -m app.services.ingestion
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+$env:UVICORN_PORT = "8001"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
 ```
 
 Use a command that resolves to Python 3.11+ for environment creation; on Windows,
@@ -103,8 +105,8 @@ not required.
 
 See the [backend setup guide](backend/README.md) for PostgreSQL configuration.
 
-Health endpoint: <http://127.0.0.1:8000/health>.
-Interactive API documentation: <http://127.0.0.1:8000/docs>.
+For port 8001, [health](http://127.0.0.1:8001/health) and
+[interactive API documentation](http://127.0.0.1:8001/docs) are available.
 
 ### Frontend
 
@@ -113,12 +115,13 @@ In a separate terminal, from the repository root:
 ```powershell
 cd frontend
 npm.cmd ci
+$env:API_PROXY_TARGET = "http://127.0.0.1:8001"
 npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Use `npm` instead of `npm.cmd` on macOS/Linux.
-Vite proxies `/api/v1` to FastAPI. The [frontend guide](frontend/README.md)
-covers configuration and manual review.
+Pair `UVICORN_PORT` with `API_PROXY_TARGET` when choosing another backend port.
+The [frontend guide](frontend/README.md) covers persistent local overrides.
 
 ### Validation
 

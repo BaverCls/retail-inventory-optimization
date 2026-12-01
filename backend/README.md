@@ -23,7 +23,8 @@ to the installed Python executable. On POSIX systems use `python3` and
    ```powershell
    .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
    .\.venv\Scripts\python.exe -m app.services.ingestion --source data/reference/Otomat_9561_Veri_Seti.xlsx
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+   $env:UVICORN_PORT = "8001"
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
    ```
 
 Each successful import replaces the four canonical tables for the dedicated
@@ -35,8 +36,10 @@ successful snapshot available. Use `--validate-only` to inspect the input
 without a database.
 
 `GET /health` reports liveness without opening a database connection.
-Visit [FastAPI documentation](http://127.0.0.1:8000/docs) to call the
-[core data endpoints](../docs/api/api-design.md).
+With the example port, visit [FastAPI documentation](http://127.0.0.1:8001/docs)
+to call the [core data endpoints](../docs/api/api-design.md). Set
+`UVICORN_PORT` in the shell before starting Uvicorn. Its default is 8000.
+Set the Vite proxy target to the same port. [Frontend configuration](../frontend/README.md#run-on-windows)
 
 ## Generate weekly forecasts
 

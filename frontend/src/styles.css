@@ -1213,6 +1213,19 @@ progress::-moz-progress-bar {
   .section-heading {
     padding: 14px 13px 0;
   }
+  .forecast-series-card .section-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .forecast-series-card .section-action {
+    max-width: 100%;
+  }
+  .forecast-series-card .chart-key {
+    white-space: normal;
+  }
+  .forecast-series-card .chart-key i {
+    flex-shrink: 0;
+  }
   .section-body {
     padding: 13px;
   }

@@ -86,7 +86,7 @@ function ForecastResults({
         <KpiCard label="MAPE" value={metric(preferred?.mape, true)} icon={<Target />} detail={preferredLabel} />
         <KpiCard label="MASE" value={metric(preferred?.mase)} icon={<Gauge />} detail={preferredLabel} />
       </div>
-      <SectionCard title={t("salesAndForecast")}
+      <SectionCard className="forecast-series-card" title={t("salesAndForecast")}
         subtitle={t("salesForecastSubtitle", { product: detail.product_name || t("productWithId", { id: detail.product_id }), date: historicalDate(detail.run.anchor_week) })}
         action={activeLines.length > 0 && (
           <div className="chart-keys">

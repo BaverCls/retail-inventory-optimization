@@ -11,7 +11,8 @@ With the existing virtual environment and configured root `.env`, start FastAPI
 from the repository root in PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+$env:UVICORN_PORT = "8001"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
 ```
 
 In a second PowerShell terminal, from the repository root:
@@ -19,17 +20,22 @@ In a second PowerShell terminal, from the repository root:
 ```powershell
 cd frontend
 npm.cmd ci
+$env:API_PROXY_TARGET = "http://127.0.0.1:8001"
 npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Visit <http://127.0.0.1:5173/api/v1/overview>
 to check the full request path. The direct FastAPI documentation is at
-<http://127.0.0.1:8000/docs>. For a new database or virtual environment, follow
+<http://127.0.0.1:8001/docs> with the example port. For a new database or virtual environment, follow
 the [backend setup guide](../backend/README.md).
 
-Vite development and preview forward `/api/v1` to `http://127.0.0.1:8000`.
-Set the server-side `API_PROXY_TARGET` in the Vite process environment if
-FastAPI uses a different address. The optional `VITE_API_BASE_URL` in
+Vite development and preview forward `/api/v1` to `http://127.0.0.1:8000` by
+default. Set `API_PROXY_TARGET` to the backend's actual address. For a
+persistent local override, copy `.env.example` to the ignored `.env.local` in
+`frontend/` and set the target there. The shell value takes precedence.
+Restart Vite after changing its local environment file. If port 5173 is
+occupied, use `npm.cmd run dev -- --port 5174` and open the corresponding URL.
+The optional `VITE_API_BASE_URL` in
 [the frontend environment example](.env.example) is a public origin or
 path prefix before `/api/v1`. Leave it empty for the default same-origin
 proxy. Cross-origin use requires the destination to allow the frontend

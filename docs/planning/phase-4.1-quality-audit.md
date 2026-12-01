@@ -159,3 +159,54 @@ desktop tooltip → mobile resizing sequence, clean mobile load, return to deskt
 both plot edges, navigation, and network error/retry passed. The actual
 `products.csv` download on page 2 in Turkish contained each of the 25
 final-visit matches with the original catalog values and a UTF-8 BOM.
+
+## Final acceptance follow-up (2026-12-01)
+
+The independent Chrome audit rated the dashboard 8.4/10 and returned **READY
+AFTER MINOR FIXES** with 21 PASS, 1 FAIL, and 5 NOT TESTED. It reported no new
+P0 or P1 findings. The isolated Chrome follow-up below covers the one failure
+and the five verification gaps.
+
+| ID | Independent audit | Follow-up | Evidence |
+| --- | --- | --- | --- |
+| RES-02 | FAIL | PASS | All five forecast legend labels for product 155 fit in both languages at 1280, 820, and 390 px. |
+| PR-04 | NOT TESTED | PASS | The final-visit filter displayed 25 matches. The actual `products.csv` download from page 2 of 4 contained 25 unique records, compared with five API catalog pages. All exported IDs, names, categories, manufacturers, and final-visit flags matched. The bytes decoded as strict UTF-8 and began with a BOM. |
+| SYS-03 | NOT TESTED | PASS | Chrome recorded 15 API requests to `127.0.0.1:5174` across the forecast and catalog checks. Both Vite proxy routes resolved to `127.0.0.1:8001`. Five direct and proxied JSON responses matched, including health, retail overview, catalog, forecasts, and optimization. Chrome recorded no requests to ports 8000 or 5173. |
+| SYS-04 | NOT TESTED | PASS | Browser-only HTTP 503 responses for Overview and weekly sales showed localized errors without KPI, chart, or table fallback. Both retry controls recovered the live data in English and Turkish when the interception was removed. |
+| LOC-03 | NOT TESTED | PASS | Overview and product 155 forecast holdout and future tooltips matched live API dates, series labels, and values in both languages. |
+| OBS-02 | NOT TESTED | PASS | Held Overview and weekly sales requests displayed localized loading states. An empty saved-forecast response displayed the localized empty state. Live data returned after releasing the held requests, restoring the forecast list, and retrying the controlled outage. |
+
+The forecast heading kept its title and a nonshrinking legend on the same
+flex row. The legend's 48% width cap was narrower than the longest unbroken
+Turkish labels. At 700 px and below, the forecast card now stacks the legend
+below the heading, lets it use the full width, and allows text to wrap while
+keeping each color marker intact. The desktop layout and chart series retain
+their original configuration.
+
+Measurements are `documentElement.clientWidth / scrollWidth`, in pixels.
+
+| 390 px viewport | Independent baseline | Follow-up before | Follow-up after |
+| --- | --- | --- | --- |
+| English | No overflow reported | 375 / 375 | 375 / 375 |
+| Turkish | 375 / 388 | 375 / 377 | 375 / 375 |
+
+At 1280 and 820 px, both languages measured 1265 / 1265 and 805 / 805 after
+the correction. Hovering over the Overview chart at 1280 px and resizing to
+390 px cleared the tooltip and retained 375 / 375 in both languages. The
+tooltip worked again after returning to desktop width.
+
+The Overview tooltip showed 901 units for `2006-03-13`, rendered as
+`Mar 13, 2006` and `13 Mar 2006`. The forecast holdout tooltip for
+`2009-01-26` showed 6 actual units and a Holt-Winters estimate of `3.389 units`
+in English and `3,389 adet` in Turkish. The future tooltip for `2009-03-09`
+showed Gradient Boosting at `5.781 units` and `5,781 adet`, respectively.
+The Overview retry restored the live sales total of 78,047 units in English
+and 78.047 in Turkish.
+
+All 40 backend tests and 22 frontend tests passed, along with frontend type
+checking, the production build, and `git diff --check`. Root `.env` and
+`frontend/.env.local` are ignored and untracked. The environment examples
+contain placeholders or local defaults. The browser follow-up used read-only
+application requests and isolated interception. The Supabase **Enable Data
+API** setting remains a separate manual check in the Data API integration
+overview. [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api)
