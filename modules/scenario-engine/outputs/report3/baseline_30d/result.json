@@ -1,0 +1,458 @@
+{
+  "scenario": {
+    "name": "baseline_30d",
+    "restock_weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "restock_every_days": null,
+    "walk_away_prob": 0.5,
+    "demand_multiplier": 1.0,
+    "horizon_days": 30,
+    "replications": 1000,
+    "start_weekday": 0,
+    "seed": 2026,
+    "keep_trace": true,
+    "n_slots": 32,
+    "products": [
+      155,
+      163,
+      189,
+      370,
+      371,
+      393,
+      404,
+      553,
+      565,
+      568,
+      6336,
+      6472,
+      7383,
+      7578,
+      8763,
+      8765,
+      8770,
+      99901,
+      99909,
+      99914,
+      99916,
+      99918,
+      99920,
+      99921,
+      99922
+    ],
+    "shelf_capacity_units": 413
+  },
+  "kpis": [
+    {
+      "index": "customers",
+      "mean": 2042.248,
+      "std": 64.42481705874727,
+      "ci_low": 2038.250138229899,
+      "ci_high": 2046.245861770101
+    },
+    {
+      "index": "units_sold",
+      "mean": 2014.78,
+      "std": 60.832476443016766,
+      "ci_low": 2011.0050597975257,
+      "ci_high": 2018.5549402024742
+    },
+    {
+      "index": "first_choice_sales",
+      "mean": 1987.091,
+      "std": 58.19714448859691,
+      "ci_low": 1983.4795944935186,
+      "ci_high": 1990.7024055064812
+    },
+    {
+      "index": "substitute_sales",
+      "mean": 27.689,
+      "std": 9.726607110698257,
+      "ci_low": 27.08541845338583,
+      "ci_high": 28.29258154661417
+    },
+    {
+      "index": "lost_sales",
+      "mean": 27.468,
+      "std": 9.526475199659616,
+      "ci_low": 26.876837576212196,
+      "ci_high": 28.059162423787804
+    },
+    {
+      "index": "fill_rate",
+      "mean": 0.9866016888890871,
+      "std": 0.004479946295023214,
+      "ci_low": 0.9863236872300579,
+      "ci_high": 0.9868796905481162
+    },
+    {
+      "index": "first_choice_fill_rate",
+      "mean": 0.9730946675519422,
+      "std": 0.008303267616462648,
+      "ci_low": 0.9725794108902042,
+      "ci_high": 0.9736099242136802
+    },
+    {
+      "index": "revenue",
+      "mean": 1794.4639499999998,
+      "std": 54.91660105076122,
+      "ci_low": 1791.0561175852872,
+      "ci_high": 1797.8717824147125
+    },
+    {
+      "index": "gross_profit",
+      "mean": 1037.3907274,
+      "std": 31.340558643233603,
+      "ci_low": 1035.4458988855606,
+      "ci_high": 1039.3355559144395
+    },
+    {
+      "index": "lost_revenue_first_choice",
+      "mean": 24.2342,
+      "std": 8.548454329961144,
+      "ci_low": 23.703728353832304,
+      "ci_high": 24.7646716461677
+    },
+    {
+      "index": "stockout_product_days",
+      "mean": 17.999,
+      "std": 4.455653919667892,
+      "ci_low": 17.722505796687045,
+      "ci_high": 18.275494203312952
+    },
+    {
+      "index": "weekend_stockout_product_days",
+      "mean": 12.912,
+      "std": 3.5677703100094584,
+      "ci_low": 12.69060313497077,
+      "ci_high": 13.133396865029232
+    },
+    {
+      "index": "restock_visits",
+      "mean": 21.0,
+      "std": 0.0,
+      "ci_low": 21.0,
+      "ci_high": 21.0
+    },
+    {
+      "index": "units_restocked",
+      "mean": 1934.95,
+      "std": 59.60827666227775,
+      "ci_low": 1931.251027130082,
+      "ci_high": 1938.648972869918
+    },
+    {
+      "index": "avg_end_of_day_stock",
+      "mean": 320.0369,
+      "std": 3.1172928629954826,
+      "ci_low": 319.8434573713339,
+      "ci_high": 320.2303426286661
+    }
+  ],
+  "products": [
+    {
+      "product_id": 155,
+      "demand": 33.11,
+      "first_choice_sales": 33.11,
+      "substitute_sales": 0.589,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.016263856511680386,
+      "slots": 1,
+      "shelf_units": 15
+    },
+    {
+      "product_id": 163,
+      "demand": 29.171,
+      "first_choice_sales": 29.171,
+      "substitute_sales": 0.561,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.014207680235284821,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 189,
+      "demand": 114.485,
+      "first_choice_sales": 113.46,
+      "substitute_sales": 1.873,
+      "lost_sales": 0.521,
+      "stockout_days": 0.528,
+      "fill_rate_first_choice": 0.9910468620343276,
+      "share": 0.05600920733817259,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 370,
+      "demand": 36.38,
+      "first_choice_sales": 36.38,
+      "substitute_sales": 0.746,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.01775959341386393,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 371,
+      "demand": 3.264,
+      "first_choice_sales": 3.264,
+      "substitute_sales": 0.065,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.0015890164028739358,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 393,
+      "demand": 23.772,
+      "first_choice_sales": 23.772,
+      "substitute_sales": 0.447,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.011590471076174518,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 404,
+      "demand": 31.377,
+      "first_choice_sales": 31.377,
+      "substitute_sales": 0.59,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.015422783065089441,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 553,
+      "demand": 204.093,
+      "first_choice_sales": 186.049,
+      "substitute_sales": 0.923,
+      "lost_sales": 8.985,
+      "stockout_days": 6.135,
+      "fill_rate_first_choice": 0.9115893244746268,
+      "share": 0.10033278071452638,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 565,
+      "demand": 111.811,
+      "first_choice_sales": 104.961,
+      "substitute_sales": 1.162,
+      "lost_sales": 3.362,
+      "stockout_days": 2.899,
+      "fill_rate_first_choice": 0.9387359025498385,
+      "share": 0.05480151634389073,
+      "slots": 1,
+      "shelf_units": 9
+    },
+    {
+      "product_id": 568,
+      "demand": 70.512,
+      "first_choice_sales": 69.804,
+      "substitute_sales": 1.189,
+      "lost_sales": 0.342,
+      "stockout_days": 0.362,
+      "fill_rate_first_choice": 0.9899591558883595,
+      "share": 0.03457198285195551,
+      "slots": 1,
+      "shelf_units": 10
+    },
+    {
+      "product_id": 6336,
+      "demand": 35.629,
+      "first_choice_sales": 35.526,
+      "substitute_sales": 0.664,
+      "lost_sales": 0.058,
+      "stockout_days": 0.035,
+      "fill_rate_first_choice": 0.9971090965224959,
+      "share": 0.017146999969573577,
+      "slots": 1,
+      "shelf_units": 15
+    },
+    {
+      "product_id": 6472,
+      "demand": 238.035,
+      "first_choice_sales": 229.155,
+      "substitute_sales": 2.56,
+      "lost_sales": 4.432,
+      "stockout_days": 2.181,
+      "fill_rate_first_choice": 0.9626945617241163,
+      "share": 0.11635485482050421,
+      "slots": 2,
+      "shelf_units": 21
+    },
+    {
+      "product_id": 7383,
+      "demand": 93.658,
+      "first_choice_sales": 90.047,
+      "substitute_sales": 1.484,
+      "lost_sales": 1.817,
+      "stockout_days": 1.15,
+      "fill_rate_first_choice": 0.9614448311943453,
+      "share": 0.045595015132963865,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 7578,
+      "demand": 20.24,
+      "first_choice_sales": 20.233,
+      "substitute_sales": 0.429,
+      "lost_sales": 0.002,
+      "stockout_days": 0.003,
+      "fill_rate_first_choice": 0.9996541501976286,
+      "share": 0.009901663314450892,
+      "slots": 1,
+      "shelf_units": 15
+    },
+    {
+      "product_id": 8763,
+      "demand": 6.117,
+      "first_choice_sales": 6.117,
+      "substitute_sales": 0.124,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.0028976177469683543,
+      "slots": 1,
+      "shelf_units": 15
+    },
+    {
+      "product_id": 8765,
+      "demand": 4.151,
+      "first_choice_sales": 4.151,
+      "substitute_sales": 0.069,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.0020563734581121396,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 8770,
+      "demand": 10.098,
+      "first_choice_sales": 10.098,
+      "substitute_sales": 0.196,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.004954011192666698,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 99901,
+      "demand": 403.926,
+      "first_choice_sales": 401.895,
+      "substitute_sales": 6.241,
+      "lost_sales": 1.012,
+      "stockout_days": 0.455,
+      "fill_rate_first_choice": 0.9949718512796898,
+      "share": 0.19797270997013788,
+      "slots": 4,
+      "shelf_units": 40
+    },
+    {
+      "product_id": 99909,
+      "demand": 247.518,
+      "first_choice_sales": 237.087,
+      "substitute_sales": 2.42,
+      "lost_sales": 5.236,
+      "stockout_days": 2.693,
+      "fill_rate_first_choice": 0.9578576103556105,
+      "share": 0.12166014186850291,
+      "slots": 2,
+      "shelf_units": 20
+    },
+    {
+      "product_id": 99914,
+      "demand": 39.57,
+      "first_choice_sales": 39.57,
+      "substitute_sales": 0.747,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.019255957299170907,
+      "slots": 1,
+      "shelf_units": 15
+    },
+    {
+      "product_id": 99916,
+      "demand": 18.978,
+      "first_choice_sales": 18.978,
+      "substitute_sales": 0.35,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.009347152900970514,
+      "slots": 1,
+      "shelf_units": 18
+    },
+    {
+      "product_id": 99918,
+      "demand": 62.315,
+      "first_choice_sales": 62.237,
+      "substitute_sales": 1.189,
+      "lost_sales": 0.038,
+      "stockout_days": 0.045,
+      "fill_rate_first_choice": 0.9987482949530612,
+      "share": 0.030300558324418567,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 99920,
+      "demand": 138.27,
+      "first_choice_sales": 134.883,
+      "substitute_sales": 1.756,
+      "lost_sales": 1.662,
+      "stockout_days": 1.512,
+      "fill_rate_first_choice": 0.9755044478194836,
+      "share": 0.06785390189149056,
+      "slots": 1,
+      "shelf_units": 12
+    },
+    {
+      "product_id": 99921,
+      "demand": 39.278,
+      "first_choice_sales": 39.278,
+      "substitute_sales": 0.799,
+      "lost_sales": 0.0,
+      "stockout_days": 0.0,
+      "fill_rate_first_choice": 1.0,
+      "share": 0.01925506750636922,
+      "slots": 3,
+      "shelf_units": 34
+    },
+    {
+      "product_id": 99922,
+      "demand": 26.49,
+      "first_choice_sales": 26.488,
+      "substitute_sales": 0.516,
+      "lost_sales": 0.001,
+      "stockout_days": 0.001,
+      "fill_rate_first_choice": 0.9999244998112495,
+      "share": 0.012899086650187496,
+      "slots": 1,
+      "shelf_units": 12
+    }
+  ]
+}

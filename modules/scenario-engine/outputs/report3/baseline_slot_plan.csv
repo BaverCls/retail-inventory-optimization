@@ -1,0 +1,33 @@
+slot_id,product_id,capacity,par_level,unit_price,unit_cost,name,category
+T1-C1,99901,9,9,0.85,0.3675,Baked (Con),SaltySnack
+T1-C3,565,9,9,0.85,0.375,Smartfood LSS,SaltySnack
+T1-C4,553,12,12,0.85,0.3675,Frito LSS,SaltySnack
+T1-C5,99901,9,9,0.85,0.3675,Baked (Con),SaltySnack
+T2-C1,99909,10,10,0.85,0.3625,FritoLay (Con),SaltySnack
+T2-C2,99901,10,10,0.85,0.3675,Baked (Con),SaltySnack
+T2-C3,99921,10,10,1.25,0.4777,Salty United (Con),SaltySnack
+T2-C4,568,10,10,0.85,0.375,Sun Chip LSS,SaltySnack
+T2-C5,99909,10,10,0.85,0.3675,FritoLay (Con),SaltySnack
+T3-C1,99918,12,12,0.85,0.392,Rold Gold (Con),SaltySnack
+T3-C2,99921,12,12,1.25,0.6079,Salty United (Con),SaltySnack
+T3-C3,99901,12,12,0.85,0.3341,Baked (Con),SaltySnack
+T3-C4,99921,12,12,1.25,0.6079,Salty United (Con),SaltySnack
+T3-C5,99920,12,12,0.85,0.3152,Salty Other (Con),SaltySnack
+T4-C2,6336,15,15,0.85,0.4824,Starburst Creme,NonChocolate
+T4-C3,404,18,18,0.85,0.4824,Twix,Chocolate
+T4-C4,8765,18,18,0.85,0.4237,Max 3 Musketeers Choc Brownie,Cookies
+T4-C5,8763,15,18,0.85,0.4237,Max Snickers Clusters 1.06oz,Cookies
+T4-C7,99916,18,18,0.85,0.256,Planters (Con),Other
+T4-C8,393,18,18,0.85,0.4824,Skittles,NonChocolate
+T4-C9,371,18,18,0.85,0.4824,M&M,Chocolate
+T4-C10,370,18,18,0.85,0.4824,M&M Peanut,Chocolate
+T5-C1,163,12,12,0.85,0.2415,Zoo Animal Cracker Austin,Cookies
+T5-C2,7383,12,12,0.85,0.3448,Farleys Mixed Fruit Snacks,Other
+T5-C3,8770,12,12,0.85,0.4237,Max M&M Cookies 1.15oz,Cookies
+T5-C4,99922,12,12,0.85,0.3175,Snyders (Con),SaltySnack
+T5-C5,189,12,12,0.85,0.2628,Choc Chip Famous Amos,Cookies
+T6-C1,99914,15,15,1.0,0.329,KarNuts (Con),Other
+T6-C2,6472,12,12,1.25,0.47,Hostess Pastry,Pastry
+T6-C3,6472,9,9,0.85,0.47,Hostess Pastry,Pastry
+T6-C4,7578,15,15,0.85,0.314,100 Cal Oreo Thin Crisps,Other
+T6-C5,155,15,15,1.25,0.3942,Strwbry Pop-Tarts,Pastry
