@@ -1,8 +1,8 @@
 # System overview
 
 Aligned to finalized Progress Report No. 1 as summarized in the realignment brief.
-The existing modular monorepo, FastAPI skeleton, React prototype, and planned
-PostgreSQL stack are retained. This is a reproducible academic prototype for one
+The existing modular monorepo uses FastAPI, a React prototype, and PostgreSQL.
+This is a reproducible academic prototype for one
 retail location and approximately 20–30 products, not a production deployment.
 
 ## Conceptual workflow
@@ -69,8 +69,9 @@ Adapters connect agreed public interfaces rather than importing private internal
 5. CENG-2 integrates structured outputs into its read-only analyst and leads
    system integration/testing; connect approved outputs to the existing frontend.
 
-Current adapter files reserve locations only; no domain payload, provider, or
-business API contract is finalized by them or by frontend view models.
+The assortment adapter reads canonical slot assignments and saved forecasts
+for the provisional CENG-1 comparison. Shared owner and consumer interfaces
+are tracked in the [integration contracts](../contracts/).
 
 ## Data and persistence
 
@@ -87,15 +88,12 @@ See [data guidance](../../data/README.md) and [database concepts](../database/sc
 
 ## Existing frontend and optional scenarios
 
-The six-screen React prototype is supporting demonstration infrastructure with
-separate mock fixtures and responsive components. It is not a live analytical
-system. Preserve pages, routing, charts, tests, and reusable components; replace
-fixtures with agreed API/data loaders outside presentation as outputs stabilize.
-Visual polish or new pages are not current priorities.
-
-The retained health client and Vite `/api/health` proxy are local tooling and are
-not mounted by the current demo. Backend `GET /health` reports liveness only;
-no domain APIs or database connection currently exist.
+The responsive React shell uses a workspace adapter and typed HTTP client for
+historical retail data, saved forecasts, and saved assortment comparisons. Vite
+proxies same-origin reads to FastAPI, which reads PostgreSQL. Replenishment,
+Scenario Sandbox, and AI Analyst display their respective integration status.
+Backend `GET /health` reports process liveness.
+[Read API](../api/api-design.md) · [Frontend setup](../../frontend/README.md)
 
 Scenario Analysis and `modules/scenario-engine/` remain optional/experimental.
 Existing local scenario code may be migrated with minimal changes if the team

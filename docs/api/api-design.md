@@ -1,9 +1,9 @@
 # Core retail data API
 
-The CENG-1 FastAPI service exposes read-only historical data for vending machine
-9561. [OpenAPI](http://127.0.0.1:8000/docs) shows the exact response schemas when
-the service runs. Data endpoints require a migrated and loaded PostgreSQL
-database. [Backend setup](../../backend/README.md) covers local configuration.
+The CENG-1 FastAPI service exposes read-only historical data and saved analytical
+results for vending machine 9561. Data endpoints require a migrated and loaded
+PostgreSQL database. FastAPI serves OpenAPI at `/docs` on the configured backend
+port. [Backend setup](../../backend/README.md)
 
 | Route | Response |
 | --- | --- |
@@ -15,6 +15,8 @@ database. [Backend setup](../../backend/README.md) covers local configuration.
 | `GET /api/v1/products/{product_id}/weekly-sales` | Product-week sales totals, distinct slot count, mean capacity, and mean unit price, oldest first |
 
 Catalog metadata contains `product_id`, `name`, `category`, and `manufacturer`.
+List items also include `present_at_latest_machine_visit`, which reports
+whether a product was assigned at the final recorded visit.
 List search matches a case-insensitive name substring or exact numeric ID.
 Category is an optional case-insensitive exact match. Pagination is one-based
 with a default page size of 8 and a maximum of 100, ordered by name then ID.
@@ -55,11 +57,44 @@ product, or a model failure returns the available status and series, which may
 be empty. These are prototype CENG-1 read endpoints. Shared analytical interfaces
 remain subject to owner and consumer review.
 
+## Optimization API
+
+These routes read completed comparisons saved by the
+[optimization CLI](../optimization.md).
+
+| Route | Response |
+| --- | --- |
+| `GET /api/v1/optimization/runs` | Paginated `items`, `page`, `page_size`, `total`. Items contain run metadata and both algorithm summaries. |
+| `GET /api/v1/optimization/runs/{run_id}` | Run metadata, both results with selected product IDs, the shared candidate snapshot, and excluded products with reasons |
+
+List order is newest first by creation time and UUID. Pagination defaults to
+page 1 and 20 runs per page, with a maximum page size of 100. Run metadata
+contains `run_id`, `created_at`, `approval_status`,
+`approval_reference`, `provenance`, `source_forecast_run` with anchor
+and horizon if used, candidate/exclusion counts, budget and units, warnings,
+`objective_difference`, and `relative_objective_gap`. The `results`
+array exposes each algorithm's objective, status, capacity used, remaining
+capacity, utilization, selected count, and `runtime_ns`. Contributions and
+objectives are decimal strings. Ratios are numbers between zero and one and
+are null when their denominator is zero. Check the declared units and
+provenance before displaying or interpreting a provisional run.
+
+An unknown UUID returns 404. Malformed UUIDs and invalid pagination return
+422. Database availability failures follow the existing 503 handling.
+
+## Error responses
+
+OpenAPI documents the existing responses for database-backed reads. An
+unknown product, unavailable forecast for a product, or missing optimization
+run returns `404` with a string `detail`. Invalid path and query parameters
+return FastAPI's `422` validation payload. Database configuration or
+connectivity errors mapped by the application return `503` with
+`{"detail":"Historical data is unavailable"}`. `GET /health` checks liveness
+independently.
+
 ## Integration scope
 
-The frontend continues to use its own mock data. Future API consumption will
-adapt real values into its presentation models. Assortment and replenishment
-result APIs are planned after those implementations and their
-[IE-1](../contracts/ie1-contract.md) and [IE-2](../contracts/ie2-contract.md)
-contracts are confirmed. [CENG-2](../contracts/ceng2-contract.md) retains the
-LLM/Text-to-SQL and final system integration responsibilities.
+The dashboard consumes these read routes through its workspace adapter.
+Demand Forecast pins related requests to the listed run. Assortment displays
+saved comparisons and provenance. The unfinished views show their integration
+status. [Frontend integration](../../frontend/README.md)

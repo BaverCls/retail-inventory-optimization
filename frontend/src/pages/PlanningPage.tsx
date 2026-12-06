@@ -1,3 +1,4 @@
+import { useLocale } from "../i18n/locale";
 import {
   ChartNoAxesCombined,
   ClipboardCheck,
@@ -13,25 +14,25 @@ import { ScenariosPage } from "./ScenariosPage";
 const tabs = [
   {
     id: "forecast",
-    label: "Demand Forecast",
+    label: "forecast" as const,
     icon: ChartNoAxesCombined,
     panel: ForecastPage,
   },
   {
     id: "assortment",
-    label: "Assortment Optimization",
+    label: "assortment" as const,
     icon: ClipboardCheck,
     panel: AssortmentTab,
   },
   {
     id: "replenishment",
-    label: "(s,S) Replenishment",
+    label: "replenishment" as const,
     icon: PackageOpen,
     panel: ReplenishmentTab,
   },
   {
     id: "scenario",
-    label: "Scenario Sandbox",
+    label: "scenario" as const,
     icon: FlaskConical,
     panel: ScenariosPage,
     optional: true,
@@ -39,6 +40,7 @@ const tabs = [
 ];
 
 export function PlanningPage() {
+  const { t } = useLocale();
   const [params] = useSearchParams();
   const activeTab = tabs.find((tab) => tab.id === params.get("tab")) ?? tabs[0];
   const ActivePanel = activeTab.panel;
@@ -52,10 +54,10 @@ export function PlanningPage() {
   return (
     <>
       <PageHeader
-        title="Planning"
-        description="Review saved demand forecasts, assortment choices, and replenishment recommendations."
+        title={t("planning")}
+        description={t("planningDescription")}
       />
-      <nav className="planning-tabs" aria-label="Planning views">
+      <nav className="planning-tabs" aria-label={t("planningNav")}>
         {tabs.map(({ id, label, icon: Icon, optional }) => (
           <Link
             key={id}
@@ -64,8 +66,8 @@ export function PlanningPage() {
             className={optional ? "optional-tab" : undefined}
           >
             <Icon size={17} aria-hidden="true" />
-            {label}
-            {optional && <StatusBadge>Optional</StatusBadge>}
+            {t(label)}
+            {optional && <StatusBadge>{t("optional")}</StatusBadge>}
           </Link>
         ))}
       </nav>

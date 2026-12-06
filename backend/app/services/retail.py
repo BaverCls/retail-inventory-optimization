@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models.retail import Product, SlotVisit, Visit, WeeklyProductSale
 from app.schemas.retail import (
+    CatalogProduct,
     OverviewSummary,
     ProductDetail,
     ProductMetadata,
@@ -89,15 +90,29 @@ def list_products(
     if term := category.strip():
         filters.append(func.lower(Product.category) == term.lower())
     total = session.scalar(select(func.count(Product.product_id)).where(*filters))
-    products = session.scalars(
-        select(Product)
+    final_visit_id = (
+        select(Visit.visit_id).order_by(Visit.visited_at.desc(), Visit.visit_id.desc()).limit(1).scalar_subquery()
+    )
+    present_at_final_visit = (
+        select(SlotVisit.product_id)
+        .where(SlotVisit.visit_id == final_visit_id, SlotVisit.product_id == Product.product_id)
+        .exists()
+    )
+    products = session.execute(
+        select(Product, present_at_final_visit)
         .where(*filters)
         .order_by(func.lower(Product.name), Product.product_id)
         .limit(page_size)
         .offset((page - 1) * page_size)
     )
     return ProductPage(
-        items=[ProductMetadata.model_validate(product) for product in products],
+        items=[
+            CatalogProduct(
+                **ProductMetadata.model_validate(product).model_dump(),
+                present_at_latest_machine_visit=present,
+            )
+            for product, present in products
+        ],
         page=page,
         page_size=page_size,
         total=total,

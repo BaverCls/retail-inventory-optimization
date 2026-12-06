@@ -56,10 +56,48 @@ fails the reload at commit. The forecasting service and canonical loader
 coordinate on the products table to keep the source snapshot consistent.
 See [weekly forecasting](../forecasting.md) for the run protocol.
 
-## Later analytical results
+## Optimization results
 
-Recorded slot capacities, unit prices, costs, and stock support IE-2's review
-of inputs. Assortment and replenishment outputs require agreed contracts,
-persistence needs and writers.
+Revision `0003_assortment_optimization` adds the four tables below.
+
+| Table | Primary key | Purpose |
+| --- | --- | --- |
+| `optimization_runs` | `run_id` | UUID, UTC execution instant, implementation version, capacity, units, provenance, approval reference, optional source forecast and visit, exclusions, warnings, and objective gap |
+| `optimization_candidates` | `(run_id, product_id)` | Shared input snapshot with product name, exact contribution and weight, and preferred source model when used |
+| `optimization_results` | `(run_id, algorithm)` | One row per solver with status, objective, selected count, capacity measures, and runtime in nanoseconds |
+| `optimization_selections` | `(run_id, algorithm, product_id)` | A unique selected candidate for each algorithm, enforced by keys to both the result and candidate |
+
+Contributions use `NUMERIC(18,6)` and objective totals and differences use
+`NUMERIC(24,6)`. Weights and budgets are discrete integers. The utilization
+and relative gap ratios use floating-point values. Run metadata uses JSON
+for source descriptions, exclusions, and warnings. Indexes support recent-run
+reads and lookups by forecast and candidate references.
+
+One transaction appends both comparisons. The forecast UUID is a foreign
+key with the default restrictive deletion behavior. The observed visit ID
+and time are snapshot values, so replacing visits during re-ingestion leaves
+the recorded source reference and coefficients explainable. The deferred
+catalog foreign key permits refreshes that restore the same product IDs
+within one transaction. Removing a referenced ID fails at commit. The
+comparison writer uses the same snapshot lock as the forecast writer.
+[Optimization input and execution](../optimization.md)
+
+## Project table access
+
+Revision `0004_project_table_access` revokes client and `PUBLIC` grants
+from the named project tables and `alembic_version`. It enables RLS without
+forcing it on the owner. The migration runs as the project table owner and
+works on PostgreSQL instances where Supabase client roles are absent.
+
+In `public`, the migration owner's defaults no longer grant table
+privileges to `anon` or `authenticated`. Keep the documented owner for
+subsequent migrations and explicitly enable RLS on new project tables.
+Downgrading this revision leaves access protections in place.
+[QA-06 verification](../planning/phase-4.1-quality-audit.md#qa-06-remediation-and-verification)
+
+## Replenishment handoff
+
+Recorded stock, slot capacity, unit prices and costs support IE-2's review.
+Replenishment persistence depends on IE-2's approved output and requirements.
 Operational assumptions and CENG-2 read access to approved analytical results
 remain TBD in the [integration contracts](../contracts/).

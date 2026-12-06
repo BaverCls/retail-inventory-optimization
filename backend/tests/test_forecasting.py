@@ -47,6 +47,28 @@ def test_holdout_is_last_eight_weeks_and_short_history_is_ineligible():
     assert evaluation_split(series[1:]) is None
 
 
+def test_orchestration_does_not_use_holdout_targets_until_future_refit(monkeypatch):
+    series = observations(24)
+    changed_holdout = series[:16] + [Observation(row.week, 999) for row in series[16:]]
+    fit_inputs = []
+
+    def capture_prediction(model, history, horizon, config):
+        fit_inputs.append((model, horizon, list(history)))
+        return [float(history[-1])] * horizon
+
+    monkeypatch.setattr("app.services.forecasting.predict", capture_prediction)
+    first, _, _ = result_for_product(uuid4(), 101, series, True, series[-1].week, 4)
+    second, _, _ = result_for_product(uuid4(), 101, changed_holdout, True, series[-1].week, 4)
+
+    evaluation_inputs = [item for item in fit_inputs if item[1] == HOLDOUT_WEEKS]
+    future_inputs = [item for item in fit_inputs if item[1] == 4]
+    assert evaluation_inputs[:2] == evaluation_inputs[2:]
+    assert all(item[2] == [row.units for row in series[:16]] for item in evaluation_inputs)
+    assert all(item[2] == [row.units for row in series] for item in future_inputs[:2])
+    assert all(item[2] == [row.units for row in changed_holdout] for item in future_inputs[2:])
+    assert first["mase_scale"] == second["mase_scale"]
+
+
 def test_boosting_features_use_only_sales_strictly_before_each_target():
     settings = model_settings("gradient_boosting", 6)
     features, targets = boosting_training_rows([1, 2, 3, 4, 90, 110], settings)

@@ -30,16 +30,72 @@ future-refit convergence failure. The
 [forecasting guide](../forecasting.md) documents the prototype choices for IE-1
 review, with the shared analytical contract still pending.
 
-## Frontend prototype
+## CENG-1 assortment implementation and replenishment handoff
 
-Overview, Products & Data, Planning, and AI Analyst use standalone fixtures.
-The optional Scenario Sandbox loads saved fixtures within Planning. Frontend
-API integration and analytical output handling are future work.
+Both 0/1 Knapsack solvers, the comparison CLI, revision
+`0003_assortment_optimization` and the read API were verified on isolated
+PostgreSQL 18 and on Supabase. The Supabase migration was applied on 2026-11-28.
+Row counts and content hashes for the eight canonical and forecast tables
+matched their live pre-migration values after the migration and demonstration.
+`alembic check` found no pending schema changes.
+
+Live optimization run `f20dfda3-800a-4428-b298-ffac89f6b534` used the
+existing forecast run `a57bb067-66b5-442b-b49c-2a9072710bba`. SQL
+verified 22 candidate snapshots, two results and 32 selection rows. Both
+solvers selected the same 16 products, used all 20 assumed slot positions,
+and scored 551.051347 forecast sales units, for a zero objective gap. The
+result remains provisional pending IE-2 approval of the assortment inputs.
+[Optimization guide](../optimization.md)
+
+Both optimization endpoints matched the SQL results over the live connection.
+Existing retail and forecasting endpoints passed their regression checks. All
+36 backend tests passed separately.
+
+The [IE-2 handoff](../contracts/ie2-contract.md#replenishment) describes which
+identifiers and source values are available. The policy and approved output
+format remain with IE-2.
+
+## CENG-1 dashboard integration
+
+Overview, Products & Data, Demand Forecast, and Assortment Optimization use the
+FastAPI read API through the existing React dashboard. The supported views show
+loading, empty, and retryable error states. Planning identifies the historical
+forecast anchor and provisional optimization inputs. Replenishment, optional
+Scenario Sandbox, and AI Analyst show their integration status.
+[Frontend guide](../../frontend/README.md)
+
+Live validation used the running Vite proxy and FastAPI against Supabase.
+An isolated Chrome session checked 1280 px, 820 px, and 390 px layouts,
+product selection, saved forecast metrics and series, assortment selections,
+unfinished modules, and recovery after blocking API requests. The frontend
+suite passed 18 tests, and the backend suite passed 37 tests. Type checking
+and the production build passed.
+
+## Phase 4.1 quality audit
+
+Phase 4.1 audits the ETL, live results, and dashboard, and adds persisted
+English/Turkish selection. It corrects the forecast empty state, chart
+tooltip resizing, stock context, OpenAPI error documentation, and CSV
+handling. Verification passed with 40 backend tests, 22 frontend tests, the
+production build, and both locales in Chrome at 1280, 820, and 390 px.
+QA-06 was resolved on Supabase at `0004_project_table_access`. Both client
+roles were denied access to all 13 project tables, and FastAPI retained
+access. The 12 canonical and analytical tables matched their pre-change
+counts and content digests. The Data API toggle is a separate Dashboard
+setting that remains to be confirmed. [Phase 4.1 audit](phase-4.1-quality-audit.md)
+
+The 2026-12-01 acceptance follow-up corrected the Turkish forecast legend.
+Product 155 now fits at 1280, 820, and 390 px in both languages. The isolated
+Chrome retest also verified the 25-record filtered CSV export from page 2,
+the Vite proxy from port 5174 to FastAPI on 8001, localized chart tooltips,
+and bilingual loading, empty, error, and retry states. The Overview tooltip
+resize regression check passed. All 40 backend tests, 22 frontend tests,
+frontend type checking, the production build, and `git diff --check` passed.
+[Final acceptance evidence](phase-4.1-quality-audit.md#final-acceptance-follow-up-2026-12-01)
 
 ## Next work
 
 IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms
-assortment and replenishment inputs and rules. The team still needs to agree
-analytical result contracts, then connect the frontend and carry out CENG-2
-LLM/Text-to-SQL and system integration. See the [roadmap](ceng1-roadmap.md)
-and [open decisions](../decisions/open-decisions.md).
+assortment and replenishment inputs and rules. The team still needs to agree on
+the downstream analytical contracts and complete CENG-2 LLM/Text-to-SQL and
+system integration. [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)

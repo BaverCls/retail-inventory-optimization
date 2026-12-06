@@ -1,297 +1,177 @@
 import { CalendarDays, Gauge, ShoppingBag, Target } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Area,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ReferenceLine,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  ChartFrame,
-  chartColors,
-  chartTooltipStyle,
-} from "../components/charts/ChartFrame";
-import {
-  EmptyState,
-  KpiCard,
-  SectionCard,
-  StatusBadge,
-} from "../components/common/Ui";
-import { getForecasts } from "../data/workspace";
-import type { ForecastHorizon } from "../types/forecast";
-import { formatChartValue } from "../utils/chartInspection";
+import { CartesianGrid, ComposedChart, Line, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
+import type { ForecastDetail, ForecastPoint } from "../api/types";
+import { ChartFrame, chartColors, chartTooltipStyle } from "../components/charts/ChartFrame";
+import { EmptyState, KpiCard, LoadState, Notice, SectionCard, StatusBadge } from "../components/common/Ui";
+import { useResource } from "../data/useResource";
+import { workspace } from "../data/workspace";
+import { useLocale } from "../i18n/locale";
+import { knownLabel, type MessageKey, type Translate } from "../i18n/messages";
+import { forecastChart, modelLabel, preferredForecastTotal, type ForecastChartRow } from "../utils/retailPresentation";
 
-const horizons = [7, 14, 30] as const;
+const lines = [
+  { key: "actual", name: "actualHoldout", color: chartColors.blue, dash: undefined },
+  { key: "holt_winters_evaluation", name: "holtHoldout", color: chartColors.amber, dash: undefined },
+  { key: "gradient_boosting_evaluation", name: "boostHoldout", color: chartColors.green, dash: undefined },
+  { key: "holt_winters_future", name: "holtFuture", color: chartColors.amber, dash: "5 4" },
+  { key: "gradient_boosting_future", name: "boostFuture", color: chartColors.green, dash: "5 4" },
+] as const satisfies { key: Exclude<keyof ForecastChartRow, "week">; name: MessageKey; color: string; dash?: string }[];
 
 export function ForecastPage() {
-  const forecasts = getForecasts();
+  const { t, number } = useLocale();
   const [params, setParams] = useSearchParams();
-  const productId = params.get("product") ?? forecasts[0].productId;
-  const snapshot = forecasts.find(
-    (forecast) => forecast.productId === productId,
-  );
-  const horizon =
-    horizons.find((value) => String(value) === params.get("horizon")) ??
-    horizons[0];
+  const catalog = useResource("forecasts", workspace.forecasts);
+  const forecasts = catalog.state.status === "ready" ? catalog.state.data : null;
+  const requested = params.get("product");
+  const selected = requested === null
+    ? forecasts?.find((item) => item.present_at_final_visit && item.preferred_model !== null) ?? forecasts?.[0]
+    : forecasts?.find((item) => String(item.product_id) === requested);
+  const detail = useResource(selected ? `${selected.product_id}:${selected.run.run_id}` : null,
+    (signal) => workspace.forecast(selected!.product_id, selected!.run.run_id, signal));
 
-  function setOption(key: string, value: string) {
-    const next = new URLSearchParams(params);
-    next.set(key, value);
-    setParams(next);
+  if (!forecasts) {
+    return <SectionCard title={t("savedForecasts")}><LoadState resource={catalog} loading={t("loadingForecasts")} /></SectionCard>;
   }
-
+  if (!forecasts.length) {
+    return <SectionCard title={t("savedForecasts")}><EmptyState>{t("noForecastRuns")}</EmptyState></SectionCard>;
+  }
   return (
     <>
       <SectionCard className="forecast-controls">
         <label className="field">
-          <span>Target Product</span>
-          <select
-            value={productId}
-            onChange={(event) => setOption("product", event.target.value)}
-          >
-            {!snapshot && (
-              <option value={productId} disabled>
-                {productId} · No saved forecast
-              </option>
-            )}
-            {forecasts.map(({ product }) => (
-              <option key={product.id} value={product.id}>
-                {product.name} ({product.id})
-              </option>
+          <span>{t("targetProduct")}</span>
+          <select value={selected?.product_id ?? requested ?? ""} onChange={(event) => {
+            const next = new URLSearchParams(params);
+            next.set("product", event.target.value);
+            next.delete("horizon");
+            setParams(next);
+          }}>
+            {!selected && <option value={requested ?? ""} disabled>{t("noProductForecast")}</option>}
+            {forecasts.map(({ product_id, product_name }) => (
+              <option key={product_id} value={product_id}>{product_name || t("product")} ({product_id})</option>
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>Forecast Horizon</span>
-          <select
-            value={horizon}
-            onChange={(event) => setOption("horizon", event.target.value)}
-          >
-            {horizons.map((value) => (
-              <option key={value} value={value}>
-                {value}-day forward horizon
-              </option>
-            ))}
-          </select>
-        </label>
-        <StatusBadge tone="blue">Saved forecast</StatusBadge>
+        {selected && <StatusBadge tone="blue">{t("savedHorizon", { count: number(selected.run.horizon_weeks) })}</StatusBadge>}
       </SectionCard>
-      {snapshot ? (
-        <ForecastResults snapshot={snapshot} horizon={horizon} />
-      ) : (
-        <SectionCard>
-          <EmptyState>
-            Choose an available product to view a saved forecast.
-          </EmptyState>
-        </SectionCard>
-      )}
+      {!selected && <EmptyState>{t("chooseForecastProduct")}</EmptyState>}
+      <LoadState resource={detail} loading={t("loadingForecastResult")} missing={t("forecastGone")} />
+      {detail.state.status === "ready" && <ForecastResults {...detail.state.data} />}
     </>
   );
 }
 
 function ForecastResults({
-  snapshot,
-  horizon,
+  detail, evaluation, future,
 }: {
-  snapshot: ReturnType<typeof getForecasts>[number];
-  horizon: ForecastHorizon;
+  detail: ForecastDetail;
+  evaluation: ForecastPoint[];
+  future: ForecastPoint[];
 }) {
-  const cutoff = "D0";
-  const history = snapshot.historical.slice(-14);
-  const forecast = snapshot.future.slice(0, horizon);
-  const chartData = [
-    ...history.map((actual, index) => ({
-      day:
-        index === history.length - 1
-          ? cutoff
-          : `D−${history.length - index - 1}`,
-      actual,
-      forecast: index === history.length - 1 ? actual : null,
-    })),
-    ...forecast.map(([estimate, low, high], index) => ({
-      day: `+${index + 1}d`,
-      forecast: estimate,
-      range: [low, high],
-    })),
-  ];
-  const predictedDemand = forecast.reduce(
-    (units, [estimate]) => units + estimate,
-    0,
-  );
+  const { t, number, metric, historicalDate } = useLocale();
+  const chart = forecastChart(detail, evaluation, future);
+  const activeLines = lines.filter(({ key }) => chart.some((row) => row[key] !== null));
+  const preferred = detail.models.find(({ model }) => model === detail.preferred_model);
+  const total = preferredForecastTotal(detail, chart);
+  const preferredLabel = detail.preferred_model ? modelLabel[detail.preferred_model] : t("noPreferred");
 
   return (
     <>
       <div className="kpi-grid">
-        <KpiCard
-          label="Forecast Horizon"
-          value={
-            <>
-              {horizon} <small>days</small>
-            </>
-          }
-          icon={<CalendarDays />}
-          detail="Daily estimates"
-        />
-        <KpiCard
-          label="Predicted Demand"
-          value={
-            <>
-              {predictedDemand} <small>units</small>
-            </>
-          }
-          icon={<ShoppingBag />}
-          detail="Gradient Boosting"
-        />
-        <KpiCard
-          label="MAPE"
-          value={<span className="text-green">{snapshot.mape}</span>}
-          icon={<Target />}
-          detail="Mean absolute percentage error"
-        />
-        <KpiCard
-          label="MASE"
-          value={snapshot.mase}
-          icon={<Gauge />}
-          detail="Mean absolute scaled error"
-        />
+        <KpiCard label={t("forecastHorizon")} value={<>{number(detail.run.horizon_weeks)} <small>{t("weeks")}</small></>}
+          icon={<CalendarDays />} detail={t("anchorWeek", { date: historicalDate(detail.run.anchor_week) })} />
+        <KpiCard label={t("forecastSales")} value={total === null ? t("unavailable") : <>{metric(total)} <small>{t("units")}</small></>}
+          icon={<ShoppingBag />} detail={total === null && preferred ? t("incompletePreferred") : preferredLabel} />
+        <KpiCard label="MAPE" value={metric(preferred?.mape, true)} icon={<Target />} detail={preferredLabel} />
+        <KpiCard label="MASE" value={metric(preferred?.mase)} icon={<Gauge />} detail={preferredLabel} />
       </div>
-      <SectionCard
-        title="Historical Demand vs. Forecasted Demand"
-        subtitle={`Last ${history.length} observed days and ${horizon} forecast days for ${snapshot.product.name}`}
-        action={
+      <SectionCard className="forecast-series-card" title={t("salesAndForecast")}
+        subtitle={t("salesForecastSubtitle", { product: detail.product_name || t("productWithId", { id: detail.product_id }), date: historicalDate(detail.run.anchor_week) })}
+        action={activeLines.length > 0 && (
           <div className="chart-keys">
-            <span className="chart-key">
-              <i /> Historical
-            </span>
-            <span className="chart-key forecast-key">
-              <i /> Forecast
-            </span>
-            <span className="chart-key range-key">
-              <i /> Mock range
-            </span>
+            {activeLines.map(({ key, name, color, dash }) => (
+              <span className={dash ? "chart-key forecast-key" : "chart-key"} key={key}>
+                <i style={dash ? { borderColor: color } : { background: color }} />{t(name)}
+              </span>
+            ))}
           </div>
-        }
-      >
-        <div className="forecast-chart">
-          <ChartFrame
-            height={284}
-            label={`Daily historical and forecast demand for ${snapshot.product.name}. D0 marks the forecast cutoff.`}
-          >
-            <ComposedChart
-              data={chartData}
-              margin={{ left: 0, right: 18, top: 25, bottom: 6 }}
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke="#dbe6fa"
-                strokeDasharray="3 4"
-              />
-              <XAxis
-                dataKey="day"
-                tickLine={false}
-                tickMargin={8}
-                tick={{ fontSize: 11 }}
-                minTickGap={18}
-              />
-              <YAxis
-                width={40}
-                axisLine={false}
-                tickLine={false}
-                allowDecimals={false}
-              />
-              <Tooltip
-                contentStyle={chartTooltipStyle}
-                formatter={(value) =>
-                  formatChartValue(value as number | [number, number], {
-                    unit: "units",
-                  })
-                }
-              />
-              <Area
-                type="linear"
-                dataKey="range"
-                name="Mock range"
-                fill="#dce7ff"
-                stroke="none"
-                isAnimationActive={false}
-              />
-              <Line
-                type="linear"
-                dataKey="actual"
-                name="Historical"
-                stroke={chartColors.blue}
-                strokeWidth={2}
-                dot={{ r: 2 }}
-                isAnimationActive={false}
-              />
-              <Line
-                type="linear"
-                dataKey="forecast"
-                name="Forecast"
-                stroke="#3972f0"
-                strokeWidth={2}
-                strokeDasharray="5 4"
-                dot={{ r: 2 }}
-                isAnimationActive={false}
-              />
-              <ReferenceLine
-                x={cutoff}
-                stroke="#c3212d"
-                strokeDasharray="4 4"
-                label={{
-                  value: "Forecast cutoff",
-                  position: "top",
-                  fill: "#aa1924",
-                  fontSize: 11,
-                }}
-              />
-            </ComposedChart>
-          </ChartFrame>
-        </div>
+        )}>
+        {activeLines.length ? (
+          <div className="forecast-chart">
+            <ChartFrame height={284} label={t("forecastChart")}>
+              <ComposedChart data={chart} margin={{ left: 0, right: 18, top: 18, bottom: 6 }}>
+                <CartesianGrid vertical={false} stroke="#dbe6fa" strokeDasharray="3 4" />
+                <XAxis dataKey="week" tickLine={false} tickMargin={8} tick={{ fontSize: 11 }}
+                  minTickGap={22} tickFormatter={historicalDate} />
+                <YAxis width={40} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={number} />
+                <Tooltip contentStyle={chartTooltipStyle} isAnimationActive={false}
+                  labelFormatter={(week) => historicalDate(String(week))}
+                  formatter={(value) => t("unitsValue", { count: metric(typeof value === "number" ? value : null) })} />
+                {activeLines.map(({ key, name, color, dash }) => (
+                  <Line key={key} type="linear" dataKey={key} name={t(name)} stroke={color} strokeWidth={2}
+                    strokeDasharray={dash} dot={{ r: 2 }} connectNulls={false} isAnimationActive={false} />
+                ))}
+                {chart.some(({ week }) => week === detail.run.anchor_week) && (
+                  <ReferenceLine x={detail.run.anchor_week} stroke={chartColors.red} strokeDasharray="4 4"
+                    label={{ value: t("historicalAnchor"), position: "top", fill: "#aa1924", fontSize: 11 }} />
+                )}
+              </ComposedChart>
+            </ChartFrame>
+          </div>
+        ) : <EmptyState>{t(!detail.observed_weeks ? "forecastNoHistory" : detail.comparison_reason === "insufficient_history"
+          ? "noForecastWithHistory" : "forecastUnavailableWithHistory", { count: number(detail.observed_weeks) })}</EmptyState>}
+        {future.length === 0 && activeLines.length > 0 && <Notice>{t("noFuture")}</Notice>}
+        <p className="text-muted">{t("forecastContext")}</p>
       </SectionCard>
-      <SectionCard
-        title="Model Comparison"
-        subtitle="Saved accuracy metrics for the target product"
-      >
+      <SectionCard title={t("modelComparison")} subtitle={t("modelComparisonDetail")}>
         <div className="table-scroll">
           <table className="data-table model-table">
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th className="numeric">MAPE</th>
-                <th className="numeric">MASE</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+            <thead><tr><th>{t("model")}</th><th className="numeric">MAPE</th><th className="numeric">MASE</th>
+              <th>{t("holdout")}</th><th>{t("futureForecast")}</th></tr></thead>
             <tbody>
-              <tr>
-                <td>
-                  <strong>Gradient Boosting</strong>
-                </td>
-                <td className="numeric">{snapshot.mape}</td>
-                <td className="numeric">{snapshot.mase}</td>
-                <td>
-                  <StatusBadge tone="green">Selected</StatusBadge>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Holt-Winters</strong>
-                </td>
-                <td className="numeric">{snapshot.comparisonMape}</td>
-                <td className="numeric">{snapshot.comparisonMase}</td>
-                <td>
-                  <StatusBadge>Benchmark</StatusBadge>
-                </td>
-              </tr>
+              {detail.models.map((model) => {
+                const evaluationCount = chart.filter((row) => row[`${model.model}_evaluation`] !== null).length;
+                const futureCount = chart.filter((row) => row[`${model.model}_future`] !== null).length;
+                return <tr key={model.model}>
+                  <td><strong>{modelLabel[model.model]}</strong>{" "}
+                    {detail.preferred_model === model.model && <StatusBadge tone="green">{t("preferred")}</StatusBadge>}</td>
+                  <td className="numeric">{metric(model.mape, true)}</td>
+                  <td className="numeric">{metric(model.mase)}</td>
+                  <td>{assessmentLabel(t, model.evaluation_status, model.evaluation_reason,
+                    seriesLabel(t, evaluationCount, detail.run.holdout_weeks, "evaluated"))}</td>
+                  <td>{assessmentLabel(t, model.future_status, model.future_reason,
+                    seriesLabel(t, futureCount, detail.run.horizon_weeks, "available"))}</td>
+                </tr>;
+              })}
             </tbody>
           </table>
         </div>
+        {!detail.preferred_model && <Notice>{t("noPreferred")} · {knownLabel(t, detail.comparison_reason)}</Notice>}
+        <dl className="saved-metadata">
+          <div><dt>{t("forecastRun")}</dt><dd>{detail.run.run_id}</dd></div>
+          <div><dt>{t("runSaved")}</dt><dd>{historicalDate(detail.run.created_at)}</dd></div>
+          <div><dt>{t("trainPeriod")}</dt><dd>{period(historicalDate, detail.evaluation_train_start, detail.evaluation_train_end)}</dd></div>
+          <div><dt>{t("evaluationPeriod")}</dt><dd>{period(historicalDate, detail.test_start, detail.test_end)}</dd></div>
+          <div><dt>{t("usableHistory")}</dt><dd>{t("usableWeeks", { usable: number(detail.usable_weeks), observed: number(detail.observed_weeks) })}</dd></div>
+          <div><dt>{t("finalRecordedVisit")}</dt><dd>{detail.present_at_final_visit ? t("presentProduct") : t("absentProduct")}</dd></div>
+        </dl>
       </SectionCard>
     </>
   );
+}
+
+function period(historicalDate: (value: string | null) => string, start: string | null, end: string | null) {
+  return start && end ? historicalDate(start) + " – " + historicalDate(end) : historicalDate(null);
+}
+
+function assessmentLabel(t: Translate, status: string, reason: string | null, success: string) {
+  if (status === "ok") return success;
+  const label = t(status === "ineligible" ? "ineligible" : status === "failed" ? "failed" : "unavailable");
+  return reason ? label + " · " + knownLabel(t, reason) : label;
+}
+
+function seriesLabel(t: Translate, count: number, expected: number, complete: MessageKey) {
+  if (!count) return t("seriesUnavailable");
+  return count < expected ? t("partialSeries", { count, total: expected }) : t(complete);
 }

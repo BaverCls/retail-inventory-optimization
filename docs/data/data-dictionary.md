@@ -92,3 +92,13 @@ in that week and a missing week carry different information. The pipeline
 preserves sparse coverage. Stock cannot be reconstructed between visits from
 this workbook alone. Lost sales, lead time, ordering and holding costs, shelf
 dimensions, and future reorder thresholds need separately agreed definitions.
+
+The curated slot and weekly sales sum is 78,047 units. Original visit-level
+operator totals sum to 94,732 units and are stored separately. The workbook
+does not establish a complete reconciliation of their difference.
+
+Product 340's latest observation is an example of a source inconsistency.
+Workbook `Slot_Ziyaret` row 12343, visit 931854 and slot T4-C2 record 19
+calculated and counted units on arrival against capacity 15, while the quality
+flag is blank. The loader preserves the counts and null flag. The stock view
+explains the inconsistency. [Phase 4.1 audit](../planning/phase-4.1-quality-audit.md)

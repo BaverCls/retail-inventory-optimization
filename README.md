@@ -31,14 +31,15 @@ deployment or a complex interface.
 The modular monorepo separates IE methodology/formulation, CENG-1 software
 implementation and data storage, and CENG-2 analytical integration. Documented
 contracts and adapters connect these contributions to the existing dashboard.
-Mock outputs support interface development while real components are pending.
+The dashboard reads historical observations and saved analytical results
+through FastAPI.
 See the [system overview](docs/architecture/system-overview.md).
 
 ## Repository structure
 
 ```text
 backend/                  FastAPI application, migrations, ingestion, and tests
-frontend/                 React dashboard prototype with four mock-data screens
+frontend/                 React dashboard for historical data and planning results
 modules/ie1/              Forecasting methodology and evaluation contributions
 modules/ie2/              Assortment/replenishment formulation and analysis
 modules/scenario-engine/  Preserved optional scenario work and migration guidance
@@ -50,38 +51,42 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository provides the initial CENG-1 data platform and a frontend prototype:
+The repository provides the CENG-1 data platform and integrated dashboard.
 
 - A reproducible import validates the curated workbook for machine 9561, creates
   canonical weekly sales, and loads the migrated PostgreSQL schema. FastAPI
   exposes the historical [read API](docs/api/api-design.md) and `GET /health`.
 - The [weekly forecasting CLI](docs/forecasting.md) evaluates Holt-Winters and
   Gradient Boosting and stores evaluation and future predictions for the read API.
-- The frontend has four primary screens guided by the simplified mockups:
-  Overview, Products & Data, Planning, and AI Analyst. Planning contains Demand
-  Forecast, Assortment Optimization, (s,S) Replenishment, and the optional
-  Scenario Sandbox. Charts, tables, and local interactions use frontend-only
-  demo data.
-- Frontend fixtures and TypeScript view models do not define API contracts,
-  database fields, a final dataset, or domain rules. The UI runs without the
-  backend; analytical calculations and real integrations remain pending.
+- The [assortment CLI](docs/optimization.md) compares Greedy and Dynamic Programming
+  on shared inputs and saves results for the optimization read API. The
+  workbook-backed demonstration uses provisional assumptions.
+- Overview, Products & Data, Demand Forecast, and Assortment Optimization use
+  the read API. Replenishment, Scenario Sandbox, and AI Analyst show their
+  integration status until their respective components are available.
 
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
 prepared from the Conlon & Mortimer replication package. Its
 [profile](docs/data/dataset-profile.md) and [dictionary](docs/data/data-dictionary.md)
-document the available fields and quality limitations. Assortment will compare
-Greedy and Dynamic Programming Knapsack under IE formulation. The exact
-replenishment policy rules for `(s,S)` remain pending IE-2 confirmation.
+document the available fields and quality limitations. IE-2 approval of
+assortment inputs and the exact `(s,S)` replenishment policy remains pending.
 
 ## Getting started
 
 Prerequisites: Python 3.11+ and Node.js 20.19+ (20.x) or 22.12+, with npm.
-PostgreSQL is required for historical data endpoints. The frontend demo and
-`/health` can run independently.
+The dashboard requires FastAPI and a migrated, loaded PostgreSQL database.
+`/health` reports FastAPI process liveness independently.
 
 ### Backend
 
 From the repository root, using PowerShell:
+
+```powershell
+$env:UVICORN_PORT = "8001"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
+```
+
+For a new environment or an empty dedicated database, use the full setup:
 
 ```powershell
 python -m venv .venv
@@ -89,7 +94,8 @@ python -m venv .venv
 # Create the dedicated database and set DATABASE_URL first.
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
 .\.venv\Scripts\python.exe -m app.services.ingestion
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+$env:UVICORN_PORT = "8001"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
 ```
 
 Use a command that resolves to Python 3.11+ for environment creation; on Windows,
@@ -99,8 +105,8 @@ not required.
 
 See the [backend setup guide](backend/README.md) for PostgreSQL configuration.
 
-Health endpoint: <http://127.0.0.1:8000/health>.
-Interactive API documentation: <http://127.0.0.1:8000/docs>.
+For port 8001, [health](http://127.0.0.1:8001/health) and
+[interactive API documentation](http://127.0.0.1:8001/docs) are available.
 
 ### Frontend
 
@@ -109,11 +115,13 @@ In a separate terminal, from the repository root:
 ```powershell
 cd frontend
 npm.cmd ci
+$env:API_PROXY_TARGET = "http://127.0.0.1:8001"
 npm.cmd run dev
 ```
 
 Open <http://127.0.0.1:5173>. Use `npm` instead of `npm.cmd` on macOS/Linux.
-The frontend demo works independently of the backend.
+Pair `UVICORN_PORT` with `API_PROXY_TARGET` when choosing another backend port.
+The [frontend guide](frontend/README.md) covers persistent local overrides.
 
 ### Validation
 
@@ -134,6 +142,7 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 - Integration contracts: [IE-1](docs/contracts/ie1-contract.md), [IE-2](docs/contracts/ie2-contract.md), [CENG-2](docs/contracts/ceng2-contract.md)
 - [Database concepts](docs/database/schema.md) and [data workflow](data/README.md)
 - [API design](docs/api/api-design.md)
+- [Assortment optimization](docs/optimization.md)
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
 - Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 

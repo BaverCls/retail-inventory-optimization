@@ -45,8 +45,12 @@ class ProductMetadata(BaseModel):
     manufacturer: str
 
 
+class CatalogProduct(ProductMetadata):
+    present_at_latest_machine_visit: bool
+
+
 class ProductPage(BaseModel):
-    items: list[ProductMetadata]
+    items: list[CatalogProduct]
     page: int
     page_size: int
     total: int
