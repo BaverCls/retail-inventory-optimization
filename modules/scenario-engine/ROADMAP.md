@@ -11,7 +11,7 @@ design. The remaining work is split as follows.
 | Report | Required sections | Simulation work | Deliverables |
 | --- | --- | --- | --- |
 | **No. 3** | Plan, Methodology and Tools, Progress and Results | Updated plan (this table). Data preparation: calibration window, service events, weekday/weekend days, stock-out censoring. Demand model: censored Negative Binomial MLE per product, Poisson vs NB comparison, weekend factor, market shares. Engine v1: daily Monte Carlo, slot capacities, fill-to-par restocking, share-based substitution, KPIs with 95% CI, common random numbers. First baseline run. | Demand parameter table, naive vs censoring-corrected demand chart, distribution-fit chart, baseline KPI tables (30 / 90 days), stock trajectory chart |
-| **No. 4** (30 Nov – 4 Dec 2026) | Methodology and Tools, Progress and Results | Week 1 (28 Nov – 3 Dec): replay the historical visit calendar inside the window and compare simulated vs real weekly sales (MAPE); hold-out check on Sep 2008 – Feb 2009 (sales roughly halved, fewer visits); sensitivity analysis for the walk-away probability `p`; refine weekend variability if validation requires it. | Validation plots and MAPE, `p` sensitivity table |
+| **No. 4** (30 Nov – 4 Dec 2026) | Methodology and Tools, Progress and Results | Done (6 Dec): historical replay of the real visit calendar with the stock operators actually left; weekly MAPE in-sample, temporal out-of-sample (fit Jan–Jun, test Jul–Aug 2008) and hold-out Sep 2008 – Feb 2009; `p` calibrated by simulated moments; stock-out frequency check; `p` sensitivity of the baseline KPIs. | `outputs/report4/` (summary, 4 figures, CSV tables) |
 | **No. 5** (14 – 16 Dec 2026) | Methodology and Tools, Progress and Results | Weeks 2–3 (5 – 13 Dec): database adapter (read the project PostgreSQL tables, access via CENG-1); what-if scenarios: restock frequency, Friday-night visit, slot/par allocation, demand ±10% / ±20% and the observed drop; assortment scenarios with IE-2's Knapsack selection and comparison with `(s,S)`; JSON/CSV results for the LLM analyst. | Adapter with tests, scenario comparison tables and charts, JSON/CSV result files |
 | **Final report & presentation** (18 – 31 Dec 2026) | Full report, slides | Consolidate results, limitations (data gaps, assumptions), conclusions, individual report, demo. | Simulation chapter, slides, demo run |
 
@@ -32,6 +32,22 @@ design. The remaining work is split as follows.
 - Not in the data (documented assumptions): walk-away probability on stock-out,
   holding cost, visit cost, currency, stock between visits.
 
+## Validation findings that shape Report No. 5 (from `outputs/report4/summary.md`)
+
+- Walk-away probability: the data supports `p` in about [0.40, 0.80]; the combined
+  estimate is 0.75. Report 3 used the assumed 0.5. Use 0.75 for scenarios and report
+  lost-sales results over the range, because they double across it.
+- Machine sales level is reproduced in-sample (bias 0.5%, weekly MAPE 11%), but real
+  weeks vary about twice as much as simulated ones, so the simulated 90% ranges are
+  too narrow (about half of the weeks fall inside).
+- The model has no holidays and no seasonality: holiday weeks and the summer weeks
+  are the largest errors. The Sep 2008 – Feb 2009 drop is gradual (observed /
+  simulated falls from 0.66 to 0.35), so a single demand multiplier does not
+  describe it.
+- The busiest products sell out more often in the simulation than in the data, and
+  real sales rise with the stock on the shelf. Possible refinements (team decision):
+  holiday calendar, a common daily demand factor, stock-dependent demand.
+
 ## Code layout and usage
 
 ```text
@@ -39,6 +55,8 @@ simulation/data.py     workbook adapter -> canonical tables, service intervals, 
 simulation/demand.py   censored NB / Poisson fits, weekend factor
 simulation/engine.py   Scenario settings, run_scenario() -> ScenarioResult (JSON/CSV)
 simulation/report3.py  tables, figures and baseline runs for Report No. 3
+simulation/replay.py   historical replay on the real visit calendar and shelf states
+simulation/report4.py  p calibration, validation and sensitivity for Report No. 4
 tests/                 pytest suite
 ```
 
@@ -49,6 +67,7 @@ Then from `modules/scenario-engine/`:
 ```powershell
 ..\..\.venv\Scripts\python.exe -m pytest
 ..\..\.venv\Scripts\python.exe -m simulation.report3
+..\..\.venv\Scripts\python.exe -m simulation.report4   # about 6 minutes
 ```
 
-Report No. 3 outputs are written to `outputs/report3/` (`summary.md` lists the key numbers).
+Report outputs are written to `outputs/report3/` and `outputs/report4/` (`summary.md` lists the key numbers).
