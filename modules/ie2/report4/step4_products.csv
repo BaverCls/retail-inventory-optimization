@@ -1,0 +1,26 @@
+,name,abc_given,units,units_per_wk,units_per_visit,gp,gp_share,cum_share,abc_test,abc_pre13,zero_sale_streak_wk,avgstock_operator,cover_wk_operator,avgstock_recommended,cover_wk_recommended,slots_recommended,final_stock,spoiled_units,unit_cost,slow_moving,dead_cover,dead_streak,dead_stock,dead_units_end,dead_value_end,spoiled_value,capital_operator,capital_recommended
+6472,Hostess Pastry,A,460,35.38,12.43,358.8,0.2715,0.2715,A,A,0,17.4,0.5,43.7,1.2,3,22.0,0,0.47,False,False,False,False,0.0,0.0,0.0,8.18,20.54
+99901,Baked (Con),A,488,37.54,13.19,243.16,0.184,0.4556,A,A,0,50.4,1.3,53.6,1.4,4,50.0,0,0.3675,False,False,False,False,0.0,0.0,0.0,18.52,19.7
+553,Frito LSS,A,234,18.0,6.32,119.97,0.0908,0.5464,A,A,0,10.7,0.6,26.2,1.5,2,14.0,0,0.3675,False,False,False,False,0.0,0.0,0.0,3.93,9.63
+99909,FritoLay (Con),A,181,13.92,4.89,88.53,0.067,0.6134,A,A,0,8.5,0.6,23.9,1.7,2,9.0,0,0.3675,False,False,False,False,0.0,0.0,0.0,3.12,8.78
+189,Choc Chip Famous Amos,A,136,10.46,3.68,79.22,0.06,0.6733,A,A,0,11.7,1.1,15.1,1.4,1,2.0,0,0.2628,False,False,False,False,0.0,0.0,0.0,3.07,3.97
+565,Smartfood LSS,A,125,9.62,3.38,59.79,0.0453,0.7186,A,A,1,9.7,1.0,13.3,1.4,1,14.0,0,0.375,False,False,False,False,0.0,0.0,0.0,3.64,4.99
+568,Sun Chip LSS,A,119,9.15,3.22,57.37,0.0434,0.762,A,A,0,9.4,1.0,12.7,1.4,1,13.0,0,0.375,False,False,False,False,0.0,0.0,0.0,3.53,4.76
+99920,Salty Other (Con),A,81,6.23,2.19,42.86,0.0324,0.7944,A,A,1,11.2,1.8,17.2,2.8,1,13.0,0,0.3248,False,False,False,False,0.0,0.0,0.0,3.64,5.59
+155,Strwbry Pop-Tarts,C,50,3.85,1.35,42.79,0.0324,0.8268,A,A,0,12.7,3.3,13.4,3.5,1,12.0,0,0.3942,False,False,False,False,0.0,0.0,0.0,5.01,5.28
+99914,KarNuts (Con),C,54,4.15,1.46,36.23,0.0274,0.8542,B,B,1,13.5,3.2,15.2,3.7,1,11.0,0,0.329,False,False,False,False,0.0,0.0,0.0,4.44,5.0
+163,Zoo Animal Cracker Austin,B,57,4.38,1.54,34.85,0.0264,0.8806,B,B,1,11.8,2.7,11.4,2.6,1,11.0,0,0.2415,False,False,False,False,0.0,0.0,0.0,2.85,2.75
+99922,Snyders (Con),A,61,4.69,1.65,32.36,0.0245,0.9051,B,B,1,11.9,2.5,11.6,2.5,1,14.0,0,0.3175,False,False,False,False,0.0,0.0,0.0,3.78,3.68
+99918,Rold Gold (Con),C,60,4.62,1.62,27.52,0.0208,0.9259,B,B,1,11.6,2.5,12.9,2.8,1,14.0,0,0.392,False,False,False,False,0.0,0.0,0.0,4.55,5.06
+7383,Farleys Mixed Fruit Snacks,B,40,3.08,1.08,20.3,0.0154,0.9413,B,B,1,13.7,4.5,14.6,4.8,1,8.0,0,0.3448,False,False,False,False,0.0,0.0,0.0,4.72,5.03
+99921,Salty United (Con),B,25,1.92,0.68,17.52,0.0133,0.9546,B,B,1,36.3,18.9,11.3,5.9,1,37.0,0,0.6079,True,True,False,True,12.0,7.29,0.0,22.07,6.87
+404,Twix,B,47,3.62,1.27,14.7,0.0111,0.9657,C,C,1,17.3,4.8,14.7,4.1,1,19.0,0,0.5373,False,False,False,False,0.0,0.0,0.0,9.3,7.9
+99916,Planters (Con),B,19,1.46,0.51,11.1,0.0084,0.9741,C,C,2,16.1,11.0,18.2,12.5,1,18.0,0,0.256,True,False,False,False,0.0,0.0,0.0,4.12,4.66
+7578,100 Cal Oreo Thin Crisps,C,17,1.31,0.46,9.11,0.0069,0.981,C,C,3,15.6,11.9,15.1,11.5,1,14.0,0,0.314,True,False,False,False,0.0,0.0,0.0,4.9,4.74
+370,M&M Peanut,A,25,1.92,0.68,7.82,0.0059,0.9869,C,C,2,16.8,8.7,16.5,8.6,1,17.0,0,0.5373,True,False,False,False,0.0,0.0,0.0,9.03,8.87
+6336,Starburst Creme,C,21,1.62,0.57,6.57,0.005,0.9919,C,B,1,13.2,8.1,18.7,11.6,1,12.0,0,0.5372,True,False,False,False,0.0,0.0,0.0,7.09,10.05
+393,Skittles,B,16,1.23,0.43,5.0,0.0038,0.9957,C,C,3,16.3,13.2,16.0,13.0,1,15.0,0,0.5373,True,True,False,True,0.0,0.0,0.0,8.76,8.6
+8770,Max M&M Cookies 1.15oz,C,7,0.54,0.19,2.98,0.0023,0.9979,C,C,7,13.7,25.4,11.7,21.6,1,16.0,0,0.4237,True,True,True,True,9.0,3.81,0.0,5.8,4.96
+8763,Max Snickers Clusters 1.06oz,C,5,0.38,0.14,2.13,0.0016,0.9995,C,C,5,16.8,43.8,19.4,50.5,1,18.0,0,0.4237,True,True,True,True,13.0,5.51,0.0,7.12,8.22
+371,M&M,C,2,0.15,0.05,0.63,0.0005,1.0,C,C,6,16.6,108.2,18.7,121.3,1,16.0,0,0.5373,True,True,True,True,14.0,7.52,0.0,8.92,10.05
+8765,Max 3 Musketeers Choc Brownie,C,0,0.0,0.0,0.0,0.0,1.0,C,C,13,18.0,inf,21.0,inf,1,18.0,0,0.4237,True,True,True,True,18.0,7.63,0.0,7.63,8.9
