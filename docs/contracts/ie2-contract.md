@@ -91,3 +91,28 @@ not assigned to IE-2. See [methodology](../methodology.md) for confirmed scope.
 
 Owner and consumer confirmation is required before finalizing a shared schema,
 replenishment validation, persistence or exposure.
+
+## Report 4 inputs from IE-1
+
+The historical `GET /api/v1/forecasting/report-4/runs/{run_id}/handoff`
+returns the candidates recorded at the last visit before the test window.
+IE-1 and IE-2 supplied the methodology and experimental reference material.
+CENG-1 integrated these upstream forecast inputs. Downstream adoption and
+contract sign-off remain with IE-2 and relevant consumers.
+
+| Fields | Meaning |
+| --- | --- |
+| `product_id`, `product_name`, `abc_class`, `classification_cutoff` | Canonical product identity and ABC calculated through the completed pre-test origin week. |
+| `requested_method`, `actual_method`, `planning_status`, `planning_reason` | Configured Holt variant and explicit result. Failed fits have null forecasts. |
+| `planning_origin`, `planning_cutoff`, `planning_horizon`, `forecast_week`, `forecast_total` | Last completed reporting week, exclusive source-time decision boundary, horizon, mean units per week and total predicted units. |
+| `sigma_week`, `residual_count`, `residual_ddof` | Population standard deviation of the last up to 52 in-sample residuals, with count and `ddof=0`. |
+| `zero_share_train`, `stockout_flagged_training_week_share` | Share of continuous training weeks with zero recorded sales and with at least one slot empty on arrival. |
+| `slot_observations_pre8`, `empty_slot_observations_pre8` | Slot observation counts from the last eight training weeks. Their ratio represents an empty-slot observation rate. |
+| `slot_capacity`, `unit_price`, `unit_cost`, `unit_margin` | Median observed capacity, price and cost in the same eight-week window, and price minus cost. Currency is unspecified. |
+| `slots_observed`, `observed_slot_count`, `planned_visits_per_week` | Product and machine assignments at the last pre-test visit and observed eight-week average visit frequency. |
+| `assortment_input_ready` | Indicates an available converged forecast, finite residual uncertainty and complete observed inputs. This is input readiness for review. |
+
+The handoff keeps recorded test-period outcomes separate from planning
+features. Cycle-frequency conversion, expected profit, demand distributions,
+slot optimization, and `(s,S)` parameters remain with IE-2. The earlier
+0/1 Knapsack demonstration continues to read prototype runs. [Technical audit](../planning/phase-5.1-forecasting-audit.md)

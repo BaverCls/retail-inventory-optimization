@@ -57,6 +57,30 @@ product, or a model failure returns the available status and series, which may
 be empty. These are prototype CENG-1 read endpoints. Shared analytical interfaces
 remain subject to owner and consumer review.
 
+## Historical Report 4 forecast API
+
+The read-only routes use the prefix `/api/v1/forecasting/report-4/runs`.
+Report 4 run UUIDs belong to a separate protocol from `/api/v1/forecasts`.
+
+| GET suffix | Response |
+| --- | --- |
+| Empty suffix | Saved historical runs, newest first. Optional `limit` (1–100, default 50) and `offset` (default 0). An empty result is `[]`. |
+| `/{run_id}` | Protocol, scope, windows, canonical input digest, settings, operator baseline, coverage and product eligibility. |
+| `/{run_id}/evaluation?horizon=4&product_id=155` | Saved available-per-method `metrics` and recomputed `common_metrics` for horizon 1 or 4. With a product ID, both bases include product metrics when available, plus explicit origins and targets, observed and predicted units, stockout flags and model outcomes. |
+| `/{run_id}/handoff` | Fixed-origin planning inputs for all pre-test candidates, the exclusive `planning_cutoff`, and `assortment_input_ready` flags alongside unavailable fits and their reasons. |
+| `/{run_id}/products/{product_id}/planning` | Handoff row and the separate historical planning series. Successful products have 13 predictions. |
+
+Metric payloads carry null reasons and observed, paired, positive, zero,
+failed, ineligible and fallback counts. MAPE, WAPE and Bias are fractions.
+Common metrics intersect valid predictions from all four methods by
+product and target week. Counts on that basis describe the intersection.
+Failure and coverage counts for the scheduled cohort remain in `metrics`.
+Fixed-origin planning and rolling-origin evaluation use separate reads. A saved
+product outside the retrospective cohort can have an empty evaluation series
+and a planning outcome. The established error payload covers unknown run or
+product (404), invalid inputs (422), and database unavailability (503).
+[Forecasting methodology](../forecasting.md)
+
 ## Optimization API
 
 These routes read completed comparisons saved by the

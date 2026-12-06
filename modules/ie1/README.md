@@ -19,3 +19,6 @@ See [methodology](../../docs/methodology.md),
 [literature review](../../docs/literature-review.md), and the pending
 [IE-1 contract](../../docs/contracts/ie1-contract.md). Do not infer unresolved
 parameters or finalize shared structures without owner/consumer coordination.
+
+See the [Report 4 reference README](README.reference.md) for the academic
+handoff, local experiment and reproduction commands.

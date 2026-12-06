@@ -84,6 +84,43 @@ test("forecast loads a product catalog and pins detail, holdout and future reque
   assert.deepEqual(result.future, future);
 });
 
+test("Report 4 pins the run, product and horizon and keeps fixed-origin planning independent", async (t) => {
+  const prefix = "/api/v1/forecasting/report-4/runs";
+  let available = false;
+  const fetch = mockApi(t, (url) => {
+    if (url.pathname === prefix) return Response.json(available ? [{ run_id: "report4-run" }] : []);
+    if (url.pathname === prefix + "/report4-run") return Response.json({ products: [{ product_id: 155 }] });
+    if (url.pathname === prefix + "/report4-run/evaluation") {
+      assert.equal(url.searchParams.get("horizon"), "4");
+      assert.equal(url.searchParams.get("product_id"), "155");
+      return Response.json({
+        points: [{ actual_units: 0, predicted_units: null, status: "failed" }],
+        metrics: [{ model: "holt_winters", metrics: { paired_count: 0, failed_count: 1 } }],
+        common_metrics: [],
+      });
+    }
+    assert.equal(url.pathname, prefix + "/report4-run/products/155/planning");
+    assert.equal(url.search, "");
+    return available ? Response.json({ product: { assortment_input_ready: true }, values: [{ predicted_units: 0 }] })
+      : Response.json({}, { status: 503 });
+  });
+  const workspace = createWorkspace();
+  assert.deepEqual(await workspace.report4Runs(signal), []);
+  await assert.rejects(workspace.report4Planning("report4-run", 155, signal), { code: "errorDatabase" });
+  available = true;
+  const [run] = await workspace.report4Runs(signal);
+  const { products: [product] } = await workspace.report4Run(run.run_id, signal);
+  const evaluation = await workspace.report4Evaluation(run.run_id, 4, product.product_id, signal);
+  assert.deepEqual(evaluation.points,
+    [{ actual_units: 0, predicted_units: null, status: "failed" }]);
+  assert.equal(evaluation.metrics[0].metrics.failed_count, 1);
+  assert.deepEqual(evaluation.common_metrics, []);
+  const planning = await workspace.report4Planning(run.run_id, product.product_id, signal);
+  assert.deepEqual(planning.values, [{ predicted_units: 0 }]);
+  assert.equal(planning.product.assortment_input_ready, true);
+  assert.equal(fetch.mock.callCount(), 6);
+});
+
 test("forecast chart preserves actual zeros and gaps and omits failed-model forecasts", () => {
   const detail = {
     preferred_model: "holt_winters",

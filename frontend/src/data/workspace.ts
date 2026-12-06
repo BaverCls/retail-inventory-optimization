@@ -1,4 +1,5 @@
 import { apiClient } from "../api/client.ts";
+import type { Report4Detail, Report4Evaluation, Report4Horizon, Report4Planning, Report4Run } from "../api/historicalForecast.ts";
 import type {
   CatalogProduct, ForecastDetail, ForecastSeries, ForecastSummary,
   OptimizationDetail, OptimizationRun, Overview, Page, ProductDetail,
@@ -7,6 +8,8 @@ import type {
 
 export function createWorkspace(baseUrl?: string) {
   const get = apiClient(baseUrl);
+  const report4 = "/forecasting/report-4/runs";
+  const report4Run = (runId: string) => report4 + "/" + encodeURIComponent(runId);
   return {
     overview: (signal: AbortSignal) => get<Overview>("/overview", signal),
     weeklySales: (signal: AbortSignal) => get<WeeklySales[]>("/overview/weekly-sales", signal),
@@ -28,6 +31,12 @@ export function createWorkspace(baseUrl?: string) {
       return { detail, weekly };
     },
     forecasts: (signal: AbortSignal) => get<ForecastSummary[]>("/forecasts", signal),
+    report4Runs: (signal: AbortSignal) => get<Report4Run[]>(report4, signal),
+    report4Run: (runId: string, signal: AbortSignal) => get<Report4Detail>(report4Run(runId), signal),
+    report4Evaluation: (runId: string, horizon: Report4Horizon, productId: number, signal: AbortSignal) =>
+      get<Report4Evaluation>(report4Run(runId) + "/evaluation", signal, { horizon, product_id: productId }),
+    report4Planning: (runId: string, productId: number, signal: AbortSignal) =>
+      get<Report4Planning>(report4Run(runId) + "/products/" + productId + "/planning", signal),
     async forecast(productId: number, runId: string, signal: AbortSignal) {
       const path = `/forecasts/${productId}`;
       const query = { run_id: runId };

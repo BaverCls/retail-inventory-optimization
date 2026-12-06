@@ -93,9 +93,28 @@ resize regression check passed. All 40 backend tests, 22 frontend tests,
 frontend type checking, the production build, and `git diff --check` passed.
 [Final acceptance evidence](phase-4.1-quality-audit.md#final-acceptance-follow-up-2026-12-01)
 
+## Phase 5.1 historical forecast integration
+
+The IE-1 Report 4 experiment reproduced 25 eligible products and 325
+product-weeks at each of two horizons. The corrected backend persisted
+2,600 evaluation outcomes and 304 saved metric groups in isolated
+PostgreSQL. The targeted follow-up increased the unchanged Holt optimizer's
+evaluation budget and recovered all 68 missing evaluation predictions.
+All 25 planning candidates now have 13 dated predictions and handoff inputs.
+All 325 product-weeks per horizon support common scoring. The 25-product
+planning forecast totals 3,048.72 units against 2,330 recorded units
+(+30.85% bias). The
+bilingual dashboard presents both protocols and the separate planning
+series. Existing canonical, prototype and optimization rows matched their
+pre-migration digests. All 59 backend tests, 23 frontend tests, TypeScript
+checking, the production build and Alembic schema checks passed. The
+migration and experiment await review before
+shared Supabase execution. [Phase 5.1 audit](phase-5.1-forecasting-audit.md)
+
 ## Next work
 
-IE-1 confirms forecasting configuration and evaluation details. IE-2 confirms
-assortment and replenishment inputs and rules. The team still needs to agree on
-the downstream analytical contracts and complete CENG-2 LLM/Text-to-SQL and
-system integration. [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)
+IE-1 reviews the corrected comparisons and planning bias. IE-2 confirms
+assortment and replenishment inputs and rules. The team still needs to
+agree on the downstream analytical contracts and complete CENG-2
+LLM/Text-to-SQL and system integration.
+[Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)
