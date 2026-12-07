@@ -79,3 +79,10 @@ def test_solve_p_interpolates_the_crossing_and_its_range():
     sol = solve_p(grid, mean, np.full_like(grid, 2.0), observed=91.0)
     assert sol["p_hat"] == pytest.approx(0.45)
     assert sol["p_low"] == pytest.approx(0.3) and sol["p_high"] == pytest.approx(0.6)
+
+
+def test_crossing_interpolates_a_rising_curve():
+    from simulation.report4 import crossing
+    grid = np.array([0.0, 0.1, 0.2])
+    assert crossing(grid, np.array([-2.0, -1.0, 1.0])) == pytest.approx(0.15)
+    assert np.isnan(crossing(grid, np.array([1.0, 2.0, 3.0])))

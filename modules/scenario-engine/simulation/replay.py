@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from simulation import data
-from simulation.engine import DemandModel, serve_day
+from simulation.engine import DemandModel, draw_demand, serve_day
 
 
 @dataclass(frozen=True)
@@ -134,13 +134,11 @@ def simulate_replay(
 
     lam = params.loc[product_ids, "mean_daily"].to_numpy() * demand_multiplier
     shape = params.loc[product_ids, "shape"].to_numpy()
-    nb_p = shape / (shape + lam)
     share = np.append(lam / lam.sum(), 0.0)
 
     dates = pd.date_range(events["service_date"].iloc[0], events["service_date"].iloc[-1], freq="D")
     dates = dates[:-1]  # demand days up to the last event
     weekday = dates.day_of_week.to_numpy()
-    day_factor = np.where(weekday >= 5, demand.weekend_factor, 1.0)
     event_day = {d: k for k, d in enumerate(events["service_date"])}
     day_event = np.array([event_day.get(d, -1) for d in dates])
 
@@ -161,10 +159,7 @@ def simulate_replay(
     on_shelf = np.zeros((n_ev, n_prod), dtype=bool)
 
     for rep in range(replications):
-        dem = np.empty((len(dates), n_prod), dtype=np.int64)
-        for i, pid in enumerate(product_ids):
-            rng_d = np.random.default_rng([seed, rep, 1, int(pid)])
-            dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, nb_p[i])
+        dem = draw_demand(product_ids, lam, shape, weekday, demand, seed, rep)
         rng_s = np.random.default_rng([seed, rep, 2])
 
         slot_product = np.full(len(slot_ids), dummy, dtype=np.int64)

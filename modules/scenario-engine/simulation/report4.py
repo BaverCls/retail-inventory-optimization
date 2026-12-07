@@ -4,7 +4,10 @@ Run from modules/scenario-engine:  python -m simulation.report4
 Outputs go to outputs/report4/ (``summary.md`` lists the key numbers).
 
 1. Calibrate the walk-away probability ``p`` by replaying the calibration
-   window on the real visit calendar (method of simulated moments, two moments).
+   window on the real visit calendar (method of simulated moments, two moments),
+   and the spread of a common weekend demand level (``weekend_sd``) so that
+   weekend intervals vary as much as observed. Order: p with independent
+   weekend days, then ``weekend_sd`` at that p, then p again.
 2. Validate weekly machine sales: in-sample, a temporal out-of-sample split and
    the Sep 2008 - Feb 2009 hold-out (sales level drop).
 3. Check product stock-out frequency against the data.
@@ -14,6 +17,8 @@ Outputs go to outputs/report4/ (``summary.md`` lists the key numbers).
 from __future__ import annotations
 
 import argparse
+import json
+from dataclasses import replace
 from pathlib import Path
 
 import matplotlib
@@ -22,6 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy import stats  # noqa: E402
 from pandas.tseries.holiday import USFederalHolidayCalendar  # noqa: E402
 
 from simulation import data, demand, engine, replay  # noqa: E402
@@ -33,6 +39,7 @@ SPLIT = pd.Timestamp("2008-07-01")  # temporal out-of-sample: fit Jan-Jun, test 
 HOLDOUT_END = pd.Timestamp("2009-03-01")  # last visit in the data: 2009-02-20
 P_GRID = np.round(np.linspace(0, 1, 21), 2)
 SENS_GRID = np.round(np.linspace(0, 1, 11), 1)
+SD_GRID = np.round(np.linspace(0, 0.6, 13), 2)  # common weekend level standard deviation
 SENS_KPIS = ["fill_rate", "first_choice_fill_rate", "units_sold", "substitute_sales", "lost_sales", "revenue",
              "gross_profit"]
 
@@ -121,16 +128,105 @@ def solve_p(grid: np.ndarray, sim_mean: np.ndarray, sim_sd: np.ndarray, observed
     replications = sampling variability of one historical path).
     """
     diff = sim_mean - observed
-    est = np.nan
+    ok = grid[np.abs(diff) <= 1.96 * sim_sd]
+    return {"p_hat": crossing(grid, diff), "p_low": ok.min() if len(ok) else np.nan,
+            "p_high": ok.max() if len(ok) else np.nan}
+
+
+def crossing(grid: np.ndarray, diff: np.ndarray) -> float:
+    """First grid point where ``diff`` changes sign, by linear interpolation (nan if none)."""
     for k in range(len(grid) - 1):
         if diff[k] == 0:
-            est = grid[k]
-            break
+            return float(grid[k])
         if diff[k] * diff[k + 1] < 0:
-            est = grid[k] + (grid[k + 1] - grid[k]) * diff[k] / (diff[k] - diff[k + 1])
-            break
-    ok = grid[np.abs(diff) <= 1.96 * sim_sd]
-    return {"p_hat": est, "p_low": ok.min() if len(ok) else np.nan, "p_high": ok.max() if len(ok) else np.nan}
+            return float(grid[k] + (grid[k + 1] - grid[k]) * diff[k] / (diff[k] - diff[k + 1]))
+    return float(grid[-1]) if diff[-1] == 0 else np.nan
+
+
+def interval_kinds(inp: replay.ReplayInput) -> np.ndarray:
+    """'weekday' (one weekday), 'weekend' (contains Sat/Sun) or 'other' per compared interval.
+
+    Intervals with a federal holiday count as 'other'.
+    """
+    d = inp.events["service_date"]
+    days = np.array([data.count_days(a, b) for a, b in zip(d.iloc[:-1], d.iloc[1:])])
+    kind = np.where(days[:, 1] > 0, "weekend", np.where(days[:, 0] == 1, "weekday", "other"))
+    return np.where(holiday_intervals(inp), "other", kind)
+
+
+def interval_spread(inp: replay.ReplayInput, res: replay.ReplayResult) -> pd.DataFrame:
+    """How much machine sales per interval vary around the simulated mean, observed vs simulated.
+
+    ``obs_rel_sd`` / ``sim_rel_sd``: root mean square of (sales - simulated mean) /
+    simulated mean over the intervals of one kind. A ratio above 1 means real
+    intervals vary more than the model allows.
+    """
+    kind = interval_kinds(inp)
+    obs = replay.observed_event_totals(inp).to_numpy()
+    sim = res.event_totals()
+    mean = sim.mean(axis=0)
+    rows = []
+    for k in ("weekday", "weekend"):
+        m = kind == k
+        obs_var = (((obs[m] - mean[m]) / mean[m]) ** 2).mean()
+        sim_var = (((sim[:, m] - mean[m]) / mean[m]) ** 2).mean()
+        inside = (obs[m] >= np.percentile(sim[:, m], 5, axis=0)) & (obs[m] <= np.percentile(sim[:, m], 95, axis=0))
+        rows.append({"kind": k, "intervals": int(m.sum()), "obs_mean": obs[m].mean(), "sim_mean": mean[m].mean(),
+                     "obs_rel_sd": np.sqrt(obs_var), "sim_rel_sd": np.sqrt(sim_var),
+                     "spread_ratio": np.sqrt(obs_var / sim_var), "coverage_90": inside.mean()})
+    return pd.DataFrame(rows)
+
+
+def calibrate_p(inp: replay.ReplayInput, est: pd.DataFrame, dm: engine.DemandModel, grid: np.ndarray,
+                replications: int) -> dict:
+    """Simulated moments over a p grid and the resulting estimates (see module docstring)."""
+    rows, weekly_by_p, expected, obs_m = [], {}, None, {}
+    for p in grid:
+        res = replay.simulate_replay(inp, dm, float(p), replications)
+        if expected is None:
+            mu = est.set_index("product_id").loc[res.product_ids, "mean_daily"].to_numpy()
+            expected = interval_exposure(inp, dm.weekend_factor)[:, None] * mu[None, :]
+            o_sold, o_empty = observed_arrays(inp, res)
+            obs_m = {"total": float(o_sold.sum()),
+                     "excess": float(substitution_excess(o_sold, o_empty, res.on_shelf, expected))}
+        tot = res.event_totals().sum(axis=1)
+        exc = substitution_excess(res.sold, res.empty, res.on_shelf[None], expected[None])
+        wk = weekly_table(inp, res)
+        weekly_by_p[float(p)] = wk
+        st = fit_stats(wk)
+        rows.append({"p": p, "total_mean": tot.mean(), "total_sd": tot.std(ddof=1), "excess_mean": exc.mean(),
+                     "excess_sd": exc.std(ddof=1), "weekly_mape": st["mape"], "weekly_bias": st["bias"],
+                     "coverage_90": st["coverage_90"], "lost_share": res.lost.sum() / (res.sold.sum() + res.lost.sum())})
+    cal = pd.DataFrame(rows)
+    sol = {m: solve_p(grid, cal[f"{m}_mean"].to_numpy(), cal[f"{m}_sd"].to_numpy(), obs_m[m])
+           for m in ("total", "excess")}
+    z = sum(((obs_m[m] - cal[f"{m}_mean"]) / cal[f"{m}_sd"]) ** 2 for m in ("total", "excess"))
+    cal["smm_objective"] = z
+    return {"cal": cal, "weekly_by_p": weekly_by_p, "obs": obs_m, "sol": sol, "p": float(cal.loc[z.idxmin(), "p"]),
+            "bracket": tuple(sorted((sol["total"]["p_hat"], sol["excess"]["p_hat"])))}
+
+
+def calibrate_weekend_sd(inp: replay.ReplayInput, dm: engine.DemandModel, p: float, grid: np.ndarray,
+                         replications: int) -> tuple[pd.DataFrame, dict]:
+    """``weekend_sd`` where simulated weekend-interval spread equals the observed one.
+
+    The range uses the chi-square sampling interval of the observed variance
+    (one historical path with n weekend intervals).
+    """
+    rows = []
+    for sd in grid:
+        res = replay.simulate_replay(inp, replace(dm, weekend_sd=float(sd)), p, replications)
+        rows.append({"weekend_sd": sd, **interval_spread(inp, res).set_index("kind").loc["weekend"].to_dict()})
+    t = pd.DataFrame(rows)
+    n = int(t["intervals"].iloc[0])
+    obs_var, sim_var = t["obs_rel_sd"] ** 2, t["sim_rel_sd"] ** 2
+    lo_f, hi_f = n / stats.chi2.ppf(0.975, n), n / stats.chi2.ppf(0.025, n)
+    sol = {"sd_hat": crossing(grid, (sim_var - obs_var).to_numpy()),
+           "sd_low": crossing(grid, (sim_var - obs_var * lo_f).to_numpy()),
+           "sd_high": crossing(grid, (sim_var - obs_var * hi_f).to_numpy())}
+    if not np.isfinite(sol["sd_low"]) and (sim_var.iloc[0] >= obs_var.iloc[0] * lo_f):
+        sol["sd_low"] = 0.0
+    return t, sol
 
 
 # --------------------------------------------------------------------------- figures
@@ -229,41 +325,36 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     names = ds.products.set_index("product_id")["name"]
 
     # demand model on the calibration window, all products that were on the shelf
-    dm, est = fit_demand(ds, CAL_START, CAL_END)
+    dm0, est = fit_demand(ds, CAL_START, CAL_END)
     inp = replay.build_replay_input(ds, CAL_START, CAL_END)
-    expected = None
 
-    # 1. calibration of p ------------------------------------------------------
-    rows, weekly_by_p = [], {}
-    obs_m = {}
-    for p in P_GRID:
-        res = replay.simulate_replay(inp, dm, float(p), replications)
-        if expected is None:
-            mu = est.set_index("product_id").loc[res.product_ids, "mean_daily"].to_numpy()
-            expected = interval_exposure(inp, dm.weekend_factor)[:, None] * mu[None, :]
-            o_sold, o_empty = observed_arrays(inp, res)
-            obs_m = {"total": float(o_sold.sum()),
-                     "excess": float(substitution_excess(o_sold, o_empty, res.on_shelf, expected))}
-        tot = res.event_totals().sum(axis=1)
-        exc = substitution_excess(res.sold, res.empty, res.on_shelf[None], expected[None])
-        wk = weekly_table(inp, res)
-        weekly_by_p[float(p)] = wk
-        st = fit_stats(wk)
-        rows.append({"p": p, "total_mean": tot.mean(), "total_sd": tot.std(ddof=1), "excess_mean": exc.mean(),
-                     "excess_sd": exc.std(ddof=1), "weekly_mape": st["mape"], "weekly_bias": st["bias"],
-                     "coverage_90": st["coverage_90"], "lost_share": res.lost.sum() / (res.sold.sum() + res.lost.sum())})
-    cal = pd.DataFrame(rows)
-    sol = {m: solve_p(P_GRID, cal[f"{m}_mean"].to_numpy(), cal[f"{m}_sd"].to_numpy(), obs_m[m])
-           for m in ("total", "excess")}
-    z = sum(((obs_m[m] - cal[f"{m}_mean"]) / cal[f"{m}_sd"]) ** 2 for m in ("total", "excess"))
-    cal["smm_objective"] = z
-    p_smm = float(cal.loc[z.idxmin(), "p"])
-    bracket = tuple(sorted((sol["total"]["p_hat"], sol["excess"]["p_hat"])))
+    # 1. calibration: p (independent weekend days) -> weekend_sd -> p again -----
+    first = calibrate_p(inp, est, dm0, SENS_GRID, replications)
+    sd_table, sd_sol = calibrate_weekend_sd(inp, dm0, first["p"], SD_GRID, replications)
+    sd_table.to_csv(out / "weekend_sd_calibration.csv", index=False)
+    sd_hat = round(sd_sol["sd_hat"], 2) if np.isfinite(sd_sol["sd_hat"]) else 0.0
+    dm = replace(dm0, weekend_sd=sd_hat)
+    final = calibrate_p(inp, est, dm, P_GRID, replications)
+    cal, obs_m, sol, p_smm, bracket = final["cal"], final["obs"], final["sol"], final["p"], final["bracket"]
     cal.to_csv(out / "p_calibration.csv", index=False)
     fig_calibration(cal, obs_m, sol, out / "fig1_p_calibration.png")
+    params = {"walk_away_prob": p_smm, "walk_away_prob_range": list(bracket), "weekend_sd": sd_hat,
+              "weekend_sd_range": [v if np.isfinite(v) else None for v in (sd_sol["sd_low"], sd_sol["sd_high"])],
+              "weekend_sd_range_note": f"null = beyond the grid maximum {SD_GRID[-1]:.2f}",
+              "weekend_factor": dm.weekend_factor,
+              "first_pass_walk_away_prob": first["p"],
+              "calibration_window": [str(CAL_START.date()), str(CAL_END.date())]}
+    (out / "calibrated_parameters.json").write_text(json.dumps(params, indent=2, default=float), encoding="utf-8")
+
+    # weekend variability before / after the common weekend level
+    res_before = replay.simulate_replay(inp, dm0, p_smm, replications)
+    res_after = replay.simulate_replay(inp, dm, p_smm, replications)
+    spread = pd.concat([interval_spread(inp, res_before).assign(model="independent days (weekend_sd = 0)"),
+                        interval_spread(inp, res_after).assign(model=f"common weekend level (weekend_sd = {sd_hat:.2f})")])
+    spread.to_csv(out / "weekend_variability.csv", index=False)
 
     # 2. weekly validation at the calibrated p ---------------------------------
-    tables = {"in_sample": weekly_by_p[p_smm]}
+    tables = {"in_sample": final["weekly_by_p"][p_smm], "in_sample_no_weekend_level": weekly_table(inp, res_before)}
     dm_a, _ = fit_demand(ds, CAL_START, SPLIT)
     inp_b = replay.build_replay_input(ds, SPLIT, CAL_END)
     tables["out_of_sample"] = weekly_table(inp_b, replay.simulate_replay(inp_b, dm_a, p_smm, replications))
@@ -288,7 +379,7 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     fig_weekly(tables, adjusted, out / "fig2_weekly_validation.png")
 
     # 3. stock-out frequency ---------------------------------------------------
-    res = replay.simulate_replay(inp, dm, p_smm, replications)
+    res = res_after
     lt = res.long_table().merge(inp.observed, on=["event_id", "product_id"])
     prod = lt.groupby("product_id").agg(
         intervals=("event_id", "size"), obs_units=("units_sold", "sum"), sim_units=("sim_units_sold", "sum"),
@@ -316,6 +407,7 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     # 4. sensitivity of the Report No. 3 baseline -------------------------------
     plan = data.machine_configuration(ds, before=CAL_END)
     dm3, _ = fit_demand(ds, CAL_START, CAL_END, plan["product_id"].unique())
+    dm3 = replace(dm3, weekend_sd=sd_hat)
     srows = []
     sens_grid = sorted({float(v) for v in SENS_GRID} | {p_smm} | {round(round(b / 0.05) * 0.05, 2) for b in bracket})
     for p in sens_grid:
@@ -331,7 +423,7 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     fig_sensitivity(sens, bracket, out / "fig4_p_sensitivity.png")
 
     _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, level, monthly, prod, by_stock, sens,
-                   replications, sens_replications)
+                   replications, sens_replications, first["p"], sd_sol, spread)
     return out
 
 
@@ -340,9 +432,10 @@ def _md(df: pd.DataFrame, **kw) -> str:
 
 
 def _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, level, monthly, prod, by_stock, sens,
-                   replications, sens_replications) -> None:
+                   replications, sens_replications, p_first, sd_sol, spread) -> None:
     pct = lambda v: f"{v:.1%}"  # noqa: E731
-    labels = {"in_sample": "In-sample (Jan–Aug 2008)", "out_of_sample": "Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)",
+    labels = {"in_sample": "In-sample (Jan–Aug 2008)",
+              "in_sample_no_weekend_level": "In-sample, independent weekend days (before)", "out_of_sample": "Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)",
               "holdout": "Hold-out Sep 2008 – Feb 2009, calibration demand",
               "holdout_level_adjusted": f"Hold-out, demand level × {level:.2f}"}
     m = metrics.copy()
@@ -352,6 +445,16 @@ def _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, 
         "Bias (sim/obs − 1)": m["bias"].map(pct), "Observed inside 90% range": m["coverage_90"].map(pct)})
     g = m.set_index(["period", "weeks_used"])
     ins, ins_nh = g.loc[("in_sample", "all")], g.loc[("in_sample", "no holiday")]
+    ins0 = g.loc[("in_sample_no_weekend_level", "all")]
+    sp = spread.assign(obs_rel_sd=spread["obs_rel_sd"].map(pct), sim_rel_sd=spread["sim_rel_sd"].map(pct),
+                       spread_ratio=spread["spread_ratio"].round(2), coverage_90=spread["coverage_90"].map(pct),
+                       obs_mean=spread["obs_mean"].round(1), sim_mean=spread["sim_mean"].round(1))
+    sp = sp[["model", "kind", "intervals", "obs_mean", "sim_mean", "obs_rel_sd", "sim_rel_sd", "spread_ratio",
+             "coverage_90"]]
+    we_before, we_after = spread[spread["kind"] == "weekend"]["spread_ratio"].to_numpy()
+    wd_after = spread[spread["kind"] == "weekday"]["spread_ratio"].to_numpy()[1]
+    sd_low = f"{sd_sol['sd_low']:.2f}" if np.isfinite(sd_sol["sd_low"]) else f"above {SD_GRID[-1]:.2f}"
+    sd_high = f"{sd_sol['sd_high']:.2f}" if np.isfinite(sd_sol["sd_high"]) else f"above {SD_GRID[-1]:.2f}"
     oos = g.loc[("out_of_sample", "all")]
 
     ct = cal[cal["p"].isin(SENS_GRID)][["p", "total_mean", "excess_mean", "weekly_mape", "weekly_bias", "lost_share"]]
@@ -383,6 +486,7 @@ def _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, 
     n_int = prod["intervals"].sum()
     obs_rate, sim_rate = prod["obs_empty_rate"] @ prod["intervals"] / n_int, prod["sim_empty_rate"] @ prod["intervals"] / n_int
 
+    sd_hat_txt = f"{dm.weekend_sd:.2f}"
     text = f"""# Report No. 4 — validation and calibration summary (generated)
 
 Method: **historical replay**. Each service event restores every slot to the stock the
@@ -390,7 +494,8 @@ operator actually left (`end_stock` in the workbook); simulated demand then depl
 until the next event. Sales per interval and sold-out flags are compared with the
 workbook. {replications} replications per run; demand model from Report No. 3
 (censored NB, weekend factor {dm.weekend_factor:.3f}), fitted on all {len(est)} products
-that were on the shelf in the calibration window.
+that were on the shelf in the calibration window, plus a common weekend demand level
+(section 2). Calibrated values: `calibrated_parameters.json`.
 
 ## 1. Walk-away probability p
 
@@ -408,13 +513,39 @@ contain past substitute purchases, which pushes the first estimate up. Busy days
 the sales of all products together and also cause stock-outs, which pushes the second
 estimate down. The data therefore supports **p in [{bracket[0]:.2f}, {bracket[1]:.2f}]**.
 The combined estimate (both moments, weighted by their simulation variance) is
-**p = {p_smm:.2f}**; it replaces the assumed 0.5 in the validation below. Weekly MAPE
+**p = {p_smm:.2f}**; it replaces the assumed 0.5 in the validation below. It is computed
+with the weekend level of section 2 (first pass with independent weekend days:
+p = {p_first:.2f}). Weekly MAPE
 alone cannot pick p: it stays between {pct(mape_range[0])} and {pct(mape_range[1])} over the whole grid.
 
 {_md(ct.rename(columns={'total_mean': 'Units sold (sim)', 'excess_mean': 'Excess (sim)', 'weekly_mape': 'Weekly MAPE',
                         'weekly_bias': 'Bias', 'lost_share': 'Lost share of demand'}), index=False)}
 
-## 2. Weekly sales validation (p = {p_smm:.2f})
+## 2. Weekend variability
+
+Report No. 3 drew every product and day independently. In the replay, intervals that
+contain a weekend then vary much less than the real ones (spread ratio {we_before:.2f};
+1 = match). Weekend demand in an office plausibly moves together: when fewer people come in,
+every product sells less. The model now draws one demand level per weekend (Gamma,
+mean 1, standard deviation `weekend_sd`) that multiplies the demand of all products
+on Saturday and Sunday. Its mean is 1, so expected demand and the fitted parameters
+are unchanged.
+
+`weekend_sd` is set so that the simulated spread of weekend intervals equals the
+observed one: **weekend_sd = {sd_hat_txt}** (95% range {sd_low} to {sd_high},
+from the chi-square interval of the observed variance). Intervals with a federal
+holiday are left out. Relative spread = root mean square of (sales − simulated mean) /
+simulated mean.
+
+{_md(sp.rename(columns={'model': 'Model', 'kind': 'Interval', 'intervals': 'Intervals', 'obs_mean': 'Mean (obs)',
+                        'sim_mean': 'Mean (sim)', 'obs_rel_sd': 'Rel. spread (obs)', 'sim_rel_sd': 'Rel. spread (sim)',
+                        'spread_ratio': 'Ratio', 'coverage_90': 'Obs inside 90% range'}), index=False)}
+
+After the change the weekend ratio is {we_after:.2f}. One-weekday intervals still vary
+more than simulated (ratio {wd_after:.2f}); a common weekday level would be the same
+mechanism, but it is not part of this step.
+
+## 3. Weekly sales validation (p = {p_smm:.2f}, weekend_sd = {sd_hat_txt})
 
 "MAPE if model exact" is the error one simulated path makes against the simulated mean,
 i.e. the floor set by demand randomness. Holiday weeks contain a US federal holiday,
@@ -423,11 +554,11 @@ which the model treats as an ordinary weekday.
 {_md(mt, index=False)}
 
 - **Level:** in-sample bias is {pct(ins['bias'])}; the machine total is reproduced.
-- **Variability:** observed weekly sales vary more than the model allows (coefficient of
-  variation {ins['obs_weekly_cv']:.2f} observed vs {ins['sim_weekly_cv']:.2f} simulated), so only
-  {pct(ins['coverage_90'])} of weeks fall inside the simulated 90% range ({pct(ins_nh['coverage_90'])} without
-  holiday weeks). Days are independent in the model; real weeks share common shocks
-  (holidays, absences, events). MAPE {pct(ins['mape'])} vs {pct(ins['model_noise_mape'])} if the model were exact.
+- **Variability:** observed weekly sales still vary more than simulated (coefficient of
+  variation {ins['obs_weekly_cv']:.2f} observed vs {ins['sim_weekly_cv']:.2f} simulated; {ins0['sim_weekly_cv']:.2f} before
+  the weekend level). {pct(ins['coverage_90'])} of weeks fall inside the simulated 90% range
+  ({pct(ins0['coverage_90'])} before; {pct(ins_nh['coverage_90'])} without holiday weeks). The rest is weekday
+  co-movement and holidays. MAPE {pct(ins['mape'])} vs {pct(ins['model_noise_mape'])} if the model were exact.
 - **Out-of-sample:** fitted on Jan–Jun and tested on Jul–Aug 2008 the model is {pct(oos['bias'])}
   too high: summer demand was lower than in the first half-year. The model has no seasonality.
 - **Hold-out:** the visit calendar is real, so the fewer visits are already in the
@@ -441,7 +572,7 @@ which the model treats as an ordinary weekday.
   the holiday weeks of Nov–Dec are almost empty. Scenarios for this period need a
   time-varying demand level, not one multiplier.
 
-## 3. Stock-out frequency
+## 4. Stock-out frequency
 
 Across all product intervals the simulation sells out in {pct(sim_rate)} of cases versus
 {pct(obs_rate)} observed. Unit sales per product match closely, but the busiest products
@@ -463,7 +594,7 @@ noise in the stock counts (sales are derived as previous end stock minus arrival
 stock). The demand model assumes neither, so it overstates stock-outs and therefore
 lost demand. This also widens the p bracket above.
 
-## 4. Sensitivity of the baseline plan to p (30 days, {sens_replications} replications)
+## 5. Sensitivity of the baseline plan to p (30 days, {sens_replications} replications)
 
 {_md(st, index=False)}
 

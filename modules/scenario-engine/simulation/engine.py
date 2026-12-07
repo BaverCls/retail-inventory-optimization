@@ -4,7 +4,9 @@ Each simulated day:
 1. On a service day (not day 0), every slot is filled up to its fill target
    ``min(par_level, capacity)``; day 0 starts full.
 2. Each product receives first-choice demand drawn from its daily NB model
-   (weekend days scaled by the weekend factor).
+   (weekend days scaled by the weekend factor). Optionally all products share
+   one random demand level per weekend (``DemandModel.weekend_sd``), which
+   makes weekend sales vary together, as observed.
 3. Demand is served from the product's slots while stock lasts.
 4. Each unserved customer walks away with probability ``walk_away_prob``;
    otherwise they pick another in-stock product with probability proportional
@@ -31,10 +33,49 @@ WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 @dataclass(frozen=True)
 class DemandModel:
-    """Per-product daily demand (weekday mean and NB shape) plus the weekend factor."""
+    """Per-product daily demand (weekday mean and NB shape) plus the weekend factor.
+
+    ``weekend_sd``: standard deviation of a common weekend demand level (Gamma,
+    mean 1) shared by all products and by Saturday and Sunday of one weekend.
+    0 means no common level (each product and day independent).
+    """
 
     params: pd.DataFrame  # product_id, mean_daily, shape
     weekend_factor: float
+    weekend_sd: float = 0.0
+
+
+def draw_demand(
+    product_ids: np.ndarray,
+    lam: np.ndarray,
+    shape: np.ndarray,
+    weekday: np.ndarray,
+    demand: DemandModel,
+    seed: int,
+    rep: int,
+) -> np.ndarray:
+    """First-choice demand per (day, product) for one replication.
+
+    Weekday demand of product i is NB(mean ``lam[i]``, shape ``shape[i]``); a
+    weekend day has mean ``weekend_factor * lam[i]``, multiplied by the common
+    weekend level when ``weekend_sd > 0``. One stream per (replication, product)
+    and one for the weekend levels keep common random numbers across scenarios.
+    """
+    if demand.weekend_sd < 0:
+        raise ValueError("weekend_sd must be >= 0")
+    is_weekend = weekday >= 5
+    day_factor = np.where(is_weekend, demand.weekend_factor, 1.0)
+    level = 1.0
+    if demand.weekend_sd > 0:
+        k = 1.0 / demand.weekend_sd**2
+        weekend_no = np.cumsum(weekday == 5)  # Saturday and Sunday share one draw
+        draws = np.random.default_rng([seed, rep, 3]).gamma(k, 1.0 / k, size=weekend_no.max() + 1)
+        level = np.where(is_weekend, draws[weekend_no], 1.0)
+    dem = np.empty((len(weekday), len(product_ids)), dtype=np.int64)
+    for i, pid in enumerate(product_ids):
+        rng_d = np.random.default_rng([seed, rep, 1, int(pid)])
+        dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, shape[i] / (shape[i] + lam[i] * level))
+    return dem
 
 
 @dataclass(frozen=True)
@@ -184,21 +225,16 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
 
     lam = params.loc[product_ids, "mean_daily"].to_numpy() * sc.demand_multiplier
     shape = params.loc[product_ids, "shape"].to_numpy()
-    nb_p = shape / (shape + lam)
     share = lam / lam.sum()
 
     days = np.arange(sc.horizon_days)
     weekday = (sc.start_weekday + days) % 7
-    day_factor = np.where(weekday >= 5, demand.weekend_factor, 1.0)
     is_service = _restock_days(sc)
 
     rep_rows, prod_rows, trace_rows = [], [], []
     for rep in range(sc.replications):
         # common random numbers: one demand stream per product, one for substitution
-        dem = np.empty((sc.horizon_days, n_prod), dtype=np.int64)
-        for i, pid in enumerate(product_ids):
-            rng_d = np.random.default_rng([sc.seed, rep, 1, int(pid)])
-            dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, nb_p[i])
+        dem = draw_demand(product_ids, lam, shape, weekday, demand, sc.seed, rep)
         rng_s = np.random.default_rng([sc.seed, rep, 2])
 
         stock = fill_target.copy()
@@ -285,4 +321,4 @@ def summarise(reps: pd.DataFrame, confidence: float = 0.95) -> pd.DataFrame:
     return pd.DataFrame({"mean": mean, "std": std, "ci_low": mean - half, "ci_high": mean + half})
 
 
-__all__ = ["DemandModel", "Scenario", "ScenarioResult", "run_scenario", "serve_day", "summarise"]
+__all__ = ["DemandModel", "Scenario", "ScenarioResult", "draw_demand", "run_scenario", "serve_day", "summarise"]

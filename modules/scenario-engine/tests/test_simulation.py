@@ -105,3 +105,21 @@ def test_missing_demand_parameters_are_rejected():
     plan.loc[0, "product_id"] = 99
     with pytest.raises(ValueError, match="no demand parameters"):
         engine.run_scenario(engine.Scenario(plan, replications=1), dm)
+
+
+def test_common_weekend_level_widens_weekend_demand_and_links_saturday_and_sunday():
+    weekday = np.arange(14) % 7  # two weeks starting Monday
+    params = pd.DataFrame({"product_id": [1, 2], "mean_daily": [6.0, 3.0], "shape": [20.0, 20.0]})
+    flat, common = engine.DemandModel(params, 0.5), engine.DemandModel(params, 0.5, weekend_sd=0.4)
+    ids, lam, shape = np.array([1, 2]), np.array([6.0, 3.0]), np.array([20.0, 20.0])
+    a = np.stack([engine.draw_demand(ids, lam, shape, weekday, flat, 7, r) for r in range(3000)])
+    b = np.stack([engine.draw_demand(ids, lam, shape, weekday, common, 7, r) for r in range(3000)])
+    sat, sun = 5, 6
+    assert b[:, sat].sum(axis=1).mean() == pytest.approx(a[:, sat].sum(axis=1).mean(), rel=0.05)  # mean kept
+    assert b[:, sat].sum(axis=1).var() > 1.5 * a[:, sat].sum(axis=1).var()
+    # one level per weekend: Saturday and Sunday move together, products move together
+    assert np.corrcoef(b[:, sat].sum(axis=1), b[:, sun].sum(axis=1))[0, 1] > 0.2
+    assert abs(np.corrcoef(a[:, sat].sum(axis=1), a[:, sun].sum(axis=1))[0, 1]) < 0.1
+    assert np.corrcoef(b[:, sat, 0], b[:, sat, 1])[0, 1] > 0.1
+    # weekdays keep the independent model
+    assert b[:, 0].sum(axis=1).var() == pytest.approx(a[:, 0].sum(axis=1).var(), rel=0.15)
