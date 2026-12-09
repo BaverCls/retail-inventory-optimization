@@ -140,13 +140,41 @@ summary = {
     },
 }
 
-pd.set_option("display.width", 250)
-cols = ["name", "abc_given", "abc_test", "abc_pre13", "units", "units_per_visit", "gp", "cum_share", "zero_sale_streak_wk",
-        "cover_wk_operator", "cover_wk_recommended", "slow_moving", "dead_stock", "dead_units_end", "spoiled_units"]
-print(T[cols].to_string())
-print(json.dumps(summary, indent=1, ensure_ascii=False, default=float))
 T.to_csv("step4_products.csv")
 json.dump(summary, open("step4_summary.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False, default=float)
+
+# ---------------------------------------------------------------- short, readable output
+pd.set_option("display.width", 120)
+
+
+def header(t):
+    print("\n" + "=" * 70 + f"\n {t}\n" + "=" * 70)
+
+
+pa, sm, ds, sc = summary["pareto"], summary["slow_moving"], summary["dead_stock"], summary["stock_capital_usd"]
+
+header("PARETO (ABC) - ranked by test-period gross profit")
+print(f"A: {pa['class_A']} products   B: {pa['class_B']} products   C: {pa['class_C']} products")
+print(f"Class A = {pa['class_A_share_of_products']*100:.0f}% of products, {pa['class_A_share_of_gp']*100:.1f}% of gross profit")
+print(f"Top 5 products = {pa['top5_share_of_gp']*100:.1f}% of gross profit")
+print(f"Products whose class differs from the long-run ABC used in the report: {len(pa['class_changed_vs_given_abc'])}")
+
+header("SLOW-MOVING AND DEAD-STOCK PRODUCTS")
+k = T[T.slow_moving | T.dead_stock][["name", "abc_test", "units", "units_per_visit", "zero_sale_streak_wk",
+                                     "cover_wk_operator", "slow_moving", "dead_stock", "dead_units_end"]].copy()
+k["slow_moving"] = k.slow_moving.map({True: "yes", False: "-"})
+k["dead_stock"] = k.dead_stock.map({True: "yes", False: "-"})
+k.columns = ["Product", "ABC", "Units", "Units/visit", "Zero-sale wk", "Cover wk", "Slow", "Dead", "Dead units"]
+print(k.to_string(index=False))
+
+header("SUMMARY")
+print(f"Slow movers : {len(sm['products'])} products | {sm['share_of_slots_operator']*100:.1f}% of slots | "
+      f"{sm['share_of_gp']*100:.1f}% of gross profit | {sm['share_of_stock_capital_operator']*100:.1f}% of stock value")
+print(f"Dead stock  : {len(ds['products'])} products | {ds['units_end']:.0f} units at period end | {ds['value_end_usd']:.2f} USD"
+      f" | spoiled {ds['spoiled_units_test']:.0f} units")
+print(f"Stock value : operator {sc['operator']:.2f} USD, recommended (2/wk) {sc['recommended_2wk_DP_RsS']:.2f} USD | "
+      f"slow movers {sc['slow_movers_operator']:.2f} -> {sc['slow_movers_recommended']:.2f} USD")
+print("\nDetails saved to step4_products.csv and step4_summary.json; chart saved to fig4_pareto.png.\n")
 
 # ------------------------------------------------------------------ Figure 4: Pareto curve
 BLUE, ORANGE, INK, INK2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"

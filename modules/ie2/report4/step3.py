@@ -5,10 +5,13 @@ OP = pd.read_csv("op_rule.csv", index_col=0).loc[pids]
 CAPP = P.cap_phys.values
 OBS = P.obs_slots.values
 res = {}
-PER = {}   # per-product results of every scenario (sales, lost, avg_stock)
+
+
+PER = {}   # per-product results of every scenario -> per_product.pkl (used by build_results_xlsx.py)
 
 
 def row(name, r, alloc=None, extra=None):
+    PER[name] = r["per_prod"]
     d = {k: v for k, v in r.items() if k != "per_prod"}
     d["net_base"] = net(r)
     for K in (5, 10, 20):
@@ -16,7 +19,6 @@ def row(name, r, alloc=None, extra=None):
     if alloc is not None: d["alloc"] = list(map(int, alloc))
     if extra: d.update(extra)
     res[name] = d
-    PER[name] = r["per_prod"]
     return d
 
 
@@ -117,14 +119,72 @@ for mult in (1.6, 2.0):
 sim.MULT = 1.0
 
 out = pd.DataFrame(res).T
-pd.set_option("display.width", 250)
-cols = ["visits", "refills", "demand", "sales", "lost", "fill_rate", "gp", "lost_gp", "avg_stock", "hold", "net_K5", "net_K10", "net_K20"]
-print(out[cols].astype(float).round(3).to_string())
-print(pd.DataFrame(alloc_info).T)
 alloc_tab = pd.DataFrame({"name": P.name, "abc": P.abc, "obs": OBS, "dp_nominal_2.85": kd_nom, "dp_phys_2.85": kd_act,
                           "cap_nom": P.cap, "cap_phys": CAPP, "s_abc_MWF": s_abc, "S_MWF": S_dp})
 for nm in sched: alloc_tab[f"dp_{nm}"] = res[f"F {nm} | DP slots, fill"]["alloc"]
-print(alloc_tab.to_string())
 out.to_pickle("results.pkl"); alloc_tab.to_csv("alloc_tab.csv")
 pd.to_pickle(PER, "per_product.pkl")
 json.dump(alloc_info, open("alloc_info.json", "w"), indent=1, default=float)
+
+# ---------------------------------------------------------------- short, readable output (report table numbers)
+pd.set_option("display.width", 120)
+
+
+def header(t):
+    print("\n" + "=" * 70 + f"\n {t}\n" + "=" * 70)
+
+
+def g(key, col):
+    return float(out.loc[key, col])
+
+
+def table(rows, cols):
+    print(pd.DataFrame(rows, columns=cols).to_string(index=False))
+
+
+H = "S0 operator (historical replay)"
+base = g(H, "net_K10")
+
+header("TABLE 3 - Slot allocation (products whose slots change)")
+c = ["obs", "dp_phys_2.85", "dp_2/wk Mon-Thu", "dp_1/wk Mon"]
+d = alloc_tab[alloc_tab[c].nunique(axis=1) > 1][["name", "abc"] + c]
+d.columns = ["Product", "ABC", "Operator", "DP 2.85/wk", "DP 2/wk", "DP 1/wk"]
+print(d.to_string(index=False))
+ai = alloc_info["actual (2.85/wk), physical cap"]
+print(f"\nExpected gross profit (2.85/wk): operator {ai['obs']:.2f}, DP {ai['dp']:.2f}, "
+      f"Greedy {ai['greedy']:.2f}, DP = Greedy: {ai['same']}")
+
+header("TABLE 5 - Policies at the operator's 37 actual visits (K = 10 USD)")
+keys = [("S0 operator (actual)", H), ("S0m fitted operator rule", "S0m operator rule (model)"),
+        ("S1 DP + fill to capacity", "S1 DP slots + fill to capacity"),
+        ("S2 DP + (R,s,S)", "S2 DP slots + (R,s,S) ABC service"),
+        ("S2c cost-based rule", "S2c DP slots + cost-based refill")]
+table([[n, int(g(k, "refills")), round(g(k, "lost"), 1), f"{g(k, 'fill_rate'):.2%}",
+        round(g(k, "net_K10"), 1), f"{g(k, 'net_K10') / base - 1:+.1%}"] for n, k in keys],
+      ["Policy", "Refills", "Lost", "Fill rate", "Net contr.", "vs S0"])
+
+header("TABLE 6 - Visit schedules (DP slots + (R,s,S)), net contribution USD")
+keys = [("Operator (2.8/wk)", H),
+        ("5/wk Mon-Fri", "F 5/wk Mon-Fri | DP slots, (R,s,S)"),
+        ("3/wk Mon/Wed/Fri", "F 3/wk Mon-Wed-Fri | DP slots, (R,s,S)"),
+        ("2/wk Mon/Thu", "F 2/wk Mon-Thu | DP slots, (R,s,S)"),
+        ("1/wk Mon", "F 1/wk Mon | DP slots, (R,s,S)")]
+table([[n, int(g(k, "visits")), f"{g(k, 'fill_rate'):.1%}", round(g(k, "net_K5"), 1),
+        round(g(k, "net_K10"), 1), round(g(k, "net_K20"), 1)] for n, k in keys],
+      ["Schedule", "Visits", "Fill rate", "K=5", "K=10", "K=20"])
+print(f"\n2/wk vs operator: {g(keys[3][1], 'net_K10') / base - 1:+.1%}   "
+      f"1/wk vs operator: {g(keys[4][1], 'net_K10') / base - 1:+.1%}")
+
+header("TABLE 7 - Net contribution at higher demand (K = 10), fill rate in brackets")
+
+
+def cell(k):
+    return f"{g(k, 'net_K10'):,.0f} ({g(k, 'fill_rate'):.1%})"
+
+
+table([[f"Demand x{m}", cell(f"M x{m} operator rule at actual visits"),
+        cell(f"M x{m} 3/wk Mon-Wed-Fri | DP slots, (R,s,S)"),
+        cell(f"M x{m} 2/wk Mon-Thu | DP slots, (R,s,S)"),
+        cell(f"M x{m} 1/wk Mon | DP slots, (R,s,S)")] for m in (1.6, 2.0)],
+      ["Demand", "Operator", "3/wk", "2/wk", "1/wk"])
+print("\nAll results saved to results.pkl, per_product.pkl, alloc_tab.csv and alloc_info.json.\n")
