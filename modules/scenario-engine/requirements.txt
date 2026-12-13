@@ -5,3 +5,5 @@ openpyxl>=3.1
 matplotlib>=3.9
 pytest>=8.0
 tabulate>=0.9
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4  # only needed to read the PostgreSQL database
