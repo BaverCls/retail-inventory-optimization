@@ -16,6 +16,8 @@ def test_read_paths_document_their_supported_errors():
         "/api/v1/forecasts/{product_id}/future": {"200", "404", "422", "503"},
         "/api/v1/optimization/runs": {"200", "422", "503"},
         "/api/v1/optimization/runs/{run_id}": {"200", "404", "422", "503"},
+        "/api/v1/scenarios": {"200", "503"},
+        "/api/v1/scenarios/{scenario_id}": {"200", "404", "422", "503"},
     }
     for path, codes in expected.items():
         responses = paths[path]["get"]["responses"]

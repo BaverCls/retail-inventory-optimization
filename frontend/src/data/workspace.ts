@@ -2,7 +2,7 @@ import { apiClient } from "../api/client.ts";
 import type {
   CatalogProduct, ForecastDetail, ForecastSeries, ForecastSummary,
   OptimizationDetail, OptimizationRun, Overview, Page, ProductDetail,
-  ProductWeeklySales, WeeklySales,
+  ProductWeeklySales, ScenarioDetail, ScenarioSet, WeeklySales,
 } from "../api/types.ts";
 
 export function createWorkspace(baseUrl?: string) {
@@ -42,6 +42,9 @@ export function createWorkspace(baseUrl?: string) {
       get<Page<OptimizationRun>>("/optimization/runs", signal, { page_size: 100 }),
     optimizationRun: (id: string, signal: AbortSignal) =>
       get<OptimizationDetail>("/optimization/runs/" + encodeURIComponent(id), signal),
+    scenarios: (signal: AbortSignal) => get<ScenarioSet>("/scenarios", signal),
+    scenario: (id: string, signal: AbortSignal) =>
+      get<ScenarioDetail>("/scenarios/" + encodeURIComponent(id), signal),
   };
 }
 
