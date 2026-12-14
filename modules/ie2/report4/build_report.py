@@ -48,7 +48,13 @@ def proto_para(proto, cell):
 def base_rpr(proto):
     r = proto.find(qn("w:r"))
     rp = r.find(qn("w:rPr")) if r is not None else None
-    return copy.deepcopy(rp) if rp is not None else None
+    if rp is None:
+        return None
+    rp = copy.deepcopy(rp)
+    for tag in ("w:b", "w:bCs", "w:i", "w:iCs"):          # bold/italic come only from ** and * in the text
+        for el in rp.findall(qn(tag)):
+            rp.remove(el)
+    return rp
 
 
 RPR = {"body": base_rpr(P_BODY), "head": base_rpr(P_HEAD), "ref": base_rpr(P_REF), "bul": base_rpr(P_BUL)}
@@ -165,7 +171,7 @@ if not R4:
     assert replace_text(rows[0]._tr, "No: 2", "No: 4")
     assert replace_text(rows[2]._tr, "06/11/2026", "01/12/2026")
 
-TITLE = "Assortment Optimization, Replenishment Planning and Performance Analysis (IE-2)"
+TITLE = "Assortment Optimization, Replenishment Planning, Performance Analysis and LLM Analyst (IE-2)"
 from content import EXEC, METH, RES, PROB, CONC, REFS
 
 write(rows[ROW["exe"]].cells[0], [("title", TITLE)] + EXEC)

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "Q08",
+  "verdict": "correct",
+  "note": "Right product (Frito LSS) and lost gross profit (2.44); the unit count that the reference query also lists was not asked for.",
+  "sql": "SELECT product_name, lost_gross_profit FROM ie2_product_results WHERE scenario_name = 'S0 operator (historical replay)' ORDER BY lost_gross_profit DESC LIMIT 1"
+ },
+ {
+  "id": "Q14",
+  "verdict": "correct",
+  "note": "Right scenario and value (1/wk Mon, 1012.28); it returns scenario_name 'F 1/wk Mon | DP slots, (R,s,S)' instead of the visit_schedule column.",
+  "sql": "SELECT scenario_name, net_contribution_k20 FROM ie2_scenarios WHERE scenario_group = 'F: fixed weekly visit schedule' AND refill_policy = '(R,s,S), ABC service targets' AND demand_multiplier = 1.0 ORDER BY net_contribution_k20 DESC LIMIT 1"
+ },
+ {
+  "id": "Q16",
+  "verdict": "correct",
+  "note": "Right values for Baked (Con) (s = 46, S = 68); the product name column that the reference query also lists is missing, but the product is fixed by the question.",
+  "sql": "SELECT reorder_level_2_per_week, order_up_to_level_2_per_week FROM ie2_product_parameters WHERE product_name LIKE '%Baked (Con)%'"
+ },
+ {
+  "id": "Q03",
+  "verdict": "correct",
+  "note": "Right product (Baked (Con)). Its unit total (3,970) is 18 units below the reference (3,988) because it uses the weekly table, which assigns each week to the year of its Monday; the ranking is the same.",
+  "sql": "SELECT p.product_name, SUM(w.units_sold) AS total_units FROM weekly_product_sales w JOIN products p ON w.product_id = p.product_id WHERE strftime('%Y', w.week_start) = '2008' GROUP BY p.product_name ORDER BY total_units DESC LIMIT 1"
+ }
+]
