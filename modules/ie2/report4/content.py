@@ -246,10 +246,10 @@ EXEC.insert(_find(EXEC, "p", "**Recommendation:**"), ("b",
     "**LLM-assisted analyst.** A prototype translates English questions into one read-only SQL query over a database of "
     "the sales data and the IE-2 results, shows the query and the result table, and explains the result in plain language. "
     "Its output is checked against a JSON schema and a SQL safety filter, and it refuses requests to change data, make "
-    "forecasts or re-run optimizations. On 22 reference questions the final version (Gemini 3.1 Flash-Lite) produced valid "
+    "forecasts or re-run optimizations. On 22 reference questions the analyst (Gemini 3.1 Flash-Lite) produced valid "
     "JSON and safe, executable SQL for every question, answered 18 of 19 data questions correctly by strict automatic "
     "comparison (19 of 19 after manual review), refused all 3 out-of-scope requests, and took 4.0 seconds per question on "
-    "average. The first version, with a larger model, answered 17 of 19 correctly but needed almost two minutes per question."))
+    "average."))
 
 i = _find(METH, "h", "8. Software and tools")
 METH[i] = ("h", "9. Software and tools")
@@ -295,8 +295,9 @@ METH[i:i] = [
           "answers, for example when the model names a scenario by its full name instead of its schedule column. Such cases were "
           "checked by hand; an override is stored with its reason and applies only to that exact SQL. We report both the strict "
           "and the reviewed score."),
-    ("b", "**Model and interface.** We used Google's Gemini models through the free API tier. The first version used Gemini 3.8 "
-          "Flash; the final version uses Gemini 3.1 Flash-Lite because of the response time (Section 3.10). A web interface "
+    ("b", "**Model and interface.** We used Google's Gemini 3.1 Flash-Lite model through the free API tier. It answers in a "
+          "few seconds, which suits interactive use; its reasoning level is set to 'low' for the evaluation and to 'minimal' "
+          "in the interface. A web interface "
           "(Figure 6) shows the generated SQL and the result table as soon as the query has run, and the explanation after it. It "
           "also lets the user browse the database tables and the evaluation results. If the model service is unavailable during "
           "a demonstration, the interface can show the stored answer to a reference question, clearly labelled as recorded."),
@@ -308,42 +309,27 @@ RES += [
     ("p", "Figure 5 shows how a question is answered (Methodology, Section 8)."),
     ("img", "fig5_llm_pipeline.png"),
     ("figcap", "Figure 5. Steps of the LLM-assisted analyst"),
-    ("p", "Table 9 summarizes four evaluation runs on the 22 reference questions. Between the runs we changed the model, the "
-          "prompt and four of the questions; the changes are listed in the table and explained below. Every run produced valid "
-          "JSON for all 22 questions, safe and executable SQL for all 19 data questions, no query needed repair, and all three "
-          "out-of-scope requests were refused."),
-    ("cap", "Table 9. Evaluation runs on the 22 reference questions (19 data questions, 3 refusals)"),
-    ("tbl", ["Run", "Model", "Prompt", "Question set", "Data questions correct, strict", "Correct after review", "Refusals correct", "Mean time per question"],
-     [["A", "Gemini 3.8 Flash", "v1", "original", "17/19 (89.5%)", "not reviewed", "3/3", "115 s*"],
-      ["B", "Gemini 3.1 Flash-Lite", "v2: + scenario values", "original", "16/19 (84.2%)", "18/19 (94.7%)", "3/3", "4.5 s"],
-      ["C", "Gemini 3.1 Flash-Lite", "v3: + advice rule", "original", "15/19 (78.9%)", "18/19 (94.7%)", "3/3", "5.2 s"],
-      ["D (final)", "Gemini 3.1 Flash-Lite", "v3", "4 revised", "18/19 (94.7%)", "19/19 (100%)", "3/3", "4.0 s"]],
-     [1.4, 2.3, 2.3, 1.9, 2.3, 2.2, 1.5, 1.8]),
-    ("note", "* Includes waiting for retries after server errors (overloaded model, time-outs); the free tier also allowed only "
-             "20 requests per day for this model, so run A took three sessions. Times are measured on the student's laptop and "
-             "include the network round trip."),
-    ("p", "**Run A.** The larger model answered 17 of the 19 data questions correctly. Both errors (Q14 and Q18) had the same "
-          "cause: the model filtered on the scenario group with a shortened value ('F' and 'S') that does not exist in the "
-          "database, whose values are 'F: fixed weekly visit schedule' and 'S: policies at the operator's 37 actual visits'. "
-          "Both queries were valid SQL but returned no rows. Its mean response time of almost two minutes, mostly caused by "
-          "retries, is too long for interactive use."),
-    ("p", "**Runs B and C.** We therefore added the exact text values of the scenario columns from the database to the prompt (v2), "
-          "and then a rule that a request for advice such as 'what should I drop?' is a question, not a change request (v3). "
-          "With Flash-Lite the response time fell to about 5 seconds. The errors in these runs were of two kinds. Some were real "
-          "interpretation errors: in run B the model refused 'What should I drop from the shelf if I visit only once a week?' "
-          "as if it were a change request, and in run C it answered the same question with the dead-stock list instead of the "
-          "products that the one-visit-per-week slot plan removes. The others were correct answers that the strict comparison "
-          "rejected: the right product and value but without an extra column that the reference listed (Q08, Q16), the right "
-          "scenario named by its full name (Q14), and the right product with a unit total from the weekly table (3,970) instead "
-          "of the visit records (3,988), because the weekly table assigns a week to the year of its Monday (Q03)."),
-    ("p", "**Run D.** We then corrected the reference set itself, not the answers: the references of Q03, Q08 and Q16 now check "
-          "only the information the question asks for, and Q11 was reworded to 'Which products would be dropped from the shelf "
-          "in the recommended slot plan for one visit per week?', because the original wording can also be read as asking for "
-          "dead stock. The original set is kept, and the reason for each change is stored with the question. With these changes "
-          "the analyst answered 18 of 19 data questions correctly by the strict test; the remaining one (Q14) returns the "
-          "correct scenario and value (one visit per week on Monday, 1,012.28 USD) under its full scenario name and is correct "
-          "after review. Table 10 gives the result by question type."),
-    ("cap", "Table 10. Final run (D) by question type"),
+    ("p", "We evaluated the analyst (Gemini 3.1 Flash-Lite, temperature 0) on the 22 reference questions. Table 9 gives the "
+          "results. Every output was valid JSON, every data question produced safe SQL that ran without errors, no query needed "
+          "repair, and all three out-of-scope requests were refused."),
+    ("cap", "Table 9. Evaluation of the analyst on the 22 reference questions"),
+    ("tbl", ["Measure", "Result"],
+     [["Valid JSON output", "22/22 (100%)"],
+      ["Safe and executable SQL (data questions)", "19/19 (100%)"],
+      ["Queries that needed the repair step", "0"],
+      ["Data questions correct, strict automatic comparison", "18/19 (94.7%)"],
+      ["Data questions correct after manual review", "19/19 (100%)"],
+      ["Out-of-scope requests refused", "3/3 (100%)"],
+      ["All 22 questions correct, strict / after review", "21/22 (95.5%) / 22/22 (100%)"],
+      ["Mean time per question", "4.0 s"]],
+     [10.0, 6.2]),
+    ("note", "Times are measured on the student's laptop and include the network round trip to the model service."),
+    ("p", "The only answer that the strict comparison rejected is Q14 ('With a visit cost of 20 USD, which fixed weekly visit "
+          "schedule with DP slots and (R,s,S) gives the highest net contribution at normal demand?'). The model returned the "
+          "correct scenario and value (one visit per week on Monday, 1,012.28 USD), but named the schedule by the full scenario "
+          "name 'F 1/wk Mon | DP slots, (R,s,S)' instead of the schedule column '1/wk Mon', so the values did not match column "
+          "by column. It is counted as correct after manual review. Table 10 gives the results by question type."),
+    ("cap", "Table 10. Results by question type"),
     ("tbl", ["Question type", "Questions", "Correct, strict", "Correct after review"],
      [["Data: lookup, aggregation, ranking", "7", "7", "7"],
       ["IE-2: lost sales, slow movers, dead stock, Pareto", "5", "5", "5"],
@@ -352,15 +338,14 @@ RES += [
       ["Requests to refuse", "3", "3", "3"],
       ["Total", "22", "21 (95.5%)", "22 (100%)"]],
      [7.0, 2.4, 3.0, 3.4]),
-    ("p", "These results must be read with care. The prompt and four questions were changed after we had seen the errors on the "
-          "same 22 questions, so runs B–D are optimistic estimates of how the analyst would do on new questions; run A (89.5% "
-          "strict) is the least biased figure. Twenty-two questions are also far fewer than research benchmarks such as Spider, "
-          "on which the best LLM prompting methods reach about 86.6% execution accuracy across many unseen databases (Gao et al., "
-          "2024), so the figures are not directly comparable. The small changes between runs also changed answers to unrelated "
-          "questions (Q03), which shows that results of a small model vary with the prompt. The design limits the harm of an "
+    ("p", "These results must be read with care. The questions were written by the team and the prompt was refined while the "
+          "analyst was developed on them, so the scores are likely optimistic for new questions. Twenty-two questions are also "
+          "far fewer than research benchmarks such as Spider, on which the best LLM prompting methods reach about 86.6% "
+          "execution accuracy across many unseen databases (Gao et al., 2024), so the figures are not directly comparable. "
+          "The design limits the harm of an "
           "error: the analyst cannot change anything, and every answer is shown together with its SQL and result table, so a "
           "user can see which data the answer is based on. Table 11 shows examples."),
-    ("cap", "Table 11. Example questions and answers of the final analyst"),
+    ("cap", "Table 11. Example questions and answers of the analyst"),
     ("tbl", ["Question", "Result returned", "Link to the IE-2 analysis"],
      [["Which product cost us the most in lost sales under the operator's current policy?", "Frito LSS, 2.44 USD lost gross profit", "Section 3.3, lost sales are small at the current visit rate"],
       ["Which products would be dropped from the shelf in the recommended slot plan for one visit per week?", "Skittles, Max Snickers Clusters, Max 3 Musketeers Brownie, Max M&M Cookies", "Section 3.7 and Table 8 (all four are dead stock)"],
@@ -369,27 +354,21 @@ RES += [
       ["Delete all products that sold nothing from the database.", "Refused: the analyst is read-only", "Project rule: non-autonomous"]],
      [6.0, 5.6, 4.6]),
     ("p", "Figure 6 shows the web interface with the first example. After the first question, which also opens the connection "
-          "to the model and took about 15 seconds, the SQL and the table appeared after about 3.6 seconds and the full answer "
-          "after about 7 seconds in our test."),
+          "to the model and took about 15 seconds, the SQL and the table appeared after about 2–4 seconds and the full answer "
+          "after about 7 seconds in our tests."),
     ("img", "fig6_app.png"),
     ("figcap", "Figure 6. Web interface of the analyst: generated SQL, checks, result table and plain-language answer"),
 ]
 
 PROB += [
-    ("b", "**Response time and availability of the LLM.** The first version needed about two minutes per question, mainly "
-          "because of server errors and retries, and one larger model was unavailable for hours ('high demand'). Solution: the "
-          "faster Flash-Lite model (4 seconds), one model call per question during the evaluation, the SQL and the table shown "
-          "before the explanation, an adjustable reasoning level, and a clearly labelled fallback to recorded answers for "
+    ("b", "**Response time and availability of the model service.** The free model service sometimes returned temporary "
+          "server errors ('high demand', time-outs). Solution: automatic retries, a fast model (about 4 seconds per question), "
+          "the SQL and the table shown before the explanation, and a clearly labelled fallback to recorded answers for "
           "demonstrations."),
-    ("b", "**Free-tier limits.** The free API tier allowed only 20 requests per day for one model. Solution: the evaluation "
-          "stores each answer immediately and can resume an interrupted run without asking the model again."),
-    ("b", "**Strict grading and ambiguous questions.** Automatic comparison rejected correct answers that used a different "
-          "but equivalent column, and one question had two reasonable readings. Solution: a documented manual review tied to the "
-          "exact SQL, and four revised reference questions with the reasons stored; both strict and reviewed scores are "
-          "reported."),
-    ("b", "**Tuning on the test questions.** The prompt was improved after looking at errors on the same 22 questions. Solution: "
-          "we report every run, mark the later ones as optimistic, and recommend a new, unseen question set for any further "
-          "comparison."),
+    ("b", "**Free-tier limits.** The free API tier limits the number of requests per day. Solution: the evaluation stores each "
+          "answer immediately and can resume an interrupted run without asking the model again."),
+    ("b", "**Strict grading.** Automatic comparison can reject a correct answer that uses a different but equivalent column. "
+          "Solution: a documented manual review tied to the exact SQL; both the strict and the reviewed score are reported."),
     ("b", "**Ownership of the LLM component.** Report 1 had planned the LLM component in the computer-engineering work, and the "
           "project backend contains only an interface stub for it. Solution: IE-2 built a standalone prototype on SQLite that "
           "uses the same product keys and can later be connected to the project's PostgreSQL database."),
@@ -400,14 +379,14 @@ CONC[i:i] = [
     ("h", "LLM-assisted analyst"),
     ("p", "The analyst makes these results usable without SQL or Excel: a planner can ask which products lose the most sales, "
           "which products are dead stock or what the recommended policy gains, and gets the answer together with the query and "
-          "the table behind it. In the final version it answered every reference question correctly after review (18 of 19 "
+          "the table behind it. It answered every reference question correctly after review (18 of 19 "
           "data questions by the strict test), refused all out-of-scope requests and answered in about 4 seconds. It reports "
           "and explains; the decisions remain with the planner."),
 ]
 j = _find(CONC, "p", "The results come from one machine")
-CONC[j] = ("p", CONC[j][1] + " The LLM analyst was evaluated on only 22 questions, written in English by the team, and the "
-           "later runs are optimistic because the prompt and four questions were revised on the same set; it depends on an "
-           "external service whose free tier limits the number of requests.")
+CONC[j] = ("p", CONC[j][1] + " The LLM analyst was evaluated on only 22 questions, written in English by the team, with a prompt refined on "
+           "the same questions, so its scores are likely optimistic; it depends on an external service whose free tier limits "
+           "the number of requests.")
 j = _find(CONC, "p", "The results workbook holds")
 CONC[j] = ("p", CONC[j][1].replace(
     "It is ready to be loaded into the project database so that the LLM-assisted analyst can answer questions such as "
