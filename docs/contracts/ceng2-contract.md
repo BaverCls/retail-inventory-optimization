@@ -52,7 +52,8 @@ and adapters rather than rewriting other students' contributions.
 The following sections preserve prior planning. They are **not core commitments**
 of the finalized report and do not define CENG-2's primary assignment. Their
 continuation, ownership, scope, and integration require team reconfirmation.
-The existing `/scenarios` page remains a saved-fixture prototype, not a simulator.
+The Scenario Sandbox tab shows saved, model-generated results through the read-only
+`/api/v1/scenarios` routes; it does not run simulations.
 Existing local scenario code may be migrated to `modules/scenario-engine/` with
 minimal changes if retained; see [migration guidance](../../modules/scenario-engine/MIGRATION.md).
 
@@ -60,10 +61,10 @@ minimal changes if retained; see [migration guidance](../../modules/scenario-eng
 
 | Item | Agreement |
 | --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Data source | TBD |
+| Input | Proposed (CEN-2), pending team confirmation: calibrated parameters from `outputs/report4`, IE-2 inputs in `inputs/ie2` |
+| Output | Proposed (CEN-2), pending team confirmation: `scenario_results.json`, `scenario_kpis.csv`, `scenario_products.csv`, `scenario_catalog.csv` in `outputs/report5` |
+| Invocation method | Proposed (CEN-2), pending team confirmation: offline run (`python -m simulation.report5`); the backend only reads saved results through `GET /api/v1/scenarios` |
+| Data source | Proposed (CEN-2), pending team confirmation: curated workbook; read-only database adapter `simulation/database.py` not yet run against the project database |
 
 ### Historical replay rules
 

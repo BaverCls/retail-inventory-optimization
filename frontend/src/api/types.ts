@@ -167,3 +167,63 @@ export interface OptimizationDetail extends OptimizationRun {
   exclusions: { product_id: number; reason: string; detail: string | null }[];
   results: (AlgorithmSummary & { selected_product_ids: number[] })[];
 }
+
+// Saved what-if results of the CEN-2 scenario engine (model-generated, read-only).
+export interface ScenarioKpi {
+  mean: number | null;
+  ci_low: number | null;
+  ci_high: number | null;
+  unit: string;
+}
+
+export interface ScenarioSummary {
+  scenario_id: string;
+  group: string;
+  description: string;
+  visit_schedule: string;
+  visits_per_week: number;
+  slot_allocation: string;
+  replenishment_policy: string;
+  demand_multiplier: number;
+  walk_away_prob: number;
+  horizon_days: number;
+  replications: number;
+  seed: number;
+  slots_used: number;
+  products_on_shelf: number;
+  shelf_units: number;
+  kpis: Record<string, ScenarioKpi>;
+}
+
+export interface ScenarioSet {
+  title: string;
+  status: string;
+  data_source: string;
+  demand_model: { distribution: string; weekend_factor: number; weekend_sd: number; products: number };
+  walk_away_prob: { value: number; supported_range: [number, number]; kind: string };
+  horizon_days: number;
+  replications: number;
+  start: string;
+  assumptions: string[];
+  how_to_read: string;
+  kpi_definitions: Record<string, { unit: string; meaning: string }>;
+  scenarios: ScenarioSummary[];
+}
+
+export interface ScenarioProduct {
+  product_id: number;
+  name: string;
+  demand: number | null;
+  first_choice_sales: number | null;
+  substitute_sales: number | null;
+  lost_sales: number | null;
+  stockout_days: number | null;
+  fill_rate_first_choice: number | null;
+  share: number | null;
+  slots: number;
+  shelf_units: number;
+}
+
+export interface ScenarioDetail extends ScenarioSummary {
+  products: ScenarioProduct[];
+}
