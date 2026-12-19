@@ -44,7 +44,8 @@ class GeminiLLM:
         return types.GenerateContentConfig(**kw)
 
     def json(self, system, user, schema):
-        for attempt in range(self.attempts):
+        # A rejected thinking setting is retried without using up an attempt.
+        for attempt in range(self.attempts + bool(self.thinking)):
             try:
                 self.calls += 1
                 r = self.client.models.generate_content(model=self.model, contents=user,
@@ -60,7 +61,7 @@ class GeminiLLM:
                                        "--resume, or set GEMINI_MODEL to another model.") from e
                 transient = (r"429|RESOURCE_EXHAUSTED|500|502|503|504|UNAVAILABLE|INTERNAL|getaddrinfo|connect|"
                              r"timeout|timed out|disconnect|RemoteProtocol|ReadError|WriteError|reset")
-                if attempt == self.attempts - 1 or not re.search(transient, msg, re.I):
+                if attempt >= self.attempts - 1 or not re.search(transient, msg, re.I):
                     raise
                 wait = 10 * (attempt + 1)
                 print(f"   (temporary error: {type(e).__name__}; retrying in {wait} s)")

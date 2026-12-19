@@ -12,8 +12,8 @@ The decisions below record what is settled and what remains open.
 | --- | --- | --- |
 | Bias reduction and Croston-type benchmark planned in IE-1 Report 4 | Open. Run them or record them as limitations in the final report. | IE-1 |
 | Forecast metrics quoted in the final report | Open. The corrected application run differs slightly from the Report 4 tables. [Comparison](../planning/phase-5.1-forecasting-audit.md) | IE-1 with CENG-1 |
-| Written analyst explanations and live Gemini evaluation | Open | CENG-2 |
-| ABC, dead-stock and scenario coverage in the analyst | Open | CENG-2 with CENG-1 and IE-2 |
+| Evaluation of the shared analyst on unseen questions | Open | CENG-2 with CENG-1 |
+| Scenario Sandbox coverage in the analyst | Open | CENG-2 |
 | Final system test cases and acceptance criteria | Open | CENG-2 with all contributors |
 
 ## Settled

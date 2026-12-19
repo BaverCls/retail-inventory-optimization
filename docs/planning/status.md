@@ -119,8 +119,13 @@ saved Report 4 forecast `5a9a0a15-ffad-442e-8303-be4b3246d7b4` and IE-2 plan
 12 pre-existing data tables kept their row counts and content digests.
 Connections request exact float output because Supabase rounds it by default,
 which changed the forecast handoff fingerprint. The IE-2 plan and AI Analyst
-are served through FastAPI and React. The Analyst needs `GEMINI_API_KEY`;
-live Gemini answers have not been verified.
+are served through FastAPI and React. The Analyst needs `GEMINI_API_KEY`.
+
+The explanation step and the ABC and dead-stock coverage of the
+[IE-2 analyst prototype](../../modules/ie2/report4/llm/README.md) were added to the
+shared AI Analyst. Supabase is at `0008_operator_slots`. A live Gemini
+smoke test passed on 14 questions. The 12 data tables
+that predate the final integration kept their content digests.
 
 IE-2 approved the 32-slot allocation, `(s,S)` results and their cost and service
 assumptions on 2026-12-20, as reported by the project team. Earlier sections of
@@ -131,9 +136,9 @@ this page record the state at the time of each phase.
 | Owner | Remaining work |
 | --- | --- |
 | IE-1 | Bias-reduction trial and Croston-type benchmark planned in Report 4, or a stated limitation in the final report. Choose which forecast metrics the final report quotes. |
-| CENG-1 and CENG-2 | Bring the written explanations and the dead-stock and ABC coverage of the [IE-2 analyst prototype](../../modules/ie2/report4/llm/README.md) into the shared application, then evaluate it with live Gemini. |
+| CENG-1 and CENG-2 | Evaluate the shared AI Analyst on a larger, unseen question set. |
 | CENG-2 | Final system testing. Carry the documented [hold-out limitation](../../modules/scenario-engine/README.md#validation-and-limitations) into the final report. |
-| CENG-1 | Final visual redesign and database support for any added analyst views. |
+| CENG-1 | Final visual redesign. |
 | All | Final report, presentation and demonstration rehearsal. |
 
 [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)

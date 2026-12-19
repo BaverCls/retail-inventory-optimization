@@ -65,7 +65,8 @@ origin. Database credentials belong only in the backend environment.
    the operator baseline, with the assumptions listed.
 6. **Planning → Scenario Sandbox** shows saved simulation results with their
    confidence intervals. It is optional work.
-7. **AI Analyst** shows the rows returned for a question. It reports when the
+7. **AI Analyst** shows a written explanation above the rows returned for a
+   question. It says when no verified explanation is available or when the
    Gemini key is missing.
 
 Loading and empty results are shown in the existing cards. Failed requests

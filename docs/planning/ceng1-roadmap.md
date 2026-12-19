@@ -16,7 +16,7 @@ See [implementation status](status.md) and [methodology](../methodology.md).
 | 6. Replenishment support/integration | Validate, store and expose the IE-2 `(s,S)` plan | Complete. [Approved rules](../contracts/ie2-contract.md#replenishment) |
 | 7. Backend/API layer | Expose historical data, saved forecasts and assortment comparisons | [Read APIs](../api/api-design.md) include the Report 4 evaluation, IE-2 plan, scenarios and analyst. |
 | 8. Real frontend data integration | Connect the existing dashboard to canonical retail data and saved analytical results | All views read FastAPI. The final visual redesign remains open. [Frontend guide](../../frontend/README.md) |
-| 9. CENG-2 integration | Supply agreed structured data/results for LLM Analyst and Text-to-SQL; support system-level testing | Restricted views and the shared query interface are implemented. Written explanations, live Gemini evaluation and final system testing remain with CENG-2. |
+| 9. CENG-2 integration | Supply agreed structured data/results for LLM Analyst and Text-to-SQL; support system-level testing | Restricted views, the shared query interface and written explanations are implemented. Evaluation on unseen questions and final system testing remain. |
 | 10. Evaluation and finalization | End-to-end validation, comparative and agreed baseline evaluation, reproducibility, limitations, documentation, report and presentation | Integrated academic evaluation and final demonstration with all contributors |
 
 ## Coordination gates

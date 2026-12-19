@@ -1,7 +1,7 @@
 # CENG-2 Integration Contract
 
-Status: The analyst interface is implemented. CENG-2 sign-off, written explanations
-and live Gemini verification remain open.
+Status: The analyst interface is implemented and smoke-tested with live Gemini.
+CENG-2 sign-off and a formal evaluation remain open.
 
 Aligned to finalized Progress Report No. 1. CENG-2 owns the LLM-assisted analytical
 component, Text-to-SQL implementation, system integration, and testing. CENG-1
@@ -19,10 +19,11 @@ autonomously change inventory decisions.
 | Item | Agreement |
 | --- | --- |
 | Input | `question`, 1 to 500 characters |
-| Output | `status`, `view`, `columns`, `rows` and `truncated`. A written explanation of the rows is not implemented. |
+| Output | `status`, `view`, `columns`, `rows`, `truncated` and `explanation` |
 | Invocation method | `POST /api/v1/analyst/query`, used by the AI Analyst page |
 | Data access method | The provider returns a structured query plan. The backend validates it and compiles parameterized SQL. The model does not supply SQL text. |
-| Required database tables/views | The four `retail_reporting` views below |
+| Written explanation | A second Gemini call explains the returned rows in the language of the question. The backend withholds it when a number is not in the rows or the question. The check covers numbers, not wording. |
+| Required database tables/views | The five `retail_reporting` views below |
 | Structured output format | `status` is `ok`, `not_configured`, `provider_error`, `data_unavailable` or `unsupported` |
 | LLM provider | Gemini, configured with `GEMINI_API_KEY` and optionally `GEMINI_MODEL` |
 
@@ -33,14 +34,22 @@ Text-to-SQL is included in the finalized methodological scope.
 | Item | Agreement |
 | --- | --- |
 | Allowed database access | Read-only transaction under `retail_analyst_reader`, three-second timeout, at most 50 displayed rows |
-| Reporting views | `sales`, `forecasts`, `plans`, `policies` |
+| Reporting views | `sales`, `forecasts`, `plans`, `policies`, `diagnostics` |
 
-The views cover weekly sales, the latest saved planning forecast and the latest
-published IE-2 plan. ABC classes, dead stock and scenario results are outside
-their scope. CENG-2 decides with CENG-1 whether to add them.
+The views cover weekly sales, the latest saved planning forecast, the latest
+published IE-2 plan with the operator baseline, and IE-2's test-period ABC,
+slow-moving and dead-stock results. Scenario Sandbox results, visit records and
+lost sales per product are outside their scope.
 
-The [IE-2 SQLite prototype](../../modules/ie2/report4/llm/README.md) remains
-available for offline evaluation.
+The explanation step is adapted from the [IE-2 SQLite prototype](../../modules/ie2/report4/llm/README.md),
+which IE-2 evaluated with Gemini on 22 reference questions. That evaluation does
+not cover the shared application, which uses a different query interface. The
+prototype remains available offline.
+
+On 2026-12-20 the shared application was checked live with `gemini-3.1-flash-lite`
+on 14 English and Turkish questions. All 14 returned the expected data or refusal
+after the query rules were corrected on the same questions, so this is a smoke
+test and not an accuracy estimate.
 
 ## System integration and testing
 
@@ -114,9 +123,8 @@ logic or coupling internals directly to routes/database models.
 
 ## Core open decisions
 
-- Written explanations grounded in the returned rows.
-- Live Gemini evaluation of the shared application.
-- Whether the analyst should cover ABC classes, dead stock and scenarios.
+- Evaluation of the shared application on a larger, unseen question set.
+- Whether the analyst should cover Scenario Sandbox results.
 - System-level test cases and acceptance criteria.
 
 Optional scenario questions do not block the core data/forecasting/optimization,

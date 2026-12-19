@@ -18,6 +18,7 @@ class Answer(BaseModel):
     columns: list[str] = Field(default_factory=list)
     rows: list[list[object]] = Field(default_factory=list)
     truncated: bool = False
+    explanation: str | None = None
 
 
 @router.post("/query", response_model=Answer)

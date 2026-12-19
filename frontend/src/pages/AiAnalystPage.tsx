@@ -11,6 +11,7 @@ const statuses: Record<Exclude<AnalystAnswer["status"], "ok">, MessageKey> = {
 };
 const views: Record<NonNullable<AnalystAnswer["view"]>, MessageKey> = {
   sales: "analystSales", forecasts: "analystForecasts", plans: "analystPlans", policies: "analystPlans",
+  diagnostics: "analystDiagnostics",
 };
 
 export function AiAnalystPage() {
@@ -56,7 +57,10 @@ export function AiAnalystPage() {
           {failed && <p role="alert">{t("errorNetwork")}</p>}
           {result && result.status !== "ok" && <p>{t(statuses[result.status])}</p>}
           {result?.status === "ok" && <>
-            {result.view && <p>{t(views[result.view])}</p>}
+            {result.explanation
+              ? <p><strong>{result.explanation}</strong></p>
+              : result.rows.length > 0 && <p>{t("analystNoExplanation")}</p>}
+            {result.view && <p className="text-muted">{t(views[result.view])}</p>}
             <p>{t(result.truncated ? "analystTruncated" : "analystRows", { count: number(result.rows.length) })}</p>
             {result.rows.length > 0 && <div className="table-scroll"><table className="data-table">
               <thead><tr>{result.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>

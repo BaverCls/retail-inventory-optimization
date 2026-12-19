@@ -64,9 +64,8 @@ PostgreSQL.
   workbook-backed demonstration uses provisional assumptions.
 - The 32-slot assortment and `(s,S)` replenishment tabs show the published IE-2
   plan. The earlier 20-slot comparison stays available as a labeled prototype.
-- AI Analyst turns a question into a bounded read-only query and shows the
-  returned rows. It requires `GEMINI_API_KEY`. Written explanations of the rows
-  and live Gemini verification remain open.
+- AI Analyst turns a question into a bounded read-only query, shows the returned
+  rows and explains them in writing. It requires `GEMINI_API_KEY`.
 - Scenario Sandbox, under Planning, shows saved simulation results.
 
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),

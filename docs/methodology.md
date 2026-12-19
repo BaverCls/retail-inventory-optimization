@@ -101,8 +101,8 @@ them. It must not calculate forecasts, solve optimization models, or autonomousl
 change inventory decisions.
 
 The shared application uses Gemini to plan a bounded query, which the backend
-compiles to parameterized SQL over approved views. It returns the matching rows.
-Written explanations remain to be implemented by CENG-2.
+compiles to parameterized SQL over approved views. It returns the matching rows
+with a written explanation whose numbers are checked against them.
 [Interface and controls](contracts/ceng2-contract.md#llm-analyst)
 
 ## 6. System integration and evaluation

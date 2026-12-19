@@ -36,8 +36,9 @@ export interface SavedPlan {
 
 export interface AnalystAnswer {
   status: "ok" | "not_configured" | "provider_error" | "data_unavailable" | "unsupported";
-  view: "sales" | "forecasts" | "plans" | "policies" | null;
+  view: "sales" | "forecasts" | "plans" | "policies" | "diagnostics" | null;
   columns: string[];
   rows: (string | number | null)[][];
   truncated: boolean;
+  explanation: string | null;
 }

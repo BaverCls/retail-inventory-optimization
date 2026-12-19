@@ -71,17 +71,20 @@ dead-stock thresholds are IE-2 proposals.
 | --- | --- | --- |
 | Definition | Reconstructed demand not served in the simulation | More than 13 weeks of cover at the test-period sales rate, or no sale for at least 4 consecutive weeks on the shelf |
 | Calculation owner | IE-2, `sim.py` | IE-2, `step4.py` |
-| Persistence | Per schedule in the published plan | Results workbook; not in the shared database |
+| Persistence | Per schedule in the published plan | `ie2_product_diagnostics`, linked to the published plan |
 
 A slow-moving product sells less than one unit per operator visit. Distinguish
 observed sales and inventory, derived estimates and assumed parameters.
+
+Publish the diagnostics after the plan with
+`python -m app.services.publish_ie2_diagnostics modules/ie2/report4/step4_products.csv`.
+The command checks the products, planning classes and recorded test-period sales.
 
 ## Related responsibilities and open decisions
 
 LLM/Text-to-SQL is now documented in [the CENG-2 contract](ceng2-contract.md),
 not assigned to IE-2. See [methodology](../methodology.md) for confirmed scope.
 
-- Decide with CENG-2 whether dead stock and ABC results belong in the analyst.
 - Coordinate any change to the formulas, parameters or published output first.
 
 ## Report 4 inputs from IE-1

@@ -76,7 +76,9 @@ then run `export_platform.py` from that replay's output directory. From the repo
 root, publish with `.\.venv\Scripts\python.exe -m app.services.publish_ie2 <platform_plan.json>`.
 If the matching forecast already exists in a different database, provide
 `FORECAST_SOURCE_DATABASE_URL` to copy that verified snapshot without retraining.
-The Analyst reads the restricted reporting views created by the migration.
+Then attach IE-2's ABC and dead-stock results with
+`.\.venv\Scripts\python.exe -m app.services.publish_ie2_diagnostics modules/ie2/report4/step4_products.csv`.
+The Analyst reads the restricted reporting views created by the migrations.
 Supply `GEMINI_API_KEY` in the server environment or the ignored root `.env`.
 
 ```powershell

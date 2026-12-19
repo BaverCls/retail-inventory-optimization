@@ -134,10 +134,11 @@ The route runs no solver. It returns 404 when no plan is published.
 
 | Route | Response |
 | --- | --- |
-| `POST /api/v1/analyst/query` | Accepts `{"question": "..."}` with 1 to 500 characters. Returns `status`, `view`, `columns`, `rows` and `truncated`. |
+| `POST /api/v1/analyst/query` | Accepts `{"question": "..."}` with 1 to 500 characters. Returns `status`, `view`, `columns`, `rows`, `truncated` and `explanation`. |
 
 A missing key, provider failure, unavailable data or unsupported question returns
-200 with the corresponding `status`.
+200 with the corresponding `status`. `explanation` is null when there are no rows,
+the provider fails, or a stated number cannot be matched to the result.
 [Access controls](../contracts/ceng2-contract.md#text-to-sql)
 
 ## Error responses
