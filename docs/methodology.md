@@ -52,20 +52,21 @@ the exact data dictionary and provenance fields remain **TBD** after profiling.
 
 ## 2. Demand forecasting
 
-IE-1 defines the forecasting methodology and evaluation; CENG-1 implements the
-proposed **Holt-Winters Exponential Smoothing** and **Gradient Boosting** methods.
-Compare them on a chronological train/test split. Prevent future information
-leakage in preprocessing, feature construction, fitting, tuning, and evaluation.
+IE-1 defined the Report 4 weekly comparison of Naive, Seasonal Naive, damped
+Holt or seasonal Holt–Winters, and global LightGBM. CENG-1 implemented the
+historical rolling-origin evaluation at one and four weeks, with explicit
+calendar origins and only origin-available price features. The 13-week
+fixed-origin planning run uses the pre-test visit to identify its candidate
+products. Its forecasts and in-sample residual uncertainty feed the documented
+IE-2 handoff.
 
-Report **MAPE** and **MASE**, interpreting them carefully for intermittent or
-low demand. Zero actual demand can make percentage errors undefined, and a zero
-scaling denominator can make scaled errors undefined. IE-1 must confirm the
-handling rules rather than silently dropping observations or inventing defaults.
-Aggregation, horizon, split dates, seasonality, features, hyperparameters, and
-MASE scaling/baseline details remain **TBD** with IE-1.
-
-Do not add forecasting methods outside the finalized methodology without formal
-team approval. No forecasting code is implemented in this documentation task.
+Report MAE, MASE, MAPE, WAPE and Bias with coverage, failure and denominator
+information. Retrospective ABC classes support descriptive analysis. Training
+ABC classes use a pre-test revenue cutoff. Empty-slot flags identify a subset
+of observed sales without estimating lost sales. The technical audit records
+the supplied evidence, the reproduced experiment and the corrected run.
+[Forecasting methodology](forecasting.md) ·
+[Phase 5.1 audit](planning/phase-5.1-forecasting-audit.md)
 
 ## 3. Assortment optimization
 

@@ -14,6 +14,11 @@ def test_read_paths_document_their_supported_errors():
         "/api/v1/forecasts/{product_id}": {"200", "404", "422", "503"},
         "/api/v1/forecasts/{product_id}/evaluation": {"200", "404", "422", "503"},
         "/api/v1/forecasts/{product_id}/future": {"200", "404", "422", "503"},
+        "/api/v1/forecasting/report-4/runs": {"200", "422", "503"},
+        "/api/v1/forecasting/report-4/runs/{run_id}": {"200", "404", "422", "503"},
+        "/api/v1/forecasting/report-4/runs/{run_id}/evaluation": {"200", "404", "422", "503"},
+        "/api/v1/forecasting/report-4/runs/{run_id}/handoff": {"200", "404", "422", "503"},
+        "/api/v1/forecasting/report-4/runs/{run_id}/products/{product_id}/planning": {"200", "404", "422", "503"},
         "/api/v1/optimization/runs": {"200", "422", "503"},
         "/api/v1/optimization/runs/{run_id}": {"200", "404", "422", "503"},
     }

@@ -9,6 +9,7 @@ import { workspace } from "../data/workspace";
 import { useLocale } from "../i18n/locale";
 import { knownLabel, type MessageKey, type Translate } from "../i18n/messages";
 import { forecastChart, modelLabel, preferredForecastTotal, type ForecastChartRow } from "../utils/retailPresentation";
+import { HistoricalForecast } from "./HistoricalForecast";
 
 const lines = [
   { key: "actual", name: "actualHoldout", color: chartColors.blue, dash: undefined },
@@ -19,6 +20,32 @@ const lines = [
 ] as const satisfies { key: Exclude<keyof ForecastChartRow, "week">; name: MessageKey; color: string; dash?: string }[];
 
 export function ForecastPage() {
+  const { t } = useLocale();
+  const [params, setParams] = useSearchParams();
+  const protocol = params.get("protocol") === "prototype" ? "prototype" : "report4";
+  return (
+    <>
+      <SectionCard className="forecast-controls">
+        <label className="field">
+          <span>{t("report4Protocol")}</span>
+          <select value={protocol} onChange={(event) => {
+            const next = new URLSearchParams(params);
+            next.set("protocol", event.target.value);
+            next.delete("run");
+            next.delete("horizon");
+            setParams(next);
+          }}>
+            <option value="report4">{t("report4Title")}</option>
+            <option value="prototype">{t("report4Prototype")}</option>
+          </select>
+        </label>
+      </SectionCard>
+      {protocol === "prototype" ? <PrototypeForecast /> : <HistoricalForecast />}
+    </>
+  );
+}
+
+function PrototypeForecast() {
   const { t, number } = useLocale();
   const [params, setParams] = useSearchParams();
   const catalog = useResource("forecasts", workspace.forecasts);

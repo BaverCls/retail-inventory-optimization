@@ -1,6 +1,6 @@
 # IE-1 Integration Contract
 
-Status: Pending — interface details require owner/consumer confirmation.
+Status: Report 4 methodology implemented. Shared consumer sign-off remains pending.
 
 Aligned to finalized Progress Report No. 1. IE-1 leads problem definition,
 literature review, forecasting methodology, and forecasting evaluation. CENG-1
@@ -9,23 +9,18 @@ CENG-2 integrates approved structured outputs into the analytical interface.
 
 ## Demand forecasting
 
-| Item | Agreement |
+| Item | Implemented Phase 5.1 interface |
 | --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Data requirements | TBD |
-| Persistence requirements | TBD |
-| Dashboard requirements | TBD |
+| Input | Canonical product IDs, Monday-dated weekly observed sales and pre-test visit and slot observations for machine 9561. |
+| Evaluation output | Run UUID, origins, target dates, four model outcomes, product and subgroup metrics with coverage for the one- and four-week horizons. |
+| Planning output | Separate 13-week fixed-origin forecast and typed IE-2 handoff for the pre-test visit candidates. |
+| Invocation and storage | Explicit append-only historical CLI and separate analytical tables under the `report4-rolling-origin-v1` protocol. |
+| Consumer access | Read-only historical forecast API and bilingual Demand Forecast protocol selector. The prototype API keeps its existing contract. |
 
-Chronological splitting, leakage prevention, MAPE and MASE are methodological
-requirements. Exact inputs, horizon, aggregation, settings, evaluation windows,
-scaling/baseline and zero/low-demand handling remain subject to IE-1 confirmation.
-See [methodology](../methodology.md). The CENG-1 prototype now runs the approved
-model families on canonical weekly sales and exposes persisted results through
-its [forecasting read API](../api/api-design.md#forecasting-api). Its
-[implementation settings](../forecasting.md) are review inputs. The interface
-agreements in this contract remain pending with IE-1 and consumers.
+The [forecasting methodology](../forecasting.md) defines scaling, zero handling,
+leakage correction and source cutoffs. See the
+[historical read API](../api/api-design.md#historical-report-4-forecast-api)
+and the [IE-2 handoff](ie2-contract.md#report-4-inputs-from-ie-1).
 
 ## Related responsibilities
 
@@ -36,11 +31,8 @@ the initial skeleton's ownership split without finalizing any API schema.
 
 ## Open decisions
 
-- Confirm prepared input/output structures, identifiers, units, time granularity,
-  validation, and handling of incomplete/assumed data after dataset profiling.
-- Confirm forecasting settings and evaluation details with IE-1 and CENG-1.
-- Confirm invocation, errors/versioning, persistence, and consumer requirements
-  with CENG-1, IE-2 planning, and CENG-2 analytical integration.
-
-Detailed methodology and shared payload approval remain with the owners and
-consumers listed above.
+- IE-1 reviews the calendar-aligned price correction, convergence exclusions,
+  and comparative interpretation when model coverage differs.
+- Planning bias reduction, visit-frequency features and Croston-type
+  intermittent-demand benchmarks remain research follow-up.
+- IE-2 and CENG-2 review the historical payload and downstream uses.

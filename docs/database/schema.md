@@ -56,6 +56,30 @@ fails the reload at commit. The forecasting service and canonical loader
 coordinate on the products table to keep the source snapshot consistent.
 See [weekly forecasting](../forecasting.md) for the run protocol.
 
+## Historical forecast results
+
+Revision `0005_report4_forecasting` adds a separate result family for
+`report4-rolling-origin-v1`. The canonical and prototype tables keep their
+existing structure and saved results.
+
+| Table | Key | Stored content |
+| --- | --- | --- |
+| `report4_runs` | Run UUID | Protocol, machine, canonical input digest, evaluation and planning windows, pre-test visit, configuration, versions, coverage and observed baseline. |
+| `report4_products` | Run and canonical product | Cohort and exclusion details, observed dates, initial MASE scale, both ABC labels and the fixed-origin planning handoff. |
+| `report4_evaluations` | Run, product, horizon, model and target week | Origin week, recorded units, nullable prediction, training length, stockout flag, variant and requested/actual method outcomes. |
+| `report4_metrics` | Run, horizon, model, scope and group key | Product and aggregate scores with counts and undefined-metric reasons. |
+| `report4_planning_values` | Run, product and target week | Fixed-origin historical planning predictions, with the origin recorded by the parent run. |
+
+The writer uses the canonical snapshot lock and appends all result tables
+in one transaction. The deferred canonical product foreign key permits
+same-catalog snapshot replacement and rejects a replacement missing a saved
+product. The isolated migration enabled RLS without FORCE or permissive
+policies on all five tables and revoked direct client and PUBLIC grants.
+It rejects residual effective grants to `anon` or `authenticated` when those
+roles exist. The owner can read and append results through the backend.
+The earlier 0/1 Knapsack demo still resolves its source UUID from
+`forecast_runs`. [Historical forecasting](../forecasting.md)
+
 ## Optimization results
 
 Revision `0003_assortment_optimization` adds the four tables below.
