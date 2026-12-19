@@ -70,6 +70,15 @@ explains how to reproduce the demonstration. The
 
 ## Validation
 
+For the final IE-2 application screens, run `prepare_handoff.py`, `step2.py`
+and `step3.py` as in the [reproduction guide](../docs/planning/final-integration-qa.md),
+then run `export_platform.py` from that replay's output directory. From the repo
+root, publish with `.\.venv\Scripts\python.exe -m app.services.publish_ie2 <platform_plan.json>`.
+If the matching forecast already exists in a different database, provide
+`FORECAST_SOURCE_DATABASE_URL` to copy that verified snapshot without retraining.
+The Analyst reads the restricted reporting views created by the migration.
+Supply `GEMINI_API_KEY` in the server environment or the ignored root `.env`.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests
 .\.venv\Scripts\python.exe -m app.services.profile_dataset --output docs/data/dataset-profile.md

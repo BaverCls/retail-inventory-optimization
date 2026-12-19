@@ -39,6 +39,16 @@ No database access is granted and no query-control mechanism is implemented by
 this document. Agree permitted data/views, query validation, failure behavior,
 and result handling with CENG-1 before connecting the analyst.
 
+The [IE-2 SQLite prototype](../../modules/ie2/report4/llm/README.md) is available
+for offline evaluation. Its read-only query executor checks the local table
+allowlist during execution. Decisions on the common application's PostgreSQL
+views and public analyst interface are now implemented for the curated study at
+`POST /api/v1/analyst/query`. The existing Gemini provider returns a bounded
+structured query plan. The backend compiles it to parameterized SQL over four
+reporting views and executes under `retail_analyst_reader` in a read-only
+transaction with a three-second SQL timeout and a maximum of 50 displayed rows.
+The answer shows returned rows and their data source. Set `GEMINI_API_KEY` locally.
+
 ## System integration and testing
 
 CENG-2 leads final integration/testing with component support from CENG-1 and
@@ -64,7 +74,13 @@ minimal changes if retained; see [migration guidance](../../modules/scenario-eng
 | Input | Proposed (CEN-2), pending team confirmation: calibrated parameters from `outputs/report4`, IE-2 inputs in `inputs/ie2` |
 | Output | Proposed (CEN-2), pending team confirmation: `scenario_results.json`, `scenario_kpis.csv`, `scenario_products.csv`, `scenario_catalog.csv` in `outputs/report5` |
 | Invocation method | Proposed (CEN-2), pending team confirmation: offline run (`python -m simulation.report5`); the backend only reads saved results through `GET /api/v1/scenarios` |
-| Data source | Proposed (CEN-2), pending team confirmation: curated workbook; read-only database adapter `simulation/database.py` not yet run against the project database |
+| Data source | Proposed (CEN-2), pending team confirmation: curated workbook. The read-only `simulation/database.py` adapter reconciled the workbook against isolated PostgreSQL. |
+
+The saved JSON records input fingerprints for reproducibility. Group E uses the
+paired IE-2 reorder thresholds and physical targets from the same input.
+The July–August replay freezes the demand model, walk-away probability and
+weekend spread at the June cutoff. The Jan–Aug calibration remains the input to
+Report 5 and to the later, unadjusted hold-out.
 
 ### Historical replay rules
 

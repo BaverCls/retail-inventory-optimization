@@ -62,6 +62,15 @@ of this repository; a local `data.xlsx` in this folder overrides it. Running the
 scripts from the repository copy reproduces every committed CSV/JSON output
 exactly. `*.pkl` files are intermediate and not committed.
 
+## Replay with a saved Report 4 forecast
+
+Use the [Windows reproduction guide](../../../docs/planning/final-integration-qa.md#windows-reproduction)
+to export a dated Report 4 handoff and run the existing IE-2 scripts in a fresh
+directory. The adapter validates the cohort, cutoff and planning horizon. It
+refreshes only the forecast and residual uncertainty columns for the submitted
+experiment and records the source run in `input_provenance.json`. The original
+CSV and submitted results remain available for the report comparison.
+
 ## Data types and assumptions
 
 Observed: sales, stock and refills of the team workbook. Derived: physical slot

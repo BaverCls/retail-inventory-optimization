@@ -14,8 +14,13 @@ A working simulation of vending machine 9561 (Python package `simulation/`):
   scenarios; `replay.py` replays the real visit calendar for validation.
 - `report3.py` and `report4.py` produce the Progress Report No. 3 and No. 4 outputs
   in `outputs/report3/` and `outputs/report4/` (each has a `summary.md`).
-  Calibrated parameters for scenario runs: `outputs/report4/calibrated_parameters.json`.
-- It reads the workbook only; it has no database, API or frontend connection yet.
+  Report 5 uses the January–August parameters in
+  `outputs/report4/calibrated_parameters.json`. The July–August validation uses
+  parameters frozen before July, saved in `temporal_validation_parameters.json`.
+- `report5.py` exports the saved scenarios consumed by the FastAPI Scenario API
+  and the Planning dashboard. The read-only PostgreSQL adapter reconciles the
+  canonical database with the curated workbook. Saved bundles record their
+  workbook, allocation and calibration fingerprints.
 
 Setup, commands and the report-by-report plan: [ROADMAP.md](ROADMAP.md). Quick start
 from this directory, after installing `requirements.txt` into the repository `.venv`:
@@ -23,6 +28,7 @@ from this directory, after installing `requirements.txt` into the repository `.v
 ```powershell
 ..\..\.venv\Scripts\python.exe -m pytest
 ..\..\.venv\Scripts\python.exe -m simulation.report4
+..\..\.venv\Scripts\python.exe -m simulation.report5
 ```
 
 ## Scope
@@ -35,8 +41,8 @@ Existing local scenario code may still be migrated here if the team retains
 scenario analysis. Preserve its internal structure, dependencies, and tests where
 possible; no rewrite is required. Possible replay/simulation, sweeps, caching,
 experiment management, and comparison remain optional scope rather than core
-deliverables. The existing frontend Scenario Analysis page is retained as a
-saved-fixture prototype and does not run a simulation.
+deliverables. Scenario Sandbox presents saved experimental results and does
+not start simulations from the dashboard.
 
 Follow [migration guidance](MIGRATION.md). Confirm optional scope/ownership first,
 then agree public interfaces and data access with the relevant contributors.

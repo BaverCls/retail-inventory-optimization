@@ -54,12 +54,15 @@ def load_products(scenario_id: str, directory: Path | None = None) -> list[dict]
     path = (directory or results_dir()) / PRODUCTS_FILE
     try:
         with path.open(encoding="utf-8", newline="") as handle:
-            return [
+            products = [
                 {key: _cell(key, value) for key, value in row.items() if key != "scenario_id"}
                 for row in csv.DictReader(handle)
                 if row["scenario_id"] == scenario_id
             ]
-    except (OSError, ValueError, KeyError) as exc:
+        if not products:
+            raise ValueError("no product rows for the saved scenario")
+        return products
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         raise ScenarioResultsUnavailable(f"cannot read {path.name}") from exc
 
 

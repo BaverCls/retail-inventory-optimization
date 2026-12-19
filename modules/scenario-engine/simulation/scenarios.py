@@ -62,11 +62,13 @@ class ScenarioSpec:
     labels: dict = field(default_factory=dict)  # schedule, allocation, policy, demand level, ...
 
 
-def allocation_plan(base_plan: pd.DataFrame, slots: dict[int, int]) -> pd.DataFrame:
+def allocation_plan(base_plan: pd.DataFrame, slots: dict[int, int],
+                    capacities: dict[int, int] | None = None) -> pd.DataFrame:
     """Slot plan with ``slots[product]`` slots per product.
 
     Each new slot gets the product's mean recorded slot capacity in ``base_plan``
-    (par = capacity, as the operator does) and the product's price and cost. A
+    unless explicit per-product capacities are supplied (par = capacity).
+    It retains the product's price and cost. A
     product with 0 slots gets one row with capacity 0 (delisted: no shelf space,
     customers still arrive).
     """
@@ -80,7 +82,7 @@ def allocation_plan(base_plan: pd.DataFrame, slots: dict[int, int]) -> pd.DataFr
         n = int(slots[pid])
         if n < 0:
             raise ValueError("number of slots must be >= 0")
-        cap = int(round(per.loc[pid, "capacity"]))
+        cap = int(round(per.loc[pid, "capacity"])) if capacities is None else capacities[pid]
         price, cost = per.loc[pid, "unit_price"], per.loc[pid, "unit_cost"]
         for k in range(max(n, 1)):
             c = cap if n > 0 else 0

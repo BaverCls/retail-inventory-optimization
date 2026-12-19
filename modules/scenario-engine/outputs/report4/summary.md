@@ -80,14 +80,14 @@ which the model treats as an ordinary weekday.
 |:-------------------------------------------------|:-------------|--------:|:-------|:----------------------|:---------------------|:----------------------------|
 | In-sample (Jan–Aug 2008)                         | all          |      32 | 10.8%  | 6.2%                  | 0.7%                 | 65.6%                       |
 | In-sample, independent weekend days (before)     | all          |      32 | 11.0%  | 4.9%                  | 1.0%                 | 43.8%                       |
-| Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)   | all          |       7 | 18.0%  | 4.6%                  | 15.7%                | 28.6%                       |
+| Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)   | all          |       7 | 17.3%  | 5.4%                  | 14.8%                | 28.6%                       |
 | Hold-out Sep 2008 – Feb 2009, calibration demand | all          |      23 | 139.9% | 6.1%                  | 97.0%                | 0.0%                        |
-| Hold-out, demand level × 0.51                    | all          |      23 | 43.4%  | 7.6%                  | 5.9%                 | 43.5%                       |
+| Hold-out, retrospective level adjustment × 0.51 | all          |      23 | 43.4%  | 7.6%                  | 5.9%                 | 43.5%                       |
 | In-sample (Jan–Aug 2008)                         | no holiday   |      28 | 9.4%   | 6.2%                  | 0.3%                 | 71.4%                       |
 | In-sample, independent weekend days (before)     | no holiday   |      28 | 9.5%   | 4.9%                  | 0.5%                 | 46.4%                       |
-| Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)   | no holiday   |       6 | 12.2%  | 4.6%                  | 10.7%                | 33.3%                       |
+| Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)   | no holiday   |       6 | 11.7%  | 5.5%                  | 9.8%                 | 33.3%                       |
 | Hold-out Sep 2008 – Feb 2009, calibration demand | no holiday   |      17 | 99.7%  | 6.3%                  | 81.7%                | 0.0%                        |
-| Hold-out, demand level × 0.51                    | no holiday   |      17 | 24.5%  | 7.7%                  | -2.9%                | 47.1%                       |
+| Hold-out, retrospective level adjustment × 0.51 | no holiday   |      17 | 24.5%  | 7.7%                  | -2.9%                | 47.1%                       |
 
 - **Level:** in-sample bias is 0.7%; the machine total is reproduced.
 - **Variability:** observed weekly sales still vary more than simulated (coefficient of
@@ -95,8 +95,11 @@ which the model treats as an ordinary weekday.
   the weekend level). 65.6% of weeks fall inside the simulated 90% range
   (43.8% before; 71.4% without holiday weeks). The rest is weekday
   co-movement and holidays. MAPE 10.8% vs 6.2% if the model were exact.
-- **Out-of-sample:** fitted on Jan–Jun and tested on Jul–Aug 2008 the model is 15.7%
-  too high: summer demand was lower than in the first half-year. The model has no seasonality.
+- **Out-of-sample:** the demand model, walk-away probability (`p = 0.80`) and
+  weekend spread (`weekend_sd = 0.35`) were all fitted on Jan–Jun and frozen
+  for Jul–Aug 2008. Weekly MAPE was 17.3% and signed bias was +14.8%.
+  See `temporal_validation_parameters.json` for the split and fitted parameters.
+  The Jan–Aug fit serves the in-sample, later hold-out and scenario results.
 - **Hold-out:** the visit calendar is real, so the fewer visits are already in the
   simulation; the remaining gap is the drop in demand itself, and it deepens month by month:
 

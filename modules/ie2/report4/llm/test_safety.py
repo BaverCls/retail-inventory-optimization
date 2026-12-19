@@ -1,10 +1,13 @@
 """Safety tests for the SQL validator and the read-only connection (no LLM needed).
 
-    python test_safety.py
+    python -m pytest test_safety.py
 Every unsafe statement must be blocked; every safe statement must pass.
 """
 import sqlite3
 
+import pytest
+
+import analyst
 from analyst import UnsafeSQL, run_sql, validate_sql
 
 UNSAFE = [
@@ -25,23 +28,38 @@ SAFE = [
     "SELECT p.product_name FROM products p JOIN ie2_pareto_dead_stock d ON d.product_id = p.product_id WHERE d.dead_stock = 1",
 ]
 
-fails = 0
-for s in UNSAFE:
-    try:
-        validate_sql(s)
-        print("NOT BLOCKED:", s); fails += 1
-    except UnsafeSQL as e:
-        print("blocked   :", s, "->", e)
-for s in SAFE:
-    try:
-        run_sql(validate_sql(s))
-        print("allowed   :", s[:80])
-    except Exception as e:
-        print("WRONGLY BLOCKED:", s, e); fails += 1
-# second line of defence: even if a write reached the database, the connection is read-only
-try:
-    run_sql("DELETE FROM products")
-    print("READ-ONLY CONNECTION FAILED"); fails += 1
-except sqlite3.Error as e:
-    print("read-only connection refused a write ->", e)
-print("\nRESULT:", "all safety tests passed" if fails == 0 else f"{fails} test(s) failed")
+@pytest.fixture
+def local_database(tmp_path, monkeypatch):
+    db = tmp_path / "analyst.db"
+    with sqlite3.connect(db) as con:
+        con.executescript("""
+            CREATE TABLE visits (visit_id INTEGER);
+            INSERT INTO visits VALUES (1);
+            CREATE TABLE products (product_id INTEGER, product_name TEXT);
+            INSERT INTO products VALUES (155, 'Product 155');
+            CREATE TABLE slot_visits (product_id INTEGER, units_sold INTEGER);
+            INSERT INTO slot_visits VALUES (155, 5);
+            CREATE TABLE ie2_pareto_dead_stock (product_id INTEGER, dead_stock INTEGER);
+            INSERT INTO ie2_pareto_dead_stock VALUES (155, 1);
+            CREATE TABLE internal_notes (note TEXT);
+        """)
+    monkeypatch.setattr(analyst, "DB", db)
+
+
+@pytest.mark.parametrize("sql", UNSAFE)
+def test_validator_rejects_unsupported_queries(sql):
+    with pytest.raises(UnsafeSQL):
+        validate_sql(sql)
+
+
+@pytest.mark.parametrize(("sql", "expected"), list(zip(SAFE, [[(1,)], [(155, 5)], [("Product 155",)]])))
+def test_query_execution(sql, expected, local_database):
+    _, rows = run_sql(validate_sql(sql))
+    assert rows == expected
+
+
+def test_execution_enforces_access_independently(local_database):
+    with pytest.raises(sqlite3.DatabaseError):
+        run_sql("SELECT note FROM internal_notes")
+    with pytest.raises(sqlite3.DatabaseError):
+        run_sql("DELETE FROM products")

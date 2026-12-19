@@ -21,6 +21,8 @@ F. groups A, B, E again at the ends of the supported p range
 from __future__ import annotations
 
 import argparse
+from hashlib import sha256
+from io import BytesIO
 import json
 import time
 from pathlib import Path
@@ -58,8 +60,29 @@ def build_specs(plan: pd.DataFrame, alloc: pd.DataFrame, p: float, reps: int) ->
         return ScenarioSpec(sid, group, desc, sc, {"schedule": schedule, "allocation": allocation, "policy": policy,
                                                    "demand_multiplier": mult})
 
+    slot_budget = plan["capacity"].gt(0).sum()
+    slot_counts = alloc[list(IE2_COLUMN.values())]
+    if (
+        not slot_counts.ge(0).all().all()
+        or not slot_counts.mod(1).eq(0).all().all()
+        or slot_counts.sum().gt(slot_budget).any()
+    ):
+        raise ValueError("IE-2 slot counts must be whole, non-negative and within the machine's slot budget")
+    physical_capacities = alloc["cap_phys"]
+    if not physical_capacities.gt(0).all() or not physical_capacities.mod(1).eq(0).all():
+        raise ValueError("IE-2 physical capacities must be positive whole units per slot")
+
     ie2_plans = {k: allocation_plan(plan, dict(zip(alloc["pid"], alloc[c]))) for k, c in IE2_COLUMN.items()}
-    s_points = {int(r.pid): int(r.s_abc_MWF) for r in alloc.itertuples()}
+    # The two Group E policies share the physical shelf that IE-2 used to compute s and S.
+    policy_plan = allocation_plan(
+        plan, dict(zip(alloc["pid"], alloc[IE2_COLUMN[3]])), dict(zip(alloc["pid"], physical_capacities.astype(int))),
+    )
+    targets = policy_plan.groupby("product_id")["par_level"].sum()
+    policy = alloc.set_index("pid").reindex(targets.index)
+    thresholds = policy["s_abc_MWF"]
+    if (targets.ne(policy["S_MWF"]) | ~thresholds.between(0, targets) | thresholds.mod(1).ne(0)).any():
+        raise ValueError("IE-2 reorder thresholds or targets do not match the physical slot allocation")
+    s_points = thresholds.astype(int).to_dict()
     specs = []
     for sched, k in SHORT.items():
         specs.append(spec(f"A_visits_{k}", "A. Visit schedule", f"Current slot plan, {sched}", plan, sched))
@@ -79,12 +102,12 @@ def build_specs(plan: pd.DataFrame, alloc: pd.DataFrame, p: float, reps: int) ->
     for m in (1.0, 0.51):
         tag = "" if m == 1.0 else f"_demand_{m:.2f}"
         specs.append(spec(f"E_fill_to_par{tag}", "E. Replenishment rule",
-                          f"Fill to par, IE-2 allocation (3/wk), demand x{m:.2f}", ie2_plans[3], "3/wk Mon-Wed-Fri", m,
-                          allocation="IE-2 DP (3/wk)"))
+                          f"Fill to par, IE-2 physical shelf (3/wk), demand x{m:.2f}", policy_plan,
+                          "3/wk Mon-Wed-Fri", m, allocation="IE-2 DP, physical capacity (3/wk)"))
         specs.append(spec(f"E_sS{tag}", "E. Replenishment rule",
-                          f"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x{m:.2f}", ie2_plans[3],
-                          "3/wk Mon-Wed-Fri", m, reorder=s_points, allocation="IE-2 DP (3/wk)",
-                          policy="(s, S), s from IE-2"))
+                          f"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x{m:.2f}", policy_plan,
+                          "3/wk Mon-Wed-Fri", m, reorder=s_points, allocation="IE-2 DP, physical capacity (3/wk)",
+                          policy="(s, S), paired thresholds and targets from IE-2"))
     return specs
 
 
@@ -162,12 +185,13 @@ def _md(df: pd.DataFrame) -> str:
     return df.to_markdown(floatfmt=",.3f")
 
 
-def main(replications: int = 1000) -> Path:
+def main(replications: int = 1000, allocation_file: Path = IE2_ALLOC, out: Path | None = None) -> Path:
     t0 = time.time()
-    out = MODULE_ROOT / "outputs" / "report5"
+    out = out or MODULE_ROOT / "outputs" / "report5"
     out.mkdir(parents=True, exist_ok=True)
     _style()
-    cal = json.loads(CALIBRATION.read_text(encoding="utf-8"))
+    calibration_bytes = CALIBRATION.read_bytes()
+    cal = json.loads(calibration_bytes)
     p, (p_lo, p_hi), sd = cal["walk_away_prob"], cal["walk_away_prob_range"], cal["weekend_sd"]
     p_lo, p_hi = round(p_lo, 2), round(p_hi, 2)
 
@@ -176,8 +200,9 @@ def main(replications: int = 1000) -> Path:
     plan = data.machine_configuration(ds, before=data.DEFAULT_WINDOW_END)
     dm, _ = fit_demand(ds, data.DEFAULT_WINDOW_START, data.DEFAULT_WINDOW_END, plan["product_id"].unique())
     dm = engine.DemandModel(dm.params, dm.weekend_factor, weekend_sd=sd)
-    alloc = pd.read_csv(IE2_ALLOC)
-    if set(alloc["pid"]) != set(plan["product_id"]):
+    allocation_bytes = allocation_file.read_bytes()
+    alloc = pd.read_csv(BytesIO(allocation_bytes))
+    if not alloc["pid"].is_unique or set(alloc["pid"]) != set(plan["product_id"]):
         raise ValueError("IE-2 allocation and slot plan have different products")
 
     specs = build_specs(plan, alloc, p, replications)
@@ -189,17 +214,23 @@ def main(replications: int = 1000) -> Path:
         "title": "Machine 9561 what-if scenarios (CEN-2, Progress Report No. 5)",
         "status": "model-generated scenario results; read-only input for the LLM analyst",
         "data_source": "curated workbook Otomat_9561_Veri_Seti.xlsx (Conlon & Mortimer 2021 data), calibration "
-                       "window 2008-01-01 to 2008-08-31; the database adapter returns the same tables",
+                       "window 2008-01-01 to 2008-08-31",
+        "input_provenance": {
+            "workbook_sha256": sha256(data.DEFAULT_WORKBOOK.read_bytes()).hexdigest(),
+            "calibration_sha256": sha256(calibration_bytes).hexdigest(),
+            "ie2_allocation_sha256": sha256(allocation_bytes).hexdigest(),
+            "ie2_allocation_file": allocation_file.name,
+        },
         "demand_model": {"distribution": "Negative Binomial per product, censored MLE (Report No. 3)",
                          "weekend_factor": dm.weekend_factor, "weekend_sd": sd, "products": int(len(dm.params))},
         "walk_away_prob": {"value": p, "supported_range": [p_lo, p_hi], "kind": "derived (Report No. 4)"},
         "horizon_days": HORIZON, "replications": replications, "start": "Monday, machine full",
         "assumptions": [
             f"visit cost {VISIT_COST:.0f} per visit (assumed, same value as IE-2 Report No. 4)",
-            "slot capacities are the recorded capacities of the August 2008 slot plan",
+            "groups A-D use recorded August 2008 capacity; both Group E policies use the IE-2 physical shelf",
             "no seasonality and no holidays; demand drop modelled as a constant multiplier per scenario",
             "a delisted product keeps its customers; they substitute or walk away",
-            "IE-2 slot allocations and reorder points are IE-2 proposals (inputs/ie2/README.md)",
+            "IE-2 slot allocations and reorder points are historical proposals, pending shared contract approval",
         ],
         "how_to_read": "scenario_catalog.csv describes each scenario; scenario_kpis.csv has one row per scenario "
                        "and KPI (mean and 95% confidence interval over replications); scenario_products.csv has "
@@ -239,4 +270,7 @@ def main(replications: int = 1000) -> Path:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--replications", type=int, default=1000)
-    main(ap.parse_args().replications)
+    ap.add_argument("--ie2-allocation", type=Path, default=IE2_ALLOC)
+    ap.add_argument("--output", type=Path)
+    args = ap.parse_args()
+    main(args.replications, args.ie2_allocation, args.output)

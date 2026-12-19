@@ -17,6 +17,7 @@ export function apiClient(baseUrl = import.meta.env?.VITE_API_BASE_URL ?? "") {
     path: string,
     signal: AbortSignal,
     query?: Record<string, string | number>,
+    body?: object,
   ): Promise<T> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query ?? {})) params.set(key, String(value));
@@ -24,7 +25,9 @@ export function apiClient(baseUrl = import.meta.env?.VITE_API_BASE_URL ?? "") {
     try {
       response = await fetch(base + "/api/v1" + path + (params.size ? "?" + params : ""), {
         signal,
-        headers: { Accept: "application/json" },
+        method: body ? "POST" : "GET",
+        headers: body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
       });
     } catch (error) {
       if (signal.aborted) throw error;

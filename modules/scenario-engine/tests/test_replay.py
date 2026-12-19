@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from simulation import data, engine, replay
+from simulation import data, engine, replay, report4
 from simulation.report4 import solve_p
 
 
@@ -86,3 +86,43 @@ def test_crossing_interpolates_a_rising_curve():
     grid = np.array([0.0, 0.1, 0.2])
     assert crossing(grid, np.array([-2.0, -1.0, 1.0])) == pytest.approx(0.15)
     assert np.isnan(crossing(grid, np.array([1.0, 2.0, 3.0])))
+
+
+def test_temporal_validation_freezes_all_parameters_before_evaluation(monkeypatch):
+    ds = _dataset()
+    training_input, evaluation_input = object(), object()
+    original_demand, fitted_demand = _demand(), engine.DemandModel(_demand().params, 0.6, weekend_sd=0.25)
+    estimates, replay_result = object(), object()
+    weekly = pd.DataFrame({"observed": [1]})
+
+    def build_input(dataset, start, end):
+        assert dataset is ds
+        windows = {
+            (report4.CAL_START, report4.SPLIT): training_input,
+            (report4.SPLIT, report4.CAL_END): evaluation_input,
+        }
+        return windows[start, end]
+
+    def fit(dataset, start, end):
+        assert (dataset, start, end) == (ds, report4.CAL_START, report4.SPLIT)
+        return original_demand, estimates
+
+    def calibrate(inp, est, demand_model, replications):
+        assert (inp, est, demand_model, replications) == (training_input, estimates, original_demand, 12)
+        return fitted_demand, {"p": 0.8}, None, None, None
+
+    def evaluate(inp, demand_model, p, replications):
+        assert (inp, demand_model, p, replications) == (evaluation_input, fitted_demand, 0.8, 12)
+        return replay_result
+
+    monkeypatch.setattr(replay, "build_replay_input", build_input)
+    monkeypatch.setattr(report4, "fit_demand", fit)
+    monkeypatch.setattr(report4, "calibrate_replay", calibrate)
+    monkeypatch.setattr(replay, "simulate_replay", evaluate)
+    monkeypatch.setattr(report4, "weekly_table", lambda *_: weekly)
+    result, parameters = report4.temporal_validation(ds, 12)
+
+    assert result is weekly
+    assert parameters["calibration_window"][1] == parameters["evaluation_window"][0]
+    assert parameters["walk_away_prob"] == 0.8
+    assert parameters["weekend_sd"] == 0.25

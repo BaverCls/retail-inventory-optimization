@@ -7,6 +7,7 @@ from app.core.config import database_url
 from app.models import forecast as _forecast
 from app.models import optimization as _optimization
 from app.models import historical_forecast as _historical_forecast
+from app.models import ie2 as _ie2
 from app.models.retail import Base
 
 target_metadata = Base.metadata

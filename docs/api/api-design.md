@@ -119,8 +119,8 @@ database and run no simulation; the results are model-generated.
 
 The files are read from `SCENARIO_RESULTS_DIR`, by default
 `modules/scenario-engine/outputs/report5`. Non-finite numbers are returned as
-null. An unknown scenario returns 404; missing or unreadable result files return
-503 with `{"detail":"Scenario results are unavailable"}`.
+null. An unknown scenario returns 404. Missing, unreadable or schema-invalid
+results return 503 with `{"detail":"Scenario results are unavailable"}`.
 
 ## Error responses
 

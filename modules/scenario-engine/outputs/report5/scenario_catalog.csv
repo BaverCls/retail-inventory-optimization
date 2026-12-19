@@ -24,10 +24,10 @@ D_drop_0.35_visits_5,D. Demand drop,"Demand x0.35 (observed drop), current plan,
 D_drop_0.35_visits_3,D. Demand drop,"Demand x0.35 (observed drop), current plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
 D_drop_0.35_visits_2,D. Demand drop,"Demand x0.35 (observed drop), current plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
 D_drop_0.35_visits_1,D. Demand drop,"Demand x0.35 (observed drop), current plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
-E_fill_to_par,E. Replenishment rule,"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.7,28,1000,2026,32,25,411
-E_sS,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.7,28,1000,2026,32,25,411
-E_fill_to_par_demand_0.51,E. Replenishment rule,"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.7,28,1000,2026,32,25,411
-E_sS_demand_0.51,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.7,28,1000,2026,32,25,411
+E_fill_to_par,E. Replenishment rule,"Fill to par, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,1.0,0.7,28,1000,2026,32,25,625
+E_sS,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",1.0,0.7,28,1000,2026,32,25,625
+E_fill_to_par_demand_0.51,E. Replenishment rule,"Fill to par, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,0.51,0.7,28,1000,2026,32,25,625
+E_sS_demand_0.51,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",0.51,0.7,28,1000,2026,32,25,625
 A_visits_6_p_low,A. Visit schedule (p range),"Current slot plan, 6/wk Mon-Sat (Friday-night visit)",6/wk Mon-Sat (Friday-night visit),6,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
 A_visits_5_p_low,A. Visit schedule (p range),"Current slot plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
 A_visits_3_p_low,A. Visit schedule (p range),"Current slot plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
@@ -37,10 +37,10 @@ B_ie2_alloc_5_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation fo
 B_ie2_alloc_3_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 3/wk Mon-Wed-Fri,3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
 B_ie2_alloc_2_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 2/wk Mon-Thu,2/wk Mon-Thu,2,IE-2 DP (2/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
 B_ie2_alloc_1_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 1/wk Mon,1/wk Mon,1,IE-2 DP (1/wk),fill to par,1.0,0.37,28,1000,2026,32,21,389
-E_fill_to_par_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
-E_sS_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.37,28,1000,2026,32,25,411
-E_fill_to_par_demand_0.51_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.37,28,1000,2026,32,25,411
-E_sS_demand_0.51_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.37,28,1000,2026,32,25,411
+E_fill_to_par_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,1.0,0.37,28,1000,2026,32,25,625
+E_sS_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",1.0,0.37,28,1000,2026,32,25,625
+E_fill_to_par_demand_0.51_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,0.51,0.37,28,1000,2026,32,25,625
+E_sS_demand_0.51_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",0.51,0.37,28,1000,2026,32,25,625
 A_visits_6_p_high,A. Visit schedule (p range),"Current slot plan, 6/wk Mon-Sat (Friday-night visit)",6/wk Mon-Sat (Friday-night visit),6,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
 A_visits_5_p_high,A. Visit schedule (p range),"Current slot plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
 A_visits_3_p_high,A. Visit schedule (p range),"Current slot plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
@@ -50,7 +50,7 @@ B_ie2_alloc_5_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation f
 B_ie2_alloc_3_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 3/wk Mon-Wed-Fri,3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
 B_ie2_alloc_2_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 2/wk Mon-Thu,2/wk Mon-Thu,2,IE-2 DP (2/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
 B_ie2_alloc_1_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 1/wk Mon,1/wk Mon,1,IE-2 DP (1/wk),fill to par,1.0,0.79,28,1000,2026,32,21,389
-E_fill_to_par_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
-E_sS_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.79,28,1000,2026,32,25,411
-E_fill_to_par_demand_0.51_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.79,28,1000,2026,32,25,411
-E_sS_demand_0.51_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.79,28,1000,2026,32,25,411
+E_fill_to_par_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,1.0,0.79,28,1000,2026,32,25,625
+E_sS_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",1.0,0.79,28,1000,2026,32,25,625
+E_fill_to_par_demand_0.51_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)",fill to par,0.51,0.79,28,1000,2026,32,25,625
+E_sS_demand_0.51_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,"IE-2 DP, physical capacity (3/wk)","(s, S), paired thresholds and targets from IE-2",0.51,0.79,28,1000,2026,32,25,625

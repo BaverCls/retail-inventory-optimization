@@ -111,10 +111,25 @@ checking, the production build and Alembic schema checks passed. The
 migration and experiment await review before
 shared Supabase execution. [Phase 5.1 audit](phase-5.1-forecasting-audit.md)
 
+## Final integration
+
+Supabase was upgraded from `0004` to `0006_final_planning` on 2026-12-20. The
+saved Report 4 forecast `5a9a0a15-ffad-442e-8303-be4b3246d7b4` and IE-2 plan
+`205e4b03-8d90-4a34-9327-79e233a4ff8c` were published without retraining. All
+12 pre-existing data tables kept their row counts and content digests.
+Connections request exact float output because Supabase rounds it by default,
+which changed the forecast handoff fingerprint. The IE-2 plan and AI Analyst
+are served through FastAPI and React. The Analyst needs `GEMINI_API_KEY`;
+live Gemini answers have not been verified.
+
 ## Next work
 
+Final integration QA on merged `main` corrected the summer replay, aligned
+Scenario Sandbox's compared replenishment policies and added a reproducible
+offline IE-2 handoff. See the [verification and demonstration guide](final-integration-qa.md)
+for the measured results and the remaining approval gates.
+
 IE-1 reviews the corrected comparisons and planning bias. IE-2 confirms
-assortment and replenishment inputs and rules. The team still needs to
-agree on the downstream analytical contracts and complete CENG-2
-LLM/Text-to-SQL and system integration.
+assortment and replenishment inputs and rules. The final visual redesign
+remains open.
 [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)

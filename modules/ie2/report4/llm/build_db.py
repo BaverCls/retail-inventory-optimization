@@ -9,11 +9,15 @@ Nothing is typed in by hand: every table is copied from these two files.
 """
 import os
 import sqlite3
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC_DATA = os.path.join(HERE, "..", "data.xlsx")
+LOCAL_DATA = Path(HERE).parent / "data.xlsx"
+CURATED_DATA = Path(__file__).resolve().parents[4] / "data" / "reference" / "Otomat_9561_Veri_Seti.xlsx"
+SRC_DATA = LOCAL_DATA if LOCAL_DATA.exists() else CURATED_DATA
 SRC_IE2 = os.path.join(HERE, "..", "IE2_Report4_Results_v2.xlsx")
 DB = os.path.join(HERE, "analyst.db")
 
@@ -90,19 +94,25 @@ def build():
         ie2_pareto[c] = ie2_pareto[c].astype(int)
 
     # ---------------------------------------------------------------- write
-    if os.path.exists(DB):
-        os.remove(DB)
-    con = sqlite3.connect(DB)
     tables = {"products": products, "visits": visits, "slot_visits": slot_visits, "weekly_product_sales": weekly,
               "ie2_product_parameters": ie2_product_parameters, "ie2_scenarios": ie2_scenarios,
               "ie2_product_results": pres, "ie2_pareto_dead_stock": ie2_pareto}
-    for name, df in tables.items():
-        df.to_sql(name, con, index=False)
-    con.execute("CREATE INDEX ix_sv_product ON slot_visits(product_id)")
-    con.execute("CREATE INDEX ix_sv_visit ON slot_visits(visit_id)")
-    con.execute("CREATE INDEX ix_pr_scen ON ie2_product_results(scenario_name)")
-    con.commit()
-    con.close()
+    with NamedTemporaryFile(dir=Path(DB).resolve().parent, suffix=".db", delete=False) as handle:
+        target = Path(handle.name)
+    try:
+        con = sqlite3.connect(target)
+        try:
+            for name, df in tables.items():
+                df.to_sql(name, con, index=False)
+            con.execute("CREATE INDEX ix_sv_product ON slot_visits(product_id)")
+            con.execute("CREATE INDEX ix_sv_visit ON slot_visits(visit_id)")
+            con.execute("CREATE INDEX ix_pr_scen ON ie2_product_results(scenario_name)")
+            con.commit()
+        finally:
+            con.close()
+        os.replace(target, DB)
+    finally:
+        target.unlink(missing_ok=True)
     print("saved", DB, {k: len(v) for k, v in tables.items()})
 
 

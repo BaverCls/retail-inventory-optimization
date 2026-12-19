@@ -40,7 +40,7 @@ when an explicit service boundary is useful. Invocation details remain **TBD**.
 | IE-2; `modules/ie2/` | Assortment formulation, replenishment planning, operational analysis |
 | CENG-1; existing `backend/`, `frontend/`, `data/` and coordinated analytical implementation locations | Preprocessing, agreed forecasting/optimization software, database management, supporting infrastructure/results interface |
 | CENG-2; main LLM implementation placement to be coordinated | LLM analytics, Text-to-SQL, system integration and testing |
-| Existing `modules/scenario-engine/` and `/scenarios` prototype | Preserved optional/secondary scenario work; not CENG-2's definitive core assignment |
+| `modules/scenario-engine/` and Planning → Scenario Sandbox | Optional CENG-2 experiment served through the saved-result API |
 
 Directories identify responsibility areas, not rigid technical restrictions or
 new service boundaries. Module owners may adapt internal structure and local
@@ -90,8 +90,11 @@ See [data guidance](../../data/README.md) and [database concepts](../database/sc
 
 The responsive React shell uses a workspace adapter and typed HTTP client for
 historical retail data, saved forecasts, and saved assortment comparisons. Vite
-proxies same-origin reads to FastAPI, which reads PostgreSQL. Replenishment,
-Scenario Sandbox, and AI Analyst display their respective integration status.
+proxies same-origin reads to FastAPI, which reads PostgreSQL. Scenario Sandbox
+reads generated JSON and CSV through its FastAPI router. The 32-slot assortment
+and replenishment tabs read the published IE-2 plan. AI Analyst runs bounded
+read-only queries over the reporting views. The IE-2 experiments are replayed
+offline from a saved Report 4 handoff before publication.
 Backend `GET /health` reports process liveness.
 [Read API](../api/api-design.md) · [Frontend setup](../../frontend/README.md)
 

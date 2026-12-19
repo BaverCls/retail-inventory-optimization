@@ -1,8 +1,10 @@
 import { Boxes, Ruler, Wallet } from "lucide-react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import type { OptimizationDetail } from "../api/types";
 import { ProductLabel } from "../components/common/ProductLabel";
-import { AwaitingIntegration, EmptyState, KpiCard, LoadState, SectionCard, StatusBadge } from "../components/common/Ui";
+import { EmptyState, KpiCard, LoadState, SectionCard, StatusBadge } from "../components/common/Ui";
+import { IE2Results } from "./IE2Results";
 import { useResource } from "../data/useResource";
 import { workspace } from "../data/workspace";
 import { useLocale } from "../i18n/locale";
@@ -37,6 +39,17 @@ function warningText(t: Translate, message: string, excludedCount: number, forma
 }
 
 export function AssortmentTab() {
+  const { t } = useLocale();
+  const [legacy, setLegacy] = useState(false);
+  return <>
+    <div><button className="btn btn-ghost" type="button" onClick={() => setLegacy(!legacy)}>
+      {t(legacy ? "ie2Assortment" : "ie2Legacy")}
+    </button></div>
+    {legacy ? <LegacyAssortment /> : <IE2Results />}
+  </>;
+}
+
+function LegacyAssortment() {
   const { t, historicalDate, number } = useLocale();
   const [params, setParams] = useSearchParams();
   const list = useResource("optimization-runs", workspace.optimizationRuns);
@@ -47,12 +60,16 @@ export function AssortmentTab() {
 
   if (!page) {
     return <SectionCard title={t("savedAssortment")}>
+      <p className="text-muted">{t("legacyAssortmentNotice")}</p>
       <LoadState resource={list} loading={t("loadingAssortments")} />
     </SectionCard>;
   }
 
   if (!runId) {
-    return <SectionCard title={t("savedAssortment")}><EmptyState>{t("noAssortmentRuns")}</EmptyState></SectionCard>;
+    return <SectionCard title={t("savedAssortment")}>
+      <p className="text-muted">{t("legacyAssortmentNotice")}</p>
+      <EmptyState>{t("noAssortmentRuns")}</EmptyState>
+    </SectionCard>;
   }
 
   return (
@@ -78,6 +95,7 @@ export function AssortmentTab() {
         )}
         {page.total > page.items.length && <span className="text-muted">{t("latestRuns", { count: number(page.items.length) })}</span>}
       </SectionCard>
+      <p className="text-muted">{t("legacyAssortmentNotice")}</p>
       <LoadState resource={detail} loading={t("loadingAssortmentResult")} missing={t("assortmentGone")} />
       {detail.state.status === "ready" && <AssortmentResult data={detail.state.data} />}
     </>
@@ -214,8 +232,5 @@ function SelectionBadge({ selected }: { selected?: boolean }) {
 }
 
 export function ReplenishmentTab() {
-  const { t } = useLocale();
-  return <AwaitingIntegration title={t("replenishment")}>
-    {t("replenishmentPending")}
-  </AwaitingIntegration>;
+  return <IE2Results replenishment />;
 }

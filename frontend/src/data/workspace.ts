@@ -1,4 +1,5 @@
 import { apiClient } from "../api/client.ts";
+import type { AnalystAnswer, SavedPlan } from "../api/finalPlanning.ts";
 import type { Report4Detail, Report4Evaluation, Report4Horizon, Report4Planning, Report4Run } from "../api/historicalForecast.ts";
 import type {
   CatalogProduct, ForecastDetail, ForecastSeries, ForecastSummary,
@@ -54,6 +55,9 @@ export function createWorkspace(baseUrl?: string) {
     scenarios: (signal: AbortSignal) => get<ScenarioSet>("/scenarios", signal),
     scenario: (id: string, signal: AbortSignal) =>
       get<ScenarioDetail>("/scenarios/" + encodeURIComponent(id), signal),
+    ie2Plan: (signal: AbortSignal) => get<SavedPlan>("/ie2/plan", signal),
+    askAnalyst: (question: string, signal: AbortSignal) =>
+      get<AnalystAnswer>("/analyst/query", signal, undefined, { question }),
   };
 }
 

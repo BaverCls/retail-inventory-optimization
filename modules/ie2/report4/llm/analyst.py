@@ -11,16 +11,25 @@ Pipeline (one question):
 The analyst is read-only, explanatory and non-autonomous: it never changes data, never forecasts
 and never solves optimization models. Requests of that kind are refused.
 """
+import importlib.util
 import json
 import os
 import re
 import sqlite3
 import time
+from pathlib import Path
 from typing import List, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
 from schema_doc import ALLOWED_TABLES, FACTS, schema_text
+
+# Loaded by path: the sibling Streamlit app.py would shadow the backend "app" package.
+_spec = importlib.util.spec_from_file_location(
+    "shared_gemini", Path(__file__).resolve().parents[4] / "backend/app/integrations/gemini.py")
+_gemini = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_gemini)
+GeminiLLM = _gemini.GeminiLLM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "analyst.db")
@@ -130,12 +139,25 @@ def validate_sql(sql: str) -> str:
     return s
 
 
+def authorize_query(action, table, column, database, _source):
+    if action == sqlite3.SQLITE_READ:
+        # SQLite can report a column-free table read (COUNT(*)) without a database name.
+        from_main = database == "main" or (database is None and column == "")
+        if not from_main or (table or "").lower() not in ALLOWED_TABLES:
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION):
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
+
 def run_sql(sql: str):
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)       # read-only connection
-    con.execute("PRAGMA query_only = ON")
-    t0 = time.time()
-    con.set_progress_handler(lambda: 1 if time.time() - t0 > TIMEOUT_S else 0, 10000)
+    deadline = time.monotonic() + TIMEOUT_S
+    con = sqlite3.connect(Path(DB).resolve().as_uri() + "?mode=ro", uri=True, timeout=TIMEOUT_S)
     try:
+        con.execute("PRAGMA query_only = ON")
+        con.set_authorizer(authorize_query)
+        con.set_progress_handler(lambda: int(time.monotonic() >= deadline), 10000)
         cur = con.execute(sql)
         cols = [d[0] for d in cur.description]
         rows = cur.fetchmany(MAX_ROWS)
@@ -145,67 +167,6 @@ def run_sql(sql: str):
 
 
 # ---------------------------------------------------------------------------- LLM back-ends
-class GeminiLLM:
-    """Gemini through the google-genai SDK. Needs GEMINI_API_KEY (or GOOGLE_API_KEY)."""
-
-    def __init__(self, model=None):
-        from google import genai
-        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if not key:
-            raise RuntimeError("Set GEMINI_API_KEY first (Google AI Studio -> Get API key).")
-        from google.genai import types
-        timeout_s = float(os.environ.get("GEMINI_TIMEOUT_S", "60"))      # a hung request is cut and retried
-        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=int(timeout_s * 1000)))
-        self.model = model or os.environ.get("GEMINI_MODEL") or self.pick_model()
-        self.thinking = os.environ.get("GEMINI_THINKING", "low").strip().lower() or None   # minimal/low/medium/high
-        if self.thinking in ("none", "off", "default"):
-            self.thinking = None
-        self.calls = 0
-
-    def pick_model(self):
-        names = []
-        for m in self.client.models.list():
-            n = m.name.split("/")[-1]
-            actions = getattr(m, "supported_actions", None) or []
-            if "generateContent" in actions and "flash" in n and not re.search(r"image|tts|audio|live|embed", n):
-                names.append(n)
-        if not names:
-            raise RuntimeError("No Gemini flash model found; set GEMINI_MODEL to a model name from Google AI Studio.")
-        stable = [n for n in names if "preview" not in n and "exp" not in n] or names
-        return sorted(stable, key=lambda n: [int(x) if x.isdigit() else 0 for x in re.findall(r"\d+", n)])[-1]
-
-    def config(self, system, schema):
-        from google.genai import types
-        kw = dict(system_instruction=system, temperature=0.0, response_mime_type="application/json",
-                  response_schema=schema)
-        if self.thinking:                                # short reasoning is enough for one SQL query: faster
-            kw["thinking_config"] = types.ThinkingConfig(thinking_level=self.thinking.upper())
-        return types.GenerateContentConfig(**kw)
-
-    def json(self, system, user, schema):
-        for attempt in range(5):
-            try:
-                self.calls += 1
-                r = self.client.models.generate_content(model=self.model, contents=user,
-                                                        config=self.config(system, schema))
-                return r.text
-            except Exception as e:
-                if self.thinking and re.search(r"thinking", str(e), re.I):   # model without thinking levels
-                    self.thinking = None
-                    continue
-                msg = f"{type(e).__name__} {e}"
-                if re.search(r"per ?day|PerDay", msg):              # daily quota: retrying today is useless
-                    raise RuntimeError("Daily free-tier quota of this model is used up. Run again tomorrow with "
-                                       "--resume, or set GEMINI_MODEL to another model.") from e
-                transient = (r"429|RESOURCE_EXHAUSTED|500|502|503|504|UNAVAILABLE|INTERNAL|getaddrinfo|connect|"
-                             r"timeout|timed out|disconnect|RemoteProtocol|ReadError|WriteError|reset")
-                if attempt == 4 or not re.search(transient, msg, re.I):
-                    raise
-                wait = 10 * (attempt + 1)
-                print(f"   (temporary error: {type(e).__name__}; retrying in {wait} s)")
-                time.sleep(wait)                         # rate limit or network error: wait and retry
-
-
 class MockLLM:
     """Offline pipeline self-test: returns a prepared SQL instead of calling a model.
     It checks the database, validator, executor and evaluation code; it does NOT measure LLM accuracy."""

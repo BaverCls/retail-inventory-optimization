@@ -1,0 +1,14 @@
+{
+  "calibration_window": [
+    "2008-01-01",
+    "2008-07-01"
+  ],
+  "evaluation_window": [
+    "2008-07-01",
+    "2008-09-01"
+  ],
+  "walk_away_prob": 0.8,
+  "weekend_sd": 0.35,
+  "weekend_factor": 0.4670267070128587,
+  "replications": 200
+}

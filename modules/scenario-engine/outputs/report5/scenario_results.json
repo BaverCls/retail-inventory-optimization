@@ -1,10 +1,16 @@
 {
   "title": "Machine 9561 what-if scenarios (CEN-2, Progress Report No. 5)",
   "status": "model-generated scenario results; read-only input for the LLM analyst",
-  "data_source": "curated workbook Otomat_9561_Veri_Seti.xlsx (Conlon & Mortimer 2021 data), calibration window 2008-01-01 to 2008-08-31; the database adapter returns the same tables",
+  "data_source": "curated workbook Otomat_9561_Veri_Seti.xlsx (Conlon & Mortimer 2021 data), calibration window 2008-01-01 to 2008-08-31",
+  "input_provenance": {
+    "workbook_sha256": "009bb8dc0bb7333e1d89cbe39ee578c2c4294cfb5f906840770484e59877c3a6",
+    "calibration_sha256": "058771f0b76d2b99b0c68c5f3d615326ba8efaa792a76b19fab539d29c9d32d7",
+    "ie2_allocation_sha256": "040a835f9e72c2b26e50e46c4650cda9f34478fd189027f885c3dc4a7cc431a3",
+    "ie2_allocation_file": "alloc_tab.csv"
+  },
   "demand_model": {
     "distribution": "Negative Binomial per product, censored MLE (Report No. 3)",
-    "weekend_factor": 0.4448040721128611,
+    "weekend_factor": 0.44480388010098904,
     "weekend_sd": 0.41,
     "products": 25
   },
@@ -21,10 +27,10 @@
   "start": "Monday, machine full",
   "assumptions": [
     "visit cost 10 per visit (assumed, same value as IE-2 Report No. 4)",
-    "slot capacities are the recorded capacities of the August 2008 slot plan",
+    "groups A-D use recorded August 2008 capacity; both Group E policies use the IE-2 physical shelf",
     "no seasonality and no holidays; demand drop modelled as a constant multiplier per scenario",
     "a delisted product keeps its customers; they substitute or walk away",
-    "IE-2 slot allocations and reorder points are IE-2 proposals (inputs/ie2/README.md)"
+    "IE-2 slot allocations and reorder points are historical proposals, pending shared contract approval"
   ],
   "how_to_read": "scenario_catalog.csv describes each scenario; scenario_kpis.csv has one row per scenario and KPI (mean and 95% confidence interval over replications); scenario_products.csv has per-product means. Compare scenarios only within the same horizon. Report lost sales together with the *_p_low / *_p_high variants.",
   "kpi_definitions": {
@@ -518,10 +524,10 @@
     {
       "scenario_id": "E_fill_to_par",
       "group": "E. Replenishment rule",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x1.00",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.7,
@@ -530,16 +536,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS",
       "group": "E. Replenishment rule",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.7,
       "horizon_days": 28,
@@ -547,15 +553,15 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "group": "E. Replenishment rule",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x0.51",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.7,
@@ -564,16 +570,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "group": "E. Replenishment rule",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.7,
       "horizon_days": 28,
@@ -581,7 +587,7 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "A_visits_6_p_low",
@@ -739,10 +745,10 @@
     {
       "scenario_id": "E_fill_to_par_p_low",
       "group": "E. Replenishment rule (p range)",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x1.00",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.37,
@@ -751,16 +757,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS_p_low",
       "group": "E. Replenishment rule (p range)",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.37,
       "horizon_days": 28,
@@ -768,15 +774,15 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "group": "E. Replenishment rule (p range)",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x0.51",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.37,
@@ -785,16 +791,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "group": "E. Replenishment rule (p range)",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.37,
       "horizon_days": 28,
@@ -802,7 +808,7 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "A_visits_6_p_high",
@@ -960,10 +966,10 @@
     {
       "scenario_id": "E_fill_to_par_p_high",
       "group": "E. Replenishment rule (p range)",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x1.00",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.79,
@@ -972,16 +978,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS_p_high",
       "group": "E. Replenishment rule (p range)",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x1.00",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 1.0,
       "walk_away_prob": 0.79,
       "horizon_days": 28,
@@ -989,15 +995,15 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "group": "E. Replenishment rule (p range)",
-      "description": "Fill to par, IE-2 allocation (3/wk), demand x0.51",
+      "description": "Fill to par, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
       "replenishment_policy": "fill to par",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.79,
@@ -1006,16 +1012,16 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "group": "E. Replenishment rule (p range)",
-      "description": "IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",
+      "description": "IE-2 (s, S) rule, IE-2 physical shelf (3/wk), demand x0.51",
       "visit_schedule": "3/wk Mon-Wed-Fri",
       "visits_per_week": 3,
-      "slot_allocation": "IE-2 DP (3/wk)",
-      "replenishment_policy": "(s, S), s from IE-2",
+      "slot_allocation": "IE-2 DP, physical capacity (3/wk)",
+      "replenishment_policy": "(s, S), paired thresholds and targets from IE-2",
       "demand_multiplier": 0.51,
       "walk_away_prob": 0.79,
       "horizon_days": 28,
@@ -1023,7 +1029,7 @@
       "seed": 2026,
       "slots_used": 32,
       "products_on_shelf": 25,
-      "shelf_units": 411
+      "shelf_units": 625
     }
   ],
   "kpis": [
@@ -1999,8 +2005,8 @@
       "scenario_id": "B_ie2_alloc_2",
       "kpi": "stockout_product_days",
       "mean": 65.401,
-      "ci_low": 64.85353123391019,
-      "ci_high": 65.9484687660898,
+      "ci_low": 64.85353123391018,
+      "ci_high": 65.94846876608982,
       "unit": "product-days"
     },
     {
@@ -2310,113 +2316,113 @@
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "customers",
-      "mean": 1696.215,
-      "ci_low": 1691.366128332494,
-      "ci_high": 1701.0638716675057,
+      "mean": 1696.22,
+      "ci_low": 1691.3715445792795,
+      "ci_high": 1701.0684554207205,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "units_sold",
-      "mean": 1668.682,
-      "ci_low": 1664.434800647791,
-      "ci_high": 1672.929199352209,
+      "mean": 1668.684,
+      "ci_low": 1664.4378103198922,
+      "ci_high": 1672.9301896801078,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "first_choice_sales",
-      "mean": 1656.967,
-      "ci_low": 1652.941507214624,
-      "ci_high": 1660.9924927853763,
+      "mean": 1656.971,
+      "ci_low": 1652.9462406513364,
+      "ci_high": 1660.9957593486636,
       "unit": ""
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "substitute_sales",
-      "mean": 11.715,
-      "ci_low": 11.262115406306044,
-      "ci_high": 12.167884593693955,
+      "mean": 11.713,
+      "ci_low": 11.260230936465556,
+      "ci_high": 12.165769063534443,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "lost_sales",
-      "mean": 27.533,
-      "ci_low": 26.550296518657508,
-      "ci_high": 28.515703481342495,
+      "mean": 27.536,
+      "ci_low": 26.553061603674827,
+      "ci_high": 28.518938396325176,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "fill_rate",
-      "mean": 0.9840176531853979,
-      "ci_low": 0.9834846924710899,
-      "ci_high": 0.9845506138997059,
+      "mean": 0.9840161342248068,
+      "ci_low": 0.9834830745704415,
+      "ci_high": 0.9845491938791722,
       "unit": "share"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9772195351841758,
-      "ci_low": 0.9764700038525012,
-      "ci_high": 0.9779690665158505,
+      "mean": 0.9772191143316414,
+      "ci_low": 0.9764694896685236,
+      "ci_high": 0.9779687389947592,
       "unit": "share"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "revenue",
-      "mean": 1486.1635,
-      "ci_low": 1482.3519964142045,
-      "ci_high": 1489.9750035857958,
+      "mean": 1486.16465,
+      "ci_low": 1482.3541321687014,
+      "ci_high": 1489.9751678312984,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "gross_profit",
-      "mean": 859.16063855,
-      "ci_low": 856.9759600443826,
-      "ci_high": 861.3453170556174,
+      "mean": 859.1612568,
+      "ci_low": 856.9772366723671,
+      "ci_high": 861.345276927633,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "stockout_product_days",
-      "mean": 12.03,
-      "ci_low": 11.739845647644529,
-      "ci_high": 12.32015435235547,
+      "mean": 12.029,
+      "ci_low": 11.738838613435297,
+      "ci_high": 12.319161386564703,
       "unit": "product-days"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "weekend_stockout_product_days",
-      "mean": 9.387,
-      "ci_low": 9.125861525706672,
-      "ci_high": 9.64813847429333,
+      "mean": 9.386,
+      "ci_low": 9.124892724730467,
+      "ci_high": 9.647107275269532,
       "unit": "product-days"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "units_restocked",
-      "mean": 1538.603,
-      "ci_low": 1534.6909377082657,
-      "ci_high": 1542.5150622917345,
+      "mean": 1538.611,
+      "ci_low": 1534.6997347725817,
+      "ci_high": 1542.5222652274185,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "product_refills",
-      "mean": 319.731,
-      "ci_low": 319.23802737260365,
-      "ci_high": 320.22397262739634,
+      "mean": 319.73,
+      "ci_low": 319.23700993224503,
+      "ci_high": 320.222990067755,
       "unit": "refills"
     },
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "avg_end_of_day_stock",
-      "mean": 328.5981428571428,
-      "ci_low": 328.3616999826093,
-      "ci_high": 328.8345857316763,
+      "mean": 328.59860714285713,
+      "ci_low": 328.3621363082468,
+      "ci_high": 328.83507797746745,
       "unit": "units"
     },
     {
@@ -2430,105 +2436,105 @@
     {
       "scenario_id": "C_demand_0.90",
       "kpi": "net_contribution",
-      "mean": 659.16063855,
-      "ci_low": 656.9759600443826,
-      "ci_high": 661.3453170556174,
+      "mean": 659.1612568,
+      "ci_low": 656.9772366723671,
+      "ci_high": 661.345276927633,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "customers",
-      "mean": 2071.516,
-      "ci_low": 2065.733369137939,
-      "ci_high": 2077.298630862061,
+      "mean": 2071.53,
+      "ci_low": 2065.7485220000394,
+      "ci_high": 2077.311477999961,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "units_sold",
-      "mean": 2006.793,
-      "ci_low": 2002.123423614713,
-      "ci_high": 2011.4625763852869,
+      "mean": 2006.8,
+      "ci_low": 2002.1310725488584,
+      "ci_high": 2011.4689274511416,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "first_choice_sales",
-      "mean": 1979.044,
-      "ci_low": 1974.7653250707538,
-      "ci_high": 1983.3226749292464,
+      "mean": 1979.05,
+      "ci_low": 1974.7719199571386,
+      "ci_high": 1983.3280800428613,
       "unit": ""
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "substitute_sales",
-      "mean": 27.749,
-      "ci_low": 27.002487760216113,
-      "ci_high": 28.495512239783885,
+      "mean": 27.75,
+      "ci_low": 27.003499375668127,
+      "ci_high": 28.496500624331873,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "lost_sales",
-      "mean": 64.723,
-      "ci_low": 63.087913143630594,
-      "ci_high": 66.3580868563694,
+      "mean": 64.73,
+      "ci_low": 63.095098415665056,
+      "ci_high": 66.36490158433494,
       "unit": "units"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "fill_rate",
-      "mean": 0.9691194918866399,
-      "ci_low": 0.9684070069166206,
-      "ci_high": 0.9698319768566592,
+      "mean": 0.9691160957939781,
+      "ci_low": 0.9684036737414149,
+      "ci_high": 0.9698285178465412,
       "unit": "share"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9558800126124665,
-      "ci_low": 0.9548785159235107,
-      "ci_high": 0.9568815093014222,
+      "mean": 0.9558761972458522,
+      "ci_low": 0.9548747530469618,
+      "ci_high": 0.9568776414447425,
       "unit": "share"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "revenue",
-      "mean": 1787.8479,
-      "ci_low": 1783.643933327209,
-      "ci_high": 1792.051866672791,
+      "mean": 1787.85425,
+      "ci_low": 1783.650913795434,
+      "ci_high": 1792.0575862045662,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "gross_profit",
-      "mean": 1033.67633335,
-      "ci_low": 1031.270772533711,
-      "ci_high": 1036.0818941662892,
+      "mean": 1033.6802013,
+      "ci_low": 1031.2749934931362,
+      "ci_high": 1036.0854091068636,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "stockout_product_days",
-      "mean": 24.241,
-      "ci_low": 23.860910945053533,
-      "ci_high": 24.621089054946466,
+      "mean": 24.243,
+      "ci_low": 23.863037571499078,
+      "ci_high": 24.62296242850092,
       "unit": "product-days"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "weekend_stockout_product_days",
-      "mean": 17.132,
-      "ci_low": 16.80365756594738,
-      "ci_high": 17.460342434052624,
+      "mean": 17.134,
+      "ci_low": 16.805754620575613,
+      "ci_high": 17.462245379424388,
       "unit": "product-days"
     },
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "units_restocked",
-      "mean": 1854.147,
-      "ci_low": 1849.8252416471978,
-      "ci_high": 1858.468758352802,
+      "mean": 1854.153,
+      "ci_low": 1849.831916789967,
+      "ci_high": 1858.474083210033,
       "unit": "units"
     },
     {
@@ -2542,9 +2548,9 @@
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "avg_end_of_day_stock",
-      "mean": 311.41925,
-      "ci_low": 311.1569562189303,
-      "ci_high": 311.68154378106965,
+      "mean": 311.4184285714286,
+      "ci_low": 311.1562205009944,
+      "ci_high": 311.6806366418628,
       "unit": "units"
     },
     {
@@ -2558,9 +2564,9 @@
     {
       "scenario_id": "C_demand_1.10",
       "kpi": "net_contribution",
-      "mean": 833.67633335,
-      "ci_low": 831.2707725337109,
-      "ci_high": 836.0818941662892,
+      "mean": 833.6802012999999,
+      "ci_low": 831.2749934931362,
+      "ci_high": 836.0854091068636,
       "unit": "dataset currency"
     },
     {
@@ -3279,8 +3285,8 @@
       "scenario_id": "D_drop_0.51_visits_5",
       "kpi": "stockout_product_days",
       "mean": 0.911,
-      "ci_low": 0.8402364492047196,
-      "ci_high": 0.9817635507952804,
+      "ci_low": 0.8402364492047195,
+      "ci_high": 0.9817635507952805,
       "unit": "product-days"
     },
     {
@@ -3799,7 +3805,7 @@
       "scenario_id": "D_drop_0.35_visits_5",
       "kpi": "weekend_stockout_product_days",
       "mean": 0.112,
-      "ci_low": 0.08358561644503212,
+      "ci_low": 0.08358561644503211,
       "ci_high": 0.14041438355496788,
       "unit": "product-days"
     },
@@ -3927,7 +3933,7 @@
       "scenario_id": "D_drop_0.35_visits_3",
       "kpi": "weekend_stockout_product_days",
       "mean": 0.112,
-      "ci_low": 0.08358561644503212,
+      "ci_low": 0.08358561644503211,
       "ci_high": 0.14041438355496788,
       "unit": "product-days"
     },
@@ -4238,105 +4244,105 @@
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "units_sold",
-      "mean": 1820.752,
-      "ci_low": 1816.3534578118986,
-      "ci_high": 1825.1505421881013,
+      "mean": 1878.227,
+      "ci_low": 1873.1429585110684,
+      "ci_high": 1883.3110414889318,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "first_choice_sales",
-      "mean": 1794.335,
-      "ci_low": 1790.2262980765388,
-      "ci_high": 1798.4437019234613,
+      "mean": 1876.476,
+      "ci_low": 1871.432293943409,
+      "ci_high": 1881.5197060565913,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "substitute_sales",
-      "mean": 26.417,
-      "ci_low": 25.827234159743693,
-      "ci_high": 27.00676584025631,
+      "mean": 1.751,
+      "ci_low": 1.5997731265671047,
+      "ci_high": 1.902226873432895,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "lost_sales",
-      "mean": 61.553,
-      "ci_low": 60.274710337811236,
-      "ci_high": 62.83128966218876,
+      "mean": 4.078,
+      "ci_low": 3.764667393025303,
+      "ci_high": 4.391332606974697,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "fill_rate",
-      "mean": 0.9675657595482607,
-      "ci_low": 0.9669570919331786,
-      "ci_high": 0.9681744271633429,
+      "mean": 0.9978693038331169,
+      "ci_low": 0.9977093258530273,
+      "ci_high": 0.9980292818132065,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.953647447683747,
-      "ci_low": 0.9528088680675563,
-      "ci_high": 0.9544860272999377,
+      "mean": 0.9969552717744368,
+      "ci_low": 0.9967307749158232,
+      "ci_high": 0.9971797686330504,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "revenue",
-      "mean": 1623.73625,
-      "ci_low": 1619.755396320807,
-      "ci_high": 1627.7171036791929,
+      "mean": 1672.3281000000002,
+      "ci_low": 1667.7633374107297,
+      "ci_high": 1676.8928625892706,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "gross_profit",
-      "mean": 938.09359955,
-      "ci_low": 935.8242595221312,
-      "ci_high": 940.3629395778688,
+      "mean": 966.5196388,
+      "ci_low": 963.9074430655444,
+      "ci_high": 969.1318345344557,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "stockout_product_days",
-      "mean": 22.77,
-      "ci_low": 22.44200686667046,
-      "ci_high": 23.09799313332954,
+      "mean": 1.574,
+      "ci_low": 1.4846628753903095,
+      "ci_high": 1.6633371246096906,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "weekend_stockout_product_days",
-      "mean": 7.999,
-      "ci_low": 7.751177576205038,
-      "ci_high": 8.246822423794962,
+      "mean": 0.68,
+      "ci_low": 0.6138969110237449,
+      "ci_high": 0.7461030889762552,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "units_restocked",
-      "mean": 1675.044,
-      "ci_low": 1671.0077451812876,
-      "ci_high": 1679.0802548187125,
+      "mean": 1727.784,
+      "ci_low": 1723.0986640753974,
+      "ci_high": 1732.4693359246028,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "product_refills",
-      "mean": 222.177,
-      "ci_low": 221.8631403544084,
-      "ci_high": 222.4908596455916,
+      "mean": 221.094,
+      "ci_low": 220.7856946860662,
+      "ci_high": 221.4023053139338,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "avg_end_of_day_stock",
-      "mean": 295.51446428571427,
-      "ci_low": 295.2311615237963,
-      "ci_high": 295.79776704763225,
+      "mean": 507.1614285714286,
+      "ci_low": 506.8488761598745,
+      "ci_high": 507.47398098298265,
       "unit": "units"
     },
     {
@@ -4350,9 +4356,9 @@
     {
       "scenario_id": "E_fill_to_par",
       "kpi": "net_contribution",
-      "mean": 818.09359955,
-      "ci_low": 815.8242595221312,
-      "ci_high": 820.3629395778688,
+      "mean": 846.5196388,
+      "ci_low": 843.9074430655444,
+      "ci_high": 849.1318345344557,
       "unit": "dataset currency"
     },
     {
@@ -4366,105 +4372,105 @@
     {
       "scenario_id": "E_sS",
       "kpi": "units_sold",
-      "mean": 1815.23,
-      "ci_low": 1810.8583268386626,
-      "ci_high": 1819.6016731613374,
+      "mean": 1861.284,
+      "ci_low": 1856.360391551531,
+      "ci_high": 1866.2076084484693,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "first_choice_sales",
-      "mean": 1786.661,
-      "ci_low": 1782.5835767222247,
-      "ci_high": 1790.7384232777754,
+      "mean": 1852.352,
+      "ci_low": 1847.5273190335988,
+      "ci_high": 1857.1766809664014,
       "unit": ""
     },
     {
       "scenario_id": "E_sS",
       "kpi": "substitute_sales",
-      "mean": 28.569,
-      "ci_low": 27.963566209827597,
-      "ci_high": 29.1744337901724,
+      "mean": 8.932,
+      "ci_low": 8.603101575340501,
+      "ci_high": 9.2608984246595,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "lost_sales",
-      "mean": 67.075,
-      "ci_low": 65.75284291936141,
-      "ci_high": 68.39715708063859,
+      "mean": 21.021,
+      "ci_low": 20.339722380789713,
+      "ci_high": 21.70227761921029,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "fill_rate",
-      "mean": 0.9646393810989364,
-      "ci_low": 0.9640126518792332,
-      "ci_high": 0.9652661103186396,
+      "mean": 0.9889214571864231,
+      "ci_low": 0.9885774474804542,
+      "ci_high": 0.989265466892392,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.949578686069373,
-      "ci_low": 0.9487213221023724,
-      "ci_high": 0.9504360500363737,
+      "mean": 0.9842174273783486,
+      "ci_low": 0.983738739730844,
+      "ci_high": 0.9846961150258532,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "revenue",
-      "mean": 1618.95295,
-      "ci_low": 1614.9959649996645,
-      "ci_high": 1622.9099350003357,
+      "mean": 1657.97065,
+      "ci_low": 1653.5421598705111,
+      "ci_high": 1662.3991401294888,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "gross_profit",
-      "mean": 935.5164614500001,
-      "ci_low": 933.2584836243279,
-      "ci_high": 937.7744392756722,
+      "mean": 958.18631245,
+      "ci_low": 955.6541595358356,
+      "ci_high": 960.7184653641643,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "stockout_product_days",
-      "mean": 25.522,
-      "ci_low": 25.178606290248485,
-      "ci_high": 25.865393709751512,
+      "mean": 7.916,
+      "ci_low": 7.725841778237197,
+      "ci_high": 8.106158221762804,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "weekend_stockout_product_days",
-      "mean": 8.842,
-      "ci_low": 8.578204756880357,
-      "ci_high": 9.105795243119644,
+      "mean": 2.95,
+      "ci_low": 2.810348490007233,
+      "ci_high": 3.0896515099927675,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "units_restocked",
-      "mean": 1605.865,
-      "ci_low": 1601.7874516074514,
-      "ci_high": 1609.9425483925486,
+      "mean": 1560.714,
+      "ci_low": 1555.7603160122055,
+      "ci_high": 1565.6676839877944,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "product_refills",
-      "mean": 123.628,
-      "ci_low": 123.44133330987212,
-      "ci_high": 123.81466669012788,
+      "mean": 76.446,
+      "ci_low": 76.21598861062222,
+      "ci_high": 76.67601138937778,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS",
       "kpi": "avg_end_of_day_stock",
-      "mean": 242.02942857142855,
-      "ci_low": 241.65292216379575,
-      "ci_high": 242.40593497906136,
+      "mean": 383.12507142857146,
+      "ci_low": 382.6447558721375,
+      "ci_high": 383.6053869850054,
       "unit": "units"
     },
     {
@@ -4478,9 +4484,9 @@
     {
       "scenario_id": "E_sS",
       "kpi": "net_contribution",
-      "mean": 815.5164614500001,
-      "ci_low": 813.2584836243279,
-      "ci_high": 817.7744392756722,
+      "mean": 838.18631245,
+      "ci_low": 835.6541595358356,
+      "ci_high": 840.7184653641643,
       "unit": "dataset currency"
     },
     {
@@ -4494,105 +4500,105 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "units_sold",
-      "mean": 959.676,
-      "ci_low": 956.717343323259,
-      "ci_high": 962.6346566767411,
+      "mean": 961.097,
+      "ci_low": 958.0981897889884,
+      "ci_high": 964.0958102110116,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "first_choice_sales",
-      "mean": 959.012,
-      "ci_low": 956.0752345128276,
-      "ci_high": 961.9487654871723,
+      "mean": 961.09,
+      "ci_low": 958.0918053550637,
+      "ci_high": 964.0881946449364,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "substitute_sales",
-      "mean": 0.664,
-      "ci_low": 0.5892104180936293,
-      "ci_high": 0.7387895819063708,
+      "mean": 0.007,
+      "ci_low": 0.0018237471808907196,
+      "ci_high": 0.01217625281910928,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "lost_sales",
-      "mean": 1.444,
-      "ci_low": 1.3001423249382,
-      "ci_high": 1.5878576750617999,
+      "mean": 0.023,
+      "ci_low": 0.004120320699574756,
+      "ci_high": 0.04187967930042524,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "fill_rate",
-      "mean": 0.9985308801152105,
-      "ci_low": 0.9983895362005933,
-      "ci_high": 0.9986722240298277,
+      "mean": 0.9999783321567048,
+      "ci_low": 0.9999608959774783,
+      "ci_high": 0.9999957683359314,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9978579704562002,
-      "ci_low": 0.9976643058529041,
-      "ci_high": 0.9980516350594962,
+      "mean": 0.9999715191809503,
+      "ci_low": 0.9999517777235027,
+      "ci_high": 0.9999912606383978,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "revenue",
-      "mean": 854.493,
-      "ci_low": 851.8563809502288,
-      "ci_high": 857.1296190497713,
+      "mean": 855.6778999999999,
+      "ci_low": 853.0088340808809,
+      "ci_high": 858.3469659191189,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "gross_profit",
-      "mean": 493.88633635,
-      "ci_low": 492.3741768364876,
-      "ci_high": 495.39849586351244,
+      "mean": 494.56440755,
+      "ci_low": 493.03391145736066,
+      "ci_high": 496.09490364263934,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "stockout_product_days",
-      "mean": 0.95,
-      "ci_low": 0.8811016147075015,
-      "ci_high": 1.0188983852924984,
+      "mean": 0.012,
+      "ci_low": 0.004691794124627309,
+      "ci_high": 0.019308205875372693,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.391,
-      "ci_low": 0.3448673734099248,
-      "ci_high": 0.43713262659007524,
+      "mean": 0.01,
+      "ci_low": 0.003227245765575728,
+      "ci_high": 0.016772754234424272,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "units_restocked",
-      "mean": 882.998,
-      "ci_low": 880.2696402207006,
-      "ci_high": 885.7263597792995,
+      "mean": 884.288,
+      "ci_low": 881.523005579429,
+      "ci_high": 887.052994420571,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "product_refills",
-      "mean": 190.712,
-      "ci_low": 190.33924220299153,
-      "ci_high": 191.08475779700845,
+      "mean": 190.67,
+      "ci_low": 190.29741781158964,
+      "ci_high": 191.04258218841034,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "avg_end_of_day_stock",
-      "mean": 350.91292857142855,
-      "ci_low": 350.7270306005484,
-      "ci_high": 351.0988265423087,
+      "mean": 564.8565357142857,
+      "ci_low": 564.6690395032972,
+      "ci_high": 565.0440319252741,
       "unit": "units"
     },
     {
@@ -4606,9 +4612,9 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51",
       "kpi": "net_contribution",
-      "mean": 373.88633635,
-      "ci_low": 372.3741768364876,
-      "ci_high": 375.39849586351244,
+      "mean": 374.56440755,
+      "ci_low": 373.03391145736066,
+      "ci_high": 376.09490364263934,
       "unit": "dataset currency"
     },
     {
@@ -4622,105 +4628,105 @@
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "units_sold",
-      "mean": 958.915,
-      "ci_low": 955.9631984714106,
-      "ci_high": 961.8668015285893,
+      "mean": 960.459,
+      "ci_low": 957.4721299362008,
+      "ci_high": 963.4458700637991,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "first_choice_sales",
-      "mean": 957.947,
-      "ci_low": 955.019929005446,
-      "ci_high": 960.874070994554,
+      "mean": 960.2,
+      "ci_low": 957.2196634866015,
+      "ci_high": 963.1803365133986,
       "unit": ""
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "substitute_sales",
-      "mean": 0.968,
-      "ci_low": 0.8793460903657533,
-      "ci_high": 1.0566539096342467,
+      "mean": 0.259,
+      "ci_low": 0.21075179259181087,
+      "ci_high": 0.30724820740818914,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "lost_sales",
-      "mean": 2.205,
-      "ci_low": 2.0323729018161356,
-      "ci_high": 2.3776270981838645,
+      "mean": 0.661,
+      "ci_low": 0.5670456120127977,
+      "ci_high": 0.7549543879872024,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "fill_rate",
-      "mean": 0.9977439651907895,
-      "ci_low": 0.9975722903887319,
-      "ci_high": 0.997915639992847,
+      "mean": 0.9993238256890266,
+      "ci_low": 0.999228471494324,
+      "ci_high": 0.9994191798837291,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9967572699268459,
-      "ci_low": 0.9965228004146963,
-      "ci_high": 0.9969917394389954,
+      "mean": 0.9990599238627864,
+      "ci_low": 0.998932675848973,
+      "ci_high": 0.9991871718765998,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "revenue",
-      "mean": 853.8575999999999,
-      "ci_low": 851.2257320949611,
-      "ci_high": 856.4894679050387,
+      "mean": 855.1433499999999,
+      "ci_low": 852.4836664029976,
+      "ci_high": 857.8030335970022,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "gross_profit",
-      "mean": 493.527863,
-      "ci_low": 492.01827773616367,
-      "ci_high": 495.0374482638364,
+      "mean": 494.25035940000004,
+      "ci_low": 492.7254203193327,
+      "ci_high": 495.77529848066735,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "stockout_product_days",
-      "mean": 1.423,
-      "ci_low": 1.3398869075423616,
-      "ci_high": 1.5061130924576385,
+      "mean": 0.392,
+      "ci_low": 0.3496934107780163,
+      "ci_high": 0.43430658922198373,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.549,
-      "ci_low": 0.49432227252968575,
-      "ci_high": 0.6036777274703143,
+      "mean": 0.175,
+      "ci_low": 0.1454603008798883,
+      "ci_high": 0.2045396991201117,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "units_restocked",
-      "mean": 813.812,
-      "ci_low": 811.0003641930946,
-      "ci_high": 816.6236358069054,
+      "mean": 723.852,
+      "ci_low": 720.7942348822106,
+      "ci_high": 726.9097651177893,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "product_refills",
-      "mean": 97.227,
-      "ci_low": 97.0342993263166,
-      "ci_high": 97.41970067368341,
+      "mean": 41.557,
+      "ci_low": 41.38871729040923,
+      "ci_high": 41.72528270959077,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "avg_end_of_day_stock",
-      "mean": 299.67260714285715,
-      "ci_low": 299.33368302915073,
-      "ci_high": 300.01153125656356,
+      "mean": 444.2325714285715,
+      "ci_low": 443.7406708201864,
+      "ci_high": 444.72447203695657,
       "unit": "units"
     },
     {
@@ -4734,9 +4740,9 @@
     {
       "scenario_id": "E_sS_demand_0.51",
       "kpi": "net_contribution",
-      "mean": 373.527863,
-      "ci_low": 372.01827773616367,
-      "ci_high": 375.0374482638364,
+      "mean": 374.25035940000004,
+      "ci_low": 372.7254203193327,
+      "ci_high": 375.77529848066735,
       "unit": "dataset currency"
     },
     {
@@ -4934,9 +4940,9 @@
     {
       "scenario_id": "A_visits_5_p_low",
       "kpi": "gross_profit",
-      "mean": 957.2088789500001,
-      "ci_low": 954.7771408189167,
-      "ci_high": 959.6406170810835,
+      "mean": 957.20895575,
+      "ci_low": 954.7772203716843,
+      "ci_high": 959.6406911283157,
       "unit": "dataset currency"
     },
     {
@@ -4990,9 +4996,9 @@
     {
       "scenario_id": "A_visits_5_p_low",
       "kpi": "net_contribution",
-      "mean": 757.2088789500001,
-      "ci_low": 754.7771408189167,
-      "ci_high": 759.6406170810835,
+      "mean": 757.20895575,
+      "ci_low": 754.7772203716843,
+      "ci_high": 759.6406911283157,
       "unit": "dataset currency"
     },
     {
@@ -5902,105 +5908,105 @@
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "units_sold",
-      "mean": 1849.461,
-      "ci_low": 1844.71427423368,
-      "ci_high": 1854.20772576632,
+      "mean": 1880.145,
+      "ci_low": 1875.0167512655432,
+      "ci_high": 1885.2732487344567,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "first_choice_sales",
-      "mean": 1793.677,
-      "ci_low": 1789.5876002311875,
-      "ci_high": 1797.7663997688123,
+      "mean": 1876.467,
+      "ci_low": 1871.4237374223592,
+      "ci_high": 1881.510262577641,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "substitute_sales",
-      "mean": 55.784,
-      "ci_low": 54.60053879473222,
-      "ci_high": 56.967461205267774,
+      "mean": 3.678,
+      "ci_low": 3.3889422801312343,
+      "ci_high": 3.9670577198687655,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "lost_sales",
-      "mean": 32.844,
-      "ci_low": 32.12825172035659,
-      "ci_high": 33.559748279643415,
+      "mean": 2.16,
+      "ci_low": 1.9812146383767788,
+      "ci_high": 2.3387853616232213,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "fill_rate",
-      "mean": 0.9826919726073712,
-      "ci_low": 0.982347433435287,
-      "ci_high": 0.9830365117794554,
+      "mean": 0.9988716801247626,
+      "ci_low": 0.9987804896128618,
+      "ci_high": 0.9989628706366633,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9533076514817419,
-      "ci_low": 0.9524510784806006,
-      "ci_high": 0.9541642244828832,
+      "mean": 0.9969506927258234,
+      "ci_low": 0.9967253876662897,
+      "ci_high": 0.997175997785357,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "revenue",
-      "mean": 1649.6702999999998,
-      "ci_low": 1645.3733920178568,
-      "ci_high": 1653.9672079821428,
+      "mean": 1674.0412000000001,
+      "ci_low": 1669.4376722280588,
+      "ci_high": 1678.6447277719415,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "gross_profit",
-      "mean": 953.01217585,
-      "ci_low": 950.5602977826233,
-      "ci_high": 955.4640539173766,
+      "mean": 967.507975,
+      "ci_low": 964.873402937732,
+      "ci_high": 970.142547062268,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "stockout_product_days",
-      "mean": 22.865,
-      "ci_low": 22.531380720448528,
-      "ci_high": 23.19861927955147,
+      "mean": 1.575,
+      "ci_low": 1.4855798342264808,
+      "ci_high": 1.6644201657735191,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "weekend_stockout_product_days",
-      "mean": 8.072,
-      "ci_low": 7.820136785161721,
-      "ci_high": 8.323863214838278,
+      "mean": 0.681,
+      "ci_low": 0.6147908963793842,
+      "ci_high": 0.7472091036206159,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "units_restocked",
-      "mean": 1701.412,
-      "ci_low": 1697.0437752563214,
-      "ci_high": 1705.7802247436787,
+      "mean": 1729.486,
+      "ci_low": 1724.7595373054116,
+      "ci_high": 1734.2124626945886,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "product_refills",
-      "mean": 223.364,
-      "ci_low": 223.04972408804628,
-      "ci_high": 223.67827591195373,
+      "mean": 221.149,
+      "ci_low": 220.84094712448874,
+      "ci_high": 221.45705287551127,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "avg_end_of_day_stock",
-      "mean": 294.34196428571425,
-      "ci_low": 294.0439422558824,
-      "ci_high": 294.6399863155461,
+      "mean": 507.08689285714286,
+      "ci_low": 506.77266908907893,
+      "ci_high": 507.4011166252068,
       "unit": "units"
     },
     {
@@ -6014,9 +6020,9 @@
     {
       "scenario_id": "E_fill_to_par_p_low",
       "kpi": "net_contribution",
-      "mean": 833.01217585,
-      "ci_low": 830.5602977826233,
-      "ci_high": 835.4640539173766,
+      "mean": 847.507975,
+      "ci_low": 844.873402937732,
+      "ci_high": 850.142547062268,
       "unit": "dataset currency"
     },
     {
@@ -6030,105 +6036,105 @@
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "units_sold",
-      "mean": 1846.57,
-      "ci_low": 1841.8531904432227,
-      "ci_high": 1851.2868095567771,
+      "mean": 1871.274,
+      "ci_low": 1866.2389000229286,
+      "ci_high": 1876.3090999770711,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "first_choice_sales",
-      "mean": 1785.966,
-      "ci_low": 1781.9018177942892,
-      "ci_high": 1790.0301822057106,
+      "mean": 1852.403,
+      "ci_low": 1847.5742994368838,
+      "ci_high": 1857.2317005631162,
       "unit": ""
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "substitute_sales",
-      "mean": 60.604,
-      "ci_low": 59.39624302057684,
-      "ci_high": 61.81175697942316,
+      "mean": 18.871,
+      "ci_low": 18.242011863254525,
+      "ci_high": 19.499988136745472,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "lost_sales",
-      "mean": 35.735,
-      "ci_low": 34.98968982716158,
-      "ci_high": 36.48031017283842,
+      "mean": 11.031,
+      "ci_low": 10.647181383713413,
+      "ci_high": 11.414818616286588,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "fill_rate",
-      "mean": 0.9811650732110679,
-      "ci_low": 0.9808081751817991,
-      "ci_high": 0.9815219712403368,
+      "mean": 0.9941879352566969,
+      "ci_low": 0.9939934246097399,
+      "ci_high": 0.9943824459036539,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9492176534792526,
-      "ci_low": 0.9483416020866909,
-      "ci_high": 0.9500937048718142,
+      "mean": 0.9842435123523225,
+      "ci_low": 0.9837615038962925,
+      "ci_high": 0.9847255208083526,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "revenue",
-      "mean": 1647.2480500000001,
-      "ci_low": 1642.98146268433,
-      "ci_high": 1651.5146373156704,
+      "mean": 1666.9302,
+      "ci_low": 1662.4017307048114,
+      "ci_high": 1671.4586692951887,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "gross_profit",
-      "mean": 951.7785018,
-      "ci_low": 949.3425696170572,
-      "ci_high": 954.2144339829428,
+      "mean": 963.36861055,
+      "ci_low": 960.7784048127505,
+      "ci_high": 965.9588162872494,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "stockout_product_days",
-      "mean": 25.617,
-      "ci_low": 25.269895139190776,
-      "ci_high": 25.964104860809226,
+      "mean": 7.878,
+      "ci_low": 7.6880834368090305,
+      "ci_high": 8.06791656319097,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "weekend_stockout_product_days",
-      "mean": 8.946,
-      "ci_low": 8.67603708269241,
-      "ci_high": 9.21596291730759,
+      "mean": 2.958,
+      "ci_low": 2.816337872033418,
+      "ci_high": 3.0996621279665826,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "units_restocked",
-      "mean": 1634.26,
-      "ci_low": 1629.8581508962413,
-      "ci_high": 1638.6618491037586,
+      "mean": 1569.498,
+      "ci_low": 1564.4380978161564,
+      "ci_high": 1574.5579021838437,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "product_refills",
-      "mean": 124.536,
-      "ci_low": 124.3449947282476,
-      "ci_high": 124.7270052717524,
+      "mean": 76.804,
+      "ci_low": 76.57135169810245,
+      "ci_high": 77.03664830189756,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "avg_end_of_day_stock",
-      "mean": 240.60892857142858,
-      "ci_low": 240.22378519377986,
-      "ci_high": 240.9940719490773,
+      "mean": 382.7603571428572,
+      "ci_low": 382.27940906524276,
+      "ci_high": 383.2413052204716,
       "unit": "units"
     },
     {
@@ -6142,9 +6148,9 @@
     {
       "scenario_id": "E_sS_p_low",
       "kpi": "net_contribution",
-      "mean": 831.7785018,
-      "ci_low": 829.3425696170572,
-      "ci_high": 834.2144339829428,
+      "mean": 843.36861055,
+      "ci_low": 840.7784048127505,
+      "ci_high": 845.9588162872494,
       "unit": "dataset currency"
     },
     {
@@ -6158,105 +6164,105 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "units_sold",
-      "mean": 960.338,
-      "ci_low": 957.3612574633486,
-      "ci_high": 963.3147425366514,
+      "mean": 961.107,
+      "ci_low": 958.1069895012721,
+      "ci_high": 964.1070104987278,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "first_choice_sales",
-      "mean": 959.006,
-      "ci_low": 956.0701376121883,
-      "ci_high": 961.9418623878116,
+      "mean": 961.09,
+      "ci_low": 958.0918053550637,
+      "ci_high": 964.0881946449364,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "substitute_sales",
-      "mean": 1.332,
-      "ci_low": 1.2018600031371158,
-      "ci_high": 1.4621399968628843,
+      "mean": 0.017,
+      "ci_low": 0.004472981438964331,
+      "ci_high": 0.02952701856103567,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "lost_sales",
-      "mean": 0.782,
-      "ci_low": 0.6935746530251338,
-      "ci_high": 0.8704253469748663,
+      "mean": 0.013,
+      "ci_low": 0.0024580321153214006,
+      "ci_high": 0.023541967884678598,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "fill_rate",
-      "mean": 0.9992053561073485,
-      "ci_low": 0.9991183486632622,
-      "ci_high": 0.9992923635514348,
+      "mean": 0.9999878133307193,
+      "ci_low": 0.9999782242154724,
+      "ci_high": 0.9999974024459661,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9978524880515028,
-      "ci_low": 0.9976566117592341,
-      "ci_high": 0.9980483643437715,
+      "mean": 0.9999715191809503,
+      "ci_low": 0.9999517777235027,
+      "ci_high": 0.9999912606383978,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "revenue",
-      "mean": 855.0856499999999,
-      "ci_low": 852.4330414539884,
-      "ci_high": 857.7382585460114,
+      "mean": 855.6863999999999,
+      "ci_low": 853.0162824782735,
+      "ci_high": 858.3565175217263,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "gross_profit",
-      "mean": 494.2317021,
-      "ci_low": 492.71027942250157,
-      "ci_high": 495.75312477749844,
+      "mean": 494.5693098,
+      "ci_low": 493.03820415736203,
+      "ci_high": 496.10041544263794,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "stockout_product_days",
-      "mean": 0.95,
-      "ci_low": 0.8811016147075015,
-      "ci_high": 1.0188983852924984,
+      "mean": 0.012,
+      "ci_low": 0.004691794124627309,
+      "ci_high": 0.019308205875372693,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.391,
-      "ci_low": 0.3448673734099248,
-      "ci_high": 0.43713262659007524,
+      "mean": 0.01,
+      "ci_low": 0.003227245765575728,
+      "ci_high": 0.016772754234424272,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "units_restocked",
-      "mean": 883.582,
-      "ci_low": 880.8382590866679,
-      "ci_high": 886.3257409133321,
+      "mean": 884.292,
+      "ci_low": 881.526732575201,
+      "ci_high": 887.0572674247991,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "product_refills",
-      "mean": 190.748,
-      "ci_low": 190.37517271884417,
-      "ci_high": 191.1208272811558,
+      "mean": 190.67,
+      "ci_low": 190.29741781158964,
+      "ci_high": 191.04258218841034,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "avg_end_of_day_stock",
-      "mean": 350.88625,
-      "ci_low": 350.6995818897923,
-      "ci_high": 351.07291811020775,
+      "mean": 564.8561785714286,
+      "ci_low": 564.6686453173888,
+      "ci_high": 565.0437118254683,
       "unit": "units"
     },
     {
@@ -6270,9 +6276,9 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_low",
       "kpi": "net_contribution",
-      "mean": 374.2317021,
-      "ci_low": 372.71027942250157,
-      "ci_high": 375.75312477749844,
+      "mean": 374.5693098,
+      "ci_low": 373.03820415736203,
+      "ci_high": 376.10041544263794,
       "unit": "dataset currency"
     },
     {
@@ -6286,105 +6292,105 @@
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "units_sold",
-      "mean": 959.9,
-      "ci_low": 956.9265974787849,
-      "ci_high": 962.8734025212151,
+      "mean": 960.781,
+      "ci_low": 957.7871056455924,
+      "ci_high": 963.7748943544075,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "first_choice_sales",
-      "mean": 957.929,
-      "ci_low": 955.0030263355774,
-      "ci_high": 960.8549736644226,
+      "mean": 960.2,
+      "ci_low": 957.2196634866015,
+      "ci_high": 963.1803365133986,
       "unit": ""
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "substitute_sales",
-      "mean": 1.971,
-      "ci_low": 1.8125151795196668,
-      "ci_high": 2.129484820480333,
+      "mean": 0.581,
+      "ci_low": 0.49520840736531135,
+      "ci_high": 0.6667915926346886,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "lost_sales",
-      "mean": 1.22,
-      "ci_low": 1.1147175280576391,
-      "ci_high": 1.3252824719423608,
+      "mean": 0.339,
+      "ci_low": 0.2860237652080651,
+      "ci_high": 0.39197623479193494,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "fill_rate",
-      "mean": 0.998751807242249,
-      "ci_low": 0.9986466012030921,
-      "ci_high": 0.9988570132814059,
+      "mean": 0.9996532116478061,
+      "ci_low": 0.9995992715292081,
+      "ci_high": 0.999707151766404,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.996739528991578,
-      "ci_low": 0.9965015882730223,
-      "ci_high": 0.9969774697101338,
+      "mean": 0.9990599238627864,
+      "ci_low": 0.998932675848973,
+      "ci_high": 0.9991871718765998,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "revenue",
-      "mean": 854.7378999999999,
-      "ci_low": 852.0870352101289,
-      "ci_high": 857.3887647898708,
+      "mean": 855.4331,
+      "ci_low": 852.7673459971905,
+      "ci_high": 858.0988540028094,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "gross_profit",
-      "mean": 494.03996889999996,
-      "ci_low": 492.5194394953649,
-      "ci_high": 495.560498304635,
+      "mean": 494.41881155,
+      "ci_low": 492.8902518008517,
+      "ci_high": 495.9473712991483,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "stockout_product_days",
-      "mean": 1.427,
-      "ci_low": 1.343549033186287,
-      "ci_high": 1.5104509668137132,
+      "mean": 0.392,
+      "ci_low": 0.3496934107780163,
+      "ci_high": 0.43430658922198373,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.549,
-      "ci_low": 0.4941111877227212,
-      "ci_high": 0.6038888122772789,
+      "mean": 0.175,
+      "ci_low": 0.1454603008798883,
+      "ci_high": 0.2045396991201117,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "units_restocked",
-      "mean": 814.659,
-      "ci_low": 811.8329348118705,
-      "ci_high": 817.4850651881295,
+      "mean": 724.03,
+      "ci_low": 720.971683414065,
+      "ci_high": 727.088316585935,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "product_refills",
-      "mean": 97.269,
-      "ci_low": 97.07638768089893,
-      "ci_high": 97.46161231910108,
+      "mean": 41.564,
+      "ci_low": 41.395772811609774,
+      "ci_high": 41.732227188390226,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "avg_end_of_day_stock",
-      "mean": 299.61539285714287,
-      "ci_low": 299.2749073081543,
-      "ci_high": 299.95587840613143,
+      "mean": 444.1936785714285,
+      "ci_low": 443.7010174375741,
+      "ci_high": 444.68633970528293,
       "unit": "units"
     },
     {
@@ -6398,9 +6404,9 @@
     {
       "scenario_id": "E_sS_demand_0.51_p_low",
       "kpi": "net_contribution",
-      "mean": 374.03996889999996,
-      "ci_low": 372.5194394953649,
-      "ci_high": 375.560498304635,
+      "mean": 374.41881155,
+      "ci_low": 372.8902518008517,
+      "ci_high": 375.9473712991483,
       "unit": "dataset currency"
     },
     {
@@ -7566,105 +7572,105 @@
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "units_sold",
-      "mean": 1812.935,
-      "ci_low": 1808.6311503167108,
-      "ci_high": 1817.2388496832891,
+      "mean": 1877.681,
+      "ci_low": 1872.6110325352483,
+      "ci_high": 1882.7509674647517,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "first_choice_sales",
-      "mean": 1794.541,
-      "ci_low": 1790.4292710102372,
-      "ci_high": 1798.6527289897626,
+      "mean": 1876.478,
+      "ci_low": 1871.4340394203302,
+      "ci_high": 1881.52196057967,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "substitute_sales",
-      "mean": 18.394,
-      "ci_low": 17.96853027702822,
-      "ci_high": 18.81946972297178,
+      "mean": 1.203,
+      "ci_low": 1.092114961920114,
+      "ci_high": 1.313885038079886,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "lost_sales",
-      "mean": 69.37,
-      "ci_low": 67.941702692519,
-      "ci_high": 70.79829730748101,
+      "mean": 4.624,
+      "ci_low": 4.2723698042100935,
+      "ci_high": 4.975630195789906,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "fill_rate",
-      "mean": 0.9634490950596716,
-      "ci_low": 0.9627708378481143,
-      "ci_high": 0.9641273522712288,
+      "mean": 0.9975846840237338,
+      "ci_low": 0.9974052778463909,
+      "ci_high": 0.9977640902010767,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9537551695867614,
-      "ci_low": 0.9529206764034569,
-      "ci_high": 0.954589662770066,
+      "mean": 0.9969562356298584,
+      "ci_low": 0.9967319437054319,
+      "ci_high": 0.9971805275542848,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "revenue",
-      "mean": 1616.6686,
-      "ci_low": 1612.772823154994,
-      "ci_high": 1620.5643768450059,
+      "mean": 1671.8407,
+      "ci_low": 1667.2884826601764,
+      "ci_high": 1676.3929173398235,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "gross_profit",
-      "mean": 934.0383933,
-      "ci_low": 931.8175556832755,
-      "ci_high": 936.2592309167246,
+      "mean": 966.23712705,
+      "ci_low": 963.6322976519327,
+      "ci_high": 968.8419564480673,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "stockout_product_days",
-      "mean": 22.73,
-      "ci_low": 22.40163101184057,
-      "ci_high": 23.05836898815943,
+      "mean": 1.573,
+      "ci_low": 1.48378923476667,
+      "ci_high": 1.66221076523333,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "weekend_stockout_product_days",
-      "mean": 7.972,
-      "ci_low": 7.7250328363105005,
-      "ci_high": 8.2189671636895,
+      "mean": 0.679,
+      "ci_low": 0.6130615866464381,
+      "ci_high": 0.744938413353562,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "units_restocked",
-      "mean": 1667.914,
-      "ci_low": 1663.9634066875917,
-      "ci_high": 1671.8645933124083,
+      "mean": 1727.304,
+      "ci_low": 1722.6307642818638,
+      "ci_high": 1731.9772357181364,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "product_refills",
-      "mean": 221.808,
-      "ci_low": 221.49700600879407,
-      "ci_high": 222.1189939912059,
+      "mean": 221.074,
+      "ci_low": 220.76589879715536,
+      "ci_high": 221.38210120284467,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "avg_end_of_day_stock",
-      "mean": 295.83757142857144,
-      "ci_low": 295.5582040261239,
-      "ci_high": 296.11693883101896,
+      "mean": 507.18292857142865,
+      "ci_low": 506.8709320576466,
+      "ci_high": 507.4949250852107,
       "unit": "units"
     },
     {
@@ -7678,9 +7684,9 @@
     {
       "scenario_id": "E_fill_to_par_p_high",
       "kpi": "net_contribution",
-      "mean": 814.0383933,
-      "ci_low": 811.8175556832755,
-      "ci_high": 816.2592309167246,
+      "mean": 846.23712705,
+      "ci_low": 843.6322976519327,
+      "ci_high": 848.8419564480673,
       "unit": "dataset currency"
     },
     {
@@ -7694,105 +7700,105 @@
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "units_sold",
-      "mean": 1806.852,
-      "ci_low": 1802.582035671801,
-      "ci_high": 1811.1219643281993,
+      "mean": 1858.511,
+      "ci_low": 1853.6199812614345,
+      "ci_high": 1863.4020187385654,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "first_choice_sales",
-      "mean": 1786.799,
-      "ci_low": 1782.718530714331,
-      "ci_high": 1790.8794692856688,
+      "mean": 1852.338,
+      "ci_low": 1847.5140310789864,
+      "ci_high": 1857.1619689210136,
       "unit": ""
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "substitute_sales",
-      "mean": 20.053,
-      "ci_low": 19.621898754297845,
-      "ci_high": 20.484101245702156,
+      "mean": 6.173,
+      "ci_low": 5.925675245080332,
+      "ci_high": 6.420324754919668,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "lost_sales",
-      "mean": 75.453,
-      "ci_low": 73.97866337806218,
-      "ci_high": 76.92733662193783,
+      "mean": 23.794,
+      "ci_low": 23.029937795722546,
+      "ci_high": 24.558062204277455,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "fill_rate",
-      "mean": 0.960226543680957,
-      "ci_low": 0.9595308113293496,
-      "ci_high": 0.9609222760325643,
+      "mean": 0.98746115145197,
+      "ci_low": 0.987075680069641,
+      "ci_high": 0.987846622834299,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.949650361257216,
-      "ci_low": 0.948796232501869,
-      "ci_high": 0.9505044900125631,
+      "mean": 0.9842104200470794,
+      "ci_low": 0.983730778762263,
+      "ci_high": 0.9846900613318957,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "revenue",
-      "mean": 1611.3996000000002,
-      "ci_low": 1607.533689927708,
-      "ci_high": 1615.2655100722923,
+      "mean": 1655.4920499999998,
+      "ci_low": 1651.0917555579329,
+      "ci_high": 1659.8923444420668,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "gross_profit",
-      "mean": 931.1859592500001,
-      "ci_low": 928.9795302564323,
-      "ci_high": 933.3923882435679,
+      "mean": 956.75066025,
+      "ci_low": 954.235328323077,
+      "ci_high": 959.265992176923,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "stockout_product_days",
-      "mean": 25.482,
-      "ci_low": 25.13909965232155,
-      "ci_high": 25.824900347678447,
+      "mean": 7.903,
+      "ci_low": 7.714873139808663,
+      "ci_high": 8.091126860191336,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "weekend_stockout_product_days",
-      "mean": 8.818,
-      "ci_low": 8.556112414380333,
-      "ci_high": 9.079887585619666,
+      "mean": 2.955,
+      "ci_low": 2.8153833416791825,
+      "ci_high": 3.0946166583208177,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "units_restocked",
-      "mean": 1598.052,
-      "ci_low": 1594.0698752293065,
-      "ci_high": 1602.0341247706933,
+      "mean": 1557.994,
+      "ci_low": 1553.0623450881071,
+      "ci_high": 1562.9256549118927,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "product_refills",
-      "mean": 123.367,
-      "ci_low": 123.18431267090097,
-      "ci_high": 123.54968732909904,
+      "mean": 76.358,
+      "ci_low": 76.12910784995368,
+      "ci_high": 76.58689215004632,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "avg_end_of_day_stock",
-      "mean": 242.3596785714286,
-      "ci_low": 241.9868903066778,
-      "ci_high": 242.73246683617938,
+      "mean": 383.23628571428566,
+      "ci_low": 382.75633514444087,
+      "ci_high": 383.71623628413045,
       "unit": "units"
     },
     {
@@ -7806,9 +7812,9 @@
     {
       "scenario_id": "E_sS_p_high",
       "kpi": "net_contribution",
-      "mean": 811.1859592500001,
-      "ci_low": 808.9795302564323,
-      "ci_high": 813.3923882435679,
+      "mean": 836.75066025,
+      "ci_low": 834.235328323077,
+      "ci_high": 839.265992176923,
       "unit": "dataset currency"
     },
     {
@@ -7822,105 +7828,105 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "units_sold",
-      "mean": 959.464,
-      "ci_low": 956.5125034517632,
-      "ci_high": 962.4154965482369,
+      "mean": 961.093,
+      "ci_low": 958.0944849546125,
+      "ci_high": 964.0915150453874,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "first_choice_sales",
-      "mean": 959.012,
-      "ci_low": 956.0752345128276,
-      "ci_high": 961.9487654871723,
+      "mean": 961.09,
+      "ci_low": 958.0918053550637,
+      "ci_high": 964.0881946449364,
       "unit": ""
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "substitute_sales",
-      "mean": 0.452,
-      "ci_low": 0.3971780487773208,
-      "ci_high": 0.5068219512226793,
+      "mean": 0.003,
+      "ci_low": -0.00039547113054399195,
+      "ci_high": 0.006395471130543992,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "lost_sales",
-      "mean": 1.656,
-      "ci_low": 1.4939852042581308,
-      "ci_high": 1.818014795741869,
+      "mean": 0.027,
+      "ci_low": 0.007340181283973755,
+      "ci_high": 0.046659818716026244,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "fill_rate",
-      "mean": 0.998316077734066,
-      "ci_low": 0.9981569664927622,
-      "ci_high": 0.9984751889753699,
+      "mean": 0.999974400876386,
+      "ci_low": 0.9999561532857907,
+      "ci_high": 0.9999926484669813,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9978579704562002,
-      "ci_low": 0.9976643058529041,
-      "ci_high": 0.9980516350594962,
+      "mean": 0.9999715191809503,
+      "ci_low": 0.9999517777235027,
+      "ci_high": 0.9999912606383978,
       "unit": "share"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "revenue",
-      "mean": 854.30115,
-      "ci_low": 851.6709205029375,
-      "ci_high": 856.9313794970625,
+      "mean": 855.6741,
+      "ci_low": 853.0053499601286,
+      "ci_high": 858.3428500398713,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "gross_profit",
-      "mean": 493.7753157,
-      "ci_low": 492.2670075667854,
-      "ci_high": 495.2836238332146,
+      "mean": 494.56214355,
+      "ci_low": 493.03184342000435,
+      "ci_high": 496.0924436799956,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "stockout_product_days",
-      "mean": 0.95,
-      "ci_low": 0.8811016147075015,
-      "ci_high": 1.0188983852924984,
+      "mean": 0.012,
+      "ci_low": 0.004691794124627309,
+      "ci_high": 0.019308205875372693,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.391,
-      "ci_low": 0.3448673734099248,
-      "ci_high": 0.43713262659007524,
+      "mean": 0.01,
+      "ci_low": 0.003227245765575728,
+      "ci_high": 0.016772754234424272,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "units_restocked",
-      "mean": 882.807,
-      "ci_low": 880.0847562148334,
-      "ci_high": 885.5292437851666,
+      "mean": 884.284,
+      "ci_low": 881.5193678646468,
+      "ci_high": 887.0486321353532,
       "unit": "units"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "product_refills",
-      "mean": 190.701,
-      "ci_low": 190.3282807609068,
-      "ci_high": 191.07371923909318,
+      "mean": 190.669,
+      "ci_low": 190.29636433312197,
+      "ci_high": 191.04163566687805,
       "unit": "refills"
     },
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "avg_end_of_day_stock",
-      "mean": 350.9214642857143,
-      "ci_low": 350.73585340161173,
-      "ci_high": 351.1070751698169,
+      "mean": 564.8566785714287,
+      "ci_low": 564.6691917730027,
+      "ci_high": 565.0441653698547,
       "unit": "units"
     },
     {
@@ -7934,9 +7940,9 @@
     {
       "scenario_id": "E_fill_to_par_demand_0.51_p_high",
       "kpi": "net_contribution",
-      "mean": 373.7753157,
-      "ci_low": 372.2670075667854,
-      "ci_high": 375.2836238332146,
+      "mean": 374.56214355,
+      "ci_low": 373.03184342000435,
+      "ci_high": 376.0924436799956,
       "unit": "dataset currency"
     },
     {
@@ -7950,105 +7956,105 @@
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "units_sold",
-      "mean": 958.628,
-      "ci_low": 955.6822417508647,
-      "ci_high": 961.5737582491354,
+      "mean": 960.379,
+      "ci_low": 957.3948108944143,
+      "ci_high": 963.3631891055858,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "first_choice_sales",
-      "mean": 957.954,
-      "ci_low": 955.0270990916988,
-      "ci_high": 960.8809009083011,
+      "mean": 960.201,
+      "ci_low": 957.2206669793137,
+      "ci_high": 963.1813330206863,
       "unit": ""
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "substitute_sales",
-      "mean": 0.674,
-      "ci_low": 0.6072549747346871,
-      "ci_high": 0.7407450252653129,
+      "mean": 0.178,
+      "ci_low": 0.14199476910521217,
+      "ci_high": 0.21400523089478782,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "lost_sales",
-      "mean": 2.492,
-      "ci_low": 2.300740296770088,
-      "ci_high": 2.683259703229912,
+      "mean": 0.741,
+      "ci_low": 0.6376329544363639,
+      "ci_high": 0.8443670455636361,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "fill_rate",
-      "mean": 0.9974502882329943,
-      "ci_low": 0.997260058551092,
-      "ci_high": 0.9976405179148966,
+      "mean": 0.9992428753554232,
+      "ci_low": 0.9991382030235094,
+      "ci_high": 0.999347547687337,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "first_choice_fill_rate",
-      "mean": 0.9967646228039114,
-      "ci_low": 0.9965311101449837,
-      "ci_high": 0.9969981354628391,
+      "mean": 0.999060965529453,
+      "ci_low": 0.9989337700524792,
+      "ci_high": 0.9991881610064268,
       "unit": "share"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "revenue",
-      "mean": 853.5968,
-      "ci_low": 850.9702878429515,
-      "ci_high": 856.2233121570486,
+      "mean": 855.0702,
+      "ci_low": 852.4128435384146,
+      "ci_high": 857.7275564615854,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "gross_profit",
-      "mean": 493.37652325,
-      "ci_low": 491.870063720218,
-      "ci_high": 494.88298277978197,
+      "mean": 494.20799995,
+      "ci_low": 492.68455480724214,
+      "ci_high": 495.73144509275784,
       "unit": "dataset currency"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "stockout_product_days",
-      "mean": 1.422,
-      "ci_low": 1.3389833142417351,
-      "ci_high": 1.5050166857582647,
+      "mean": 0.392,
+      "ci_low": 0.3496934107780163,
+      "ci_high": 0.43430658922198373,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "weekend_stockout_product_days",
-      "mean": 0.55,
-      "ci_low": 0.49504447815476965,
-      "ci_high": 0.6049555218452305,
+      "mean": 0.175,
+      "ci_low": 0.1454603008798883,
+      "ci_high": 0.2045396991201117,
       "unit": "product-days"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "units_restocked",
-      "mean": 813.566,
-      "ci_low": 810.7606399172345,
-      "ci_high": 816.3713600827656,
+      "mean": 723.696,
+      "ci_low": 720.6429509890183,
+      "ci_high": 726.7490490109817,
       "unit": "units"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "product_refills",
-      "mean": 97.219,
-      "ci_low": 97.0264237066242,
-      "ci_high": 97.41157629337579,
+      "mean": 41.546,
+      "ci_low": 41.377864719015555,
+      "ci_high": 41.71413528098444,
       "unit": "refills"
     },
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "avg_end_of_day_stock",
-      "mean": 299.69064285714285,
-      "ci_low": 299.35204148983064,
-      "ci_high": 300.02924422445506,
+      "mean": 444.22921428571425,
+      "ci_low": 443.73753708306145,
+      "ci_high": 444.72089148836704,
       "unit": "units"
     },
     {
@@ -8062,9 +8068,9 @@
     {
       "scenario_id": "E_sS_demand_0.51_p_high",
       "kpi": "net_contribution",
-      "mean": 373.37652325,
-      "ci_low": 371.870063720218,
-      "ci_high": 374.88298277978197,
+      "mean": 374.20799995,
+      "ci_low": 372.68455480724214,
+      "ci_high": 375.73144509275784,
       "unit": "dataset currency"
     }
   ]

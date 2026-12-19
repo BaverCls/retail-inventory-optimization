@@ -229,6 +229,34 @@ def calibrate_weekend_sd(inp: replay.ReplayInput, dm: engine.DemandModel, p: flo
     return t, sol
 
 
+def calibrate_replay(inp, est, base_demand, replications):
+    """Fit both simulation parameters over the same historical interval."""
+    initial_p = calibrate_p(inp, est, base_demand, SENS_GRID, replications)["p"]
+    sd_table, sd_estimate = calibrate_weekend_sd(inp, base_demand, initial_p, SD_GRID, replications)
+    raw_sd = sd_estimate["sd_hat"]
+    fitted_demand = replace(base_demand, weekend_sd=round(raw_sd, 2) if np.isfinite(raw_sd) else 0.0)
+    fitted_p = calibrate_p(inp, est, fitted_demand, P_GRID, replications)
+    return fitted_demand, fitted_p, initial_p, sd_table, sd_estimate
+
+
+def temporal_validation(ds: data.Dataset, replications: int) -> tuple[pd.DataFrame, dict]:
+    """Fit through June, then freeze all fitted values for the summer replay."""
+    training_input = replay.build_replay_input(ds, CAL_START, SPLIT)
+    demand_model, estimates = fit_demand(ds, CAL_START, SPLIT)
+    fitted_demand, fitted_p, *_ = calibrate_replay(training_input, estimates, demand_model, replications)
+    evaluation_input = replay.build_replay_input(ds, SPLIT, CAL_END)
+    result = replay.simulate_replay(evaluation_input, fitted_demand, fitted_p["p"], replications)
+    metadata = {
+        "calibration_window": [str(CAL_START.date()), str(SPLIT.date())],
+        "evaluation_window": [str(SPLIT.date()), str(CAL_END.date())],
+        "walk_away_prob": fitted_p["p"],
+        "weekend_sd": fitted_demand.weekend_sd,
+        "weekend_factor": fitted_demand.weekend_factor,
+        "replications": replications,
+    }
+    return weekly_table(evaluation_input, result), metadata
+
+
 # --------------------------------------------------------------------------- figures
 def fig_weekly(tables: dict[str, pd.DataFrame], adjusted: pd.DataFrame, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.4))
@@ -329,12 +357,9 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     inp = replay.build_replay_input(ds, CAL_START, CAL_END)
 
     # 1. calibration: p (independent weekend days) -> weekend_sd -> p again -----
-    first = calibrate_p(inp, est, dm0, SENS_GRID, replications)
-    sd_table, sd_sol = calibrate_weekend_sd(inp, dm0, first["p"], SD_GRID, replications)
+    dm, final, first_p, sd_table, sd_sol = calibrate_replay(inp, est, dm0, replications)
     sd_table.to_csv(out / "weekend_sd_calibration.csv", index=False)
-    sd_hat = round(sd_sol["sd_hat"], 2) if np.isfinite(sd_sol["sd_hat"]) else 0.0
-    dm = replace(dm0, weekend_sd=sd_hat)
-    final = calibrate_p(inp, est, dm, P_GRID, replications)
+    sd_hat = dm.weekend_sd
     cal, obs_m, sol, p_smm, bracket = final["cal"], final["obs"], final["sol"], final["p"], final["bracket"]
     cal.to_csv(out / "p_calibration.csv", index=False)
     fig_calibration(cal, obs_m, sol, out / "fig1_p_calibration.png")
@@ -342,7 +367,7 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
               "weekend_sd_range": [v if np.isfinite(v) else None for v in (sd_sol["sd_low"], sd_sol["sd_high"])],
               "weekend_sd_range_note": f"null = beyond the grid maximum {SD_GRID[-1]:.2f}",
               "weekend_factor": dm.weekend_factor,
-              "first_pass_walk_away_prob": first["p"],
+              "first_pass_walk_away_prob": first_p,
               "calibration_window": [str(CAL_START.date()), str(CAL_END.date())]}
     (out / "calibrated_parameters.json").write_text(json.dumps(params, indent=2, default=float), encoding="utf-8")
 
@@ -355,9 +380,10 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
 
     # 2. weekly validation at the calibrated p ---------------------------------
     tables = {"in_sample": final["weekly_by_p"][p_smm], "in_sample_no_weekend_level": weekly_table(inp, res_before)}
-    dm_a, _ = fit_demand(ds, CAL_START, SPLIT)
-    inp_b = replay.build_replay_input(ds, SPLIT, CAL_END)
-    tables["out_of_sample"] = weekly_table(inp_b, replay.simulate_replay(inp_b, dm_a, p_smm, replications))
+    tables["out_of_sample"], temporal_parameters = temporal_validation(ds, replications)
+    (out / "temporal_validation_parameters.json").write_text(
+        json.dumps(temporal_parameters, indent=2), encoding="utf-8"
+    )
     inp_h = replay.build_replay_input(ds, CAL_END, HOLDOUT_END)
     res_h = replay.simulate_replay(inp_h, dm, p_smm, replications)
     tables["holdout"] = weekly_table(inp_h, res_h)
@@ -423,7 +449,7 @@ def main(replications: int = 200, sens_replications: int = 1000) -> Path:
     fig_sensitivity(sens, bracket, out / "fig4_p_sensitivity.png")
 
     _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, level, monthly, prod, by_stock, sens,
-                   replications, sens_replications, first["p"], sd_sol, spread)
+                   replications, sens_replications, first_p, sd_sol, spread, temporal_parameters)
     return out
 
 
@@ -432,12 +458,12 @@ def _md(df: pd.DataFrame, **kw) -> str:
 
 
 def _write_summary(out, inp, est, dm, cal, obs_m, sol, p_smm, bracket, metrics, level, monthly, prod, by_stock, sens,
-                   replications, sens_replications, p_first, sd_sol, spread) -> None:
+                   replications, sens_replications, p_first, sd_sol, spread, temporal_parameters) -> None:
     pct = lambda v: f"{v:.1%}"  # noqa: E731
     labels = {"in_sample": "In-sample (Jan–Aug 2008)",
               "in_sample_no_weekend_level": "In-sample, independent weekend days (before)", "out_of_sample": "Out-of-sample (fit Jan–Jun, test Jul–Aug 2008)",
               "holdout": "Hold-out Sep 2008 – Feb 2009, calibration demand",
-              "holdout_level_adjusted": f"Hold-out, demand level × {level:.2f}"}
+              "holdout_level_adjusted": f"Hold-out, retrospective level adjustment × {level:.2f}"}
     m = metrics.copy()
     mt = pd.DataFrame({
         "Period": m["period"].map(labels), "Weeks used": m["weeks_used"], "Weeks": m["weeks"].astype(int),
@@ -559,8 +585,12 @@ which the model treats as an ordinary weekday.
   the weekend level). {pct(ins['coverage_90'])} of weeks fall inside the simulated 90% range
   ({pct(ins0['coverage_90'])} before; {pct(ins_nh['coverage_90'])} without holiday weeks). The rest is weekday
   co-movement and holidays. MAPE {pct(ins['mape'])} vs {pct(ins['model_noise_mape'])} if the model were exact.
-- **Out-of-sample:** fitted on Jan–Jun and tested on Jul–Aug 2008 the model is {pct(oos['bias'])}
-  too high: summer demand was lower than in the first half-year. The model has no seasonality.
+- **Out-of-sample:** the demand model, walk-away probability
+  (`p = {temporal_parameters['walk_away_prob']:.2f}`) and weekend spread
+  (`weekend_sd = {temporal_parameters['weekend_sd']:.2f}`) were all fitted on Jan–Jun
+  and frozen for Jul–Aug 2008. Weekly MAPE was {pct(oos['mape'])} and signed bias
+  was {pct(oos['bias'])}. The report's Jan–Aug fit is used only for the in-sample,
+  later hold-out and scenario results.
 - **Hold-out:** the visit calendar is real, so the fewer visits are already in the
   simulation; the remaining gap is the drop in demand itself, and it deepens month by month:
 

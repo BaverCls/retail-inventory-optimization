@@ -20,7 +20,7 @@ question
 
 | File | Purpose |
 |---|---|
-| `build_db.py` | Builds `analyst.db` (SQLite) from `../data.xlsx` and `../IE2_Report4_Results_v2.xlsx` |
+| `build_db.py` | Builds `analyst.db` (SQLite) from the curated repo workbook and `../IE2_Report4_Results_v2.xlsx`. An explicit local `../data.xlsx` takes precedence. |
 | `schema_doc.py` | Table and column descriptions given to the LLM; list of allowed tables |
 | `analyst.py` | Prompts, JSON schemas, SQL validator, read-only execution, Gemini and mock back-ends |
 | `ask.py` | Ask questions from the terminal |
@@ -39,7 +39,7 @@ IE-2 results: `ie2_product_parameters`, `ie2_scenarios`, `ie2_product_results`, 
 ```
 pip install -r requirements.txt
 python build_db.py            # after the IE-2 chain (step2 ... build_results_xlsx.py)
-python test_safety.py
+python -m pytest test_safety.py
 python evaluate.py --mock     # offline pipeline self-test (gold SQL, no LLM)
 $env:GEMINI_API_KEY = "..."   # PowerShell; key from Google AI Studio
 python ask.py "Which product cost us the most in lost sales?"
@@ -50,3 +50,8 @@ python evaluate.py            # real evaluation with Gemini
 `GEMINI_MODEL` can be set to a specific model name; otherwise the newest available stable "flash" model is
 chosen. `GEMINI_THINKING` (default low; minimal, low, medium, high or none) sets the reasoning depth. `python evaluate.py` scores the SQL step only; add `--explain` to also generate the answers. Rate-limit and network errors are retried automatically; after an interruption run `python evaluate.py --resume` to continue.
 Never commit the API key.
+
+The prototype checks access to local SQLite tables during query execution and runs
+with a read-only connection, row limit and execution timeout. The common FastAPI
+and React Analyst still requires the reporting sources and privileges described in
+the pending [CENG-2 contract](../../../../docs/contracts/ceng2-contract.md).

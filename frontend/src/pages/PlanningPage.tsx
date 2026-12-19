@@ -47,6 +47,11 @@ export function PlanningPage() {
 
   function tabUrl(id: string) {
     const next = new URLSearchParams(params);
+    if (id !== activeTab.id) {
+      // Run IDs and group names belong to the current tab's result set.
+      next.delete("run");
+      next.delete("group");
+    }
     next.set("tab", id);
     return { search: next.toString() };
   }

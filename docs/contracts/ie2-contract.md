@@ -116,3 +116,16 @@ The handoff keeps recorded test-period outcomes separate from planning
 features. Cycle-frequency conversion, expected profit, demand distributions,
 slot optimization, and `(s,S)` parameters remain with IE-2. The earlier
 0/1 Knapsack demonstration continues to read prototype runs. [Technical audit](../planning/phase-5.1-forecasting-audit.md)
+
+The [offline IE-2 replay](../../modules/ie2/report4/README.md#replay-with-a-saved-report-4-forecast)
+uses the existing handoff to refresh weekly forecasts and residual uncertainty
+for the submitted 25-product experiment. It records the forecast run and input
+fingerprints and retains the other submitted experiment inputs, including ABC
+classes, for comparability. The shared online output, persistence and dashboard
+contract remain pending for revisions to the academic methodology. The current
+application publishes verified historical replay bundles with
+`python -m app.services.publish_ie2 <platform_plan.json>`. The append-only run
+references the exact saved forecast handoff. Both React tabs read
+`GET /api/v1/ie2/plan`, which returns a saved run with schedule comparisons,
+allocations and paired reorder thresholds and targets. This runs no solver on
+request. Historical assumptions are identified in the presentation.

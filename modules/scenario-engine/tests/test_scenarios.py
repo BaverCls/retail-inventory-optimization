@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from simulation import engine, scenarios
+from simulation import engine, report5, scenarios
 
 PLAN = pd.DataFrame({
     "slot_id": ["T1-C1", "T1-C2", "T1-C3"],
@@ -50,6 +50,23 @@ def test_reorder_points_refill_fewer_products_with_the_same_demand():
 def test_missing_reorder_point_is_rejected():
     with pytest.raises(ValueError):
         _run(PLAN, reorder_points={1: 5})
+
+
+def test_report5_replenishment_compares_policies_on_the_same_physical_shelf():
+    alloc = pd.DataFrame({
+        "pid": [1, 2], "cap_phys": [15, 16], "s_abc_MWF": [10, 11], "S_MWF": [30, 16],
+        **{column: [2, 1] for column in report5.IE2_COLUMN.values()},
+    })
+    specs = {spec.scenario_id: spec.scenario for spec in report5.build_specs(PLAN, alloc, 0.7, 10)}
+    pd.testing.assert_frame_equal(specs["E_fill_to_par"].slot_plan, specs["E_sS"].slot_plan)
+    assert specs["E_sS"].slot_plan["capacity"].tolist() == [15, 15, 16]
+    assert specs["E_sS"].reorder_points == {1: 10, 2: 11}
+    alloc.loc[1, "s_abc_MWF"] = 17
+    with pytest.raises(ValueError, match="reorder thresholds"):
+        report5.build_specs(PLAN, alloc, 0.7, 10)
+    alloc.loc[1, report5.IE2_COLUMN[3]] = 2
+    with pytest.raises(ValueError, match="slot budget"):
+        report5.build_specs(PLAN, alloc, 0.7, 10)
 
 
 def test_export_writes_catalog_kpis_and_json(tmp_path):

@@ -272,6 +272,11 @@ def test_run_api_paginates_and_exposes_results_status_and_validation_errors(stor
     engine, _, _ = stored_forecast
     old = run_optimization(engine, explicit(status="approved", reference="Test review"))
     new = run_optimization(engine, explicit(source_kind="assumed"))
+    # Sequential calls can share a clock tick on Windows. This test exercises the timestamp ordering.
+    with Session(engine) as db, db.begin():
+        old_record = db.get(OptimizationRun, old.run_id)
+        new_record = db.get(OptimizationRun, new.run_id)
+        old_record.created_at = new_record.created_at - WEEK
 
     def session():
         with Session(engine) as session:

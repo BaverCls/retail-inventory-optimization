@@ -73,6 +73,19 @@ def test_missing_results_are_503(tmp_path, monkeypatch):
     assert response.json() == {"detail": "Scenario results are unavailable"}
 
 
+def test_invalid_saved_results_are_503(client, tmp_path):
+    invalid = {**RESULTS, "walk_away_prob": {"value": 0.7}}
+    (tmp_path / results.RESULTS_FILE).write_text(json.dumps(invalid), encoding="utf-8")
+    assert client.get("/api/v1/scenarios").status_code == 503
+    assert client.get("/api/v1/scenarios/A_visits_5").status_code == 503
+
+
+@pytest.mark.parametrize("content", ["scenario_id,product_id\n", "scenario_id,product_id\nA_visits_5,155\n"])
+def test_missing_or_invalid_product_rows_are_503(client, tmp_path, content):
+    (tmp_path / results.PRODUCTS_FILE).write_text(content, encoding="utf-8")
+    assert client.get("/api/v1/scenarios/A_visits_5").status_code == 503
+
+
 def test_saved_report5_results_match_the_schema(monkeypatch):
     if not (results.DEFAULT_RESULTS_DIR / results.RESULTS_FILE).exists():
         pytest.skip("Report No. 5 results are not present")
