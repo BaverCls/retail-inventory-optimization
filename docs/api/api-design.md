@@ -106,6 +106,22 @@ provenance before displaying or interpreting a provisional run.
 An unknown UUID returns 404. Malformed UUIDs and invalid pagination return
 422. Database availability failures follow the existing 503 handling.
 
+## Scenario API (optional, CEN-2)
+
+These routes read the saved what-if results written by the
+[scenario engine](../../modules/scenario-engine/ROADMAP.md). They use no
+database and run no simulation; the results are model-generated.
+
+| Route | Response |
+| --- | --- |
+| `GET /api/v1/scenarios` | Result metadata (`title`, `status`, `data_source`, `demand_model`, `walk_away_prob` with its supported range, `horizon_days`, `replications`, `start`, `assumptions`, `how_to_read`), `kpi_definitions` with unit and meaning, and `scenarios`. Each scenario has its settings and `kpis` keyed by KPI name with `mean`, `ci_low`, `ci_high` (95% confidence interval over replications) and `unit`. |
+| `GET /api/v1/scenarios/{scenario_id}` | One scenario as above plus `products`: per-product means of demand, first-choice and substitute sales, lost sales, stock-out days, slots and shelf units |
+
+The files are read from `SCENARIO_RESULTS_DIR`, by default
+`modules/scenario-engine/outputs/report5`. Non-finite numbers are returned as
+null. An unknown scenario returns 404; missing or unreadable result files return
+503 with `{"detail":"Scenario results are unavailable"}`.
+
 ## Error responses
 
 OpenAPI documents the existing responses for database-backed reads. An
@@ -120,5 +136,6 @@ independently.
 
 The dashboard consumes these read routes through its workspace adapter.
 Demand Forecast pins related requests to the listed run. Assortment displays
-saved comparisons and provenance. The unfinished views show their integration
+saved comparisons and provenance. Scenario Sandbox displays the saved what-if
+results with their assumptions. The unfinished views show their integration
 status. [Frontend integration](../../frontend/README.md)

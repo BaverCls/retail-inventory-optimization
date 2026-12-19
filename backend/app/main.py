@@ -11,6 +11,7 @@ from app.api.health import router as health_router
 from app.api.optimization import router as optimization_router
 from app.api.retail import router as retail_router
 from app.api.historical_forecast import router as historical_forecast_router
+from app.api.scenario import router as scenario_router
 from app.core.config import DatabaseConfigurationError
 
 app = FastAPI(title="Retail Decision Support — CENG-1", version="0.1.0")
@@ -19,6 +20,7 @@ app.include_router(retail_router)
 app.include_router(forecast_router)
 app.include_router(historical_forecast_router)
 app.include_router(optimization_router)
+app.include_router(scenario_router)
 logger = logging.getLogger(__name__)
 
 
