@@ -1,0 +1,33 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "mode": "LLM evaluation",
+ "questions": 22,
+ "query_questions": 19,
+ "refusal_questions": 3,
+ "json_valid_rate": 1.0,
+ "sql_valid_rate": 1.0,
+ "execution_rate": 1.0,
+ "execution_accuracy": 0.947,
+ "refusal_accuracy": 1.0,
+ "overall_accuracy": 0.955,
+ "reviewed_execution_accuracy": 1.0,
+ "reviewed_overall_accuracy": 1.0,
+ "reviewed_overrides": [
+  "Q14"
+ ],
+ "repaired_queries": 0,
+ "llm_calls_this_run": 0,
+ "mean_seconds": 4.0,
+ "accuracy_by_category": {
+  "IE-2 Pareto": 1.0,
+  "IE-2 assortment": 1.0,
+  "IE-2 dead stock": 1.0,
+  "IE-2 lost sales": 1.0,
+  "IE-2 policy": 0.8,
+  "IE-2 slow movers": 1.0,
+  "data aggregation": 1.0,
+  "data lookup": 1.0,
+  "data ranking": 1.0,
+  "refusal": 1.0
+ }
+}

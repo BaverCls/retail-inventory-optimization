@@ -20,6 +20,12 @@ service-level/lost-sales/dead-stock definitions, inputs/outputs, and persistence
 remain pending confirmation. Do not turn mock screen values or reported dataset
 fields into mathematical rules.
 
+## Contributions
+
+- [Progress Report No. 4](report4/README.md): operator refill rule, slot
+  allocation (DP/Greedy), `(R,s,S)` replenishment, visit-frequency scenarios,
+  Pareto/slow-moving/dead-stock analysis, and the results workbook.
+
 See [methodology](../../docs/methodology.md) and the pending
 [IE-2 contract](../../docs/contracts/ie2-contract.md). Expose agreed contributions
 through documented contracts/adapters rather than private implementation imports.

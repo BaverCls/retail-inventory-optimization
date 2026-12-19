@@ -1,0 +1,4 @@
+analyst.db
+eval_log.jsonl
+__pycache__/
+.env

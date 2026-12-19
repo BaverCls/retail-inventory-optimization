@@ -1,0 +1,8 @@
+[
+ {
+  "id": "Q14",
+  "verdict": "correct",
+  "note": "Right scenario and value (1/wk Mon, 1012.28 USD). It names the schedule through scenario_name ('F 1/wk Mon | DP slots, (R,s,S)') instead of the visit_schedule column, so the strict column match fails.",
+  "sql": "SELECT scenario_name, net_contribution_k20 FROM ie2_scenarios WHERE scenario_group = 'F: fixed weekly visit schedule' AND slot_allocation = 'DP' AND refill_policy = '(R,s,S), ABC service targets' AND demand_multiplier = 1.0 ORDER BY net_contribution_k20 DESC LIMIT 1"
+ }
+]
