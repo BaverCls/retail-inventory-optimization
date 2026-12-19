@@ -122,6 +122,24 @@ The files are read from `SCENARIO_RESULTS_DIR`, by default
 null. An unknown scenario returns 404. Missing, unreadable or schema-invalid
 results return 503 with `{"detail":"Scenario results are unavailable"}`.
 
+## IE-2 plan API
+
+| Route | Response |
+| --- | --- |
+| `GET /api/v1/ie2/plan` | The latest published `run_id` and `plan`, with the source forecast run, operator baseline and four visit schedules. Each schedule contains DP and Greedy slots, objectives, `reorder_point`, `target_stock` and simulated performance. |
+
+The route runs no solver. It returns 404 when no plan is published.
+
+## AI Analyst API
+
+| Route | Response |
+| --- | --- |
+| `POST /api/v1/analyst/query` | Accepts `{"question": "..."}` with 1 to 500 characters. Returns `status`, `view`, `columns`, `rows` and `truncated`. |
+
+A missing key, provider failure, unavailable data or unsupported question returns
+200 with the corresponding `status`.
+[Access controls](../contracts/ceng2-contract.md#text-to-sql)
+
 ## Error responses
 
 OpenAPI documents the existing responses for database-backed reads. An
@@ -137,5 +155,5 @@ independently.
 The dashboard consumes these read routes through its workspace adapter.
 Demand Forecast pins related requests to the listed run. Assortment displays
 saved comparisons and provenance. Scenario Sandbox displays the saved what-if
-results with their assumptions. The unfinished views show their integration
-status. [Frontend integration](../../frontend/README.md)
+results with their assumptions. Replenishment and the 32-slot assortment read the
+published IE-2 plan. [Frontend integration](../../frontend/README.md)

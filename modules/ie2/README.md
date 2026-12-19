@@ -15,10 +15,8 @@ and supporting artifacts. Internal organization may adapt to dataset/model needs
 directories are responsibility boundaries, not rigid technical restrictions.
 Coordinate shared data and interfaces before changes and preserve others' work.
 
-Exact objectives, capacity/profit inputs, parameter formulas, safety stock,
-service-level/lost-sales/dead-stock definitions, inputs/outputs, and persistence
-remain pending confirmation. Do not turn mock screen values or reported dataset
-fields into mathematical rules.
+IE-2 approved the objective, capacity, policy parameters, costs and service
+targets on 2026-12-20. The contract records them, including which are assumptions.
 
 ## Contributions
 
@@ -26,6 +24,6 @@ fields into mathematical rules.
   allocation (DP/Greedy), `(R,s,S)` replenishment, visit-frequency scenarios,
   Pareto/slow-moving/dead-stock analysis, and the results workbook.
 
-See [methodology](../../docs/methodology.md) and the pending
+See [methodology](../../docs/methodology.md) and the
 [IE-2 contract](../../docs/contracts/ie2-contract.md). Expose agreed contributions
 through documented contracts/adapters rather than private implementation imports.

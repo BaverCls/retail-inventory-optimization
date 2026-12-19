@@ -52,6 +52,6 @@ chosen. `GEMINI_THINKING` (default low; minimal, low, medium, high or none) sets
 Never commit the API key.
 
 The prototype checks access to local SQLite tables during query execution and runs
-with a read-only connection, row limit and execution timeout. The common FastAPI
-and React Analyst still requires the reporting sources and privileges described in
-the pending [CENG-2 contract](../../../../docs/contracts/ceng2-contract.md).
+with a read-only connection, row limit and execution timeout. The shared FastAPI
+and React Analyst uses PostgreSQL reporting views instead. Its interface is in the
+[CENG-2 contract](../../../../docs/contracts/ceng2-contract.md).

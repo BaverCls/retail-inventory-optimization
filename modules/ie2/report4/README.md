@@ -1,8 +1,8 @@
 # IE-2 Progress Report No. 4: assortment, replenishment and performance analysis
 
-Status: IE-2 analysis for Progress Report No. 4. The results below are IE-2's
-proposal; the shared [IE-2 contract](../../../docs/contracts/ie2-contract.md)
-is not changed by this folder and still needs team confirmation.
+Status: IE-2 analysis for Progress Report No. 4. IE-2 approved the results and
+assumptions on 2026-12-20. The [IE-2 contract](../../../docs/contracts/ie2-contract.md)
+records the approved rules.
 
 This folder holds the code, inputs and results of the IE-2 part of Report 4 for
 vending machine 9561. It follows the joint decisions D1–D8 of IE-1 Report 4:

@@ -1,7 +1,7 @@
 # Final integration QA and demonstration
 
 This review predates the final integration. Supabase publication, the IE-2 plan
-and the shared AI Analyst have since been completed; see the
+the shared AI Analyst and IE-2's approval have since been completed; see the
 [current status](status.md#final-integration).
 
 ## Repository and runtime
@@ -151,5 +151,5 @@ git diff --check
 - Show both forecast horizons and the separate 13-week planning tab. Explain the positive planning bias and keep the prototype available for comparison.
 - Show the labeled 20-slot demo. Present the separate 32-slot IE-2 comparison and its cost and service assumptions from the offline replay.
 - In Scenario Sandbox, select Group E and compare the two policies using the same physical shelf. State that its fill rates are simulated.
-- Show the pending Replenishment and AI Analyst states, and demonstrate the separate SQLite mock pipeline if useful for the defense.
+- Show Replenishment with the IE-2 assumptions. Ask AI Analyst a question once `GEMINI_API_KEY` is set and checked.
 - Check navigation and retry behavior in English and Turkish. Seed the demo database and run the API checks before presenting.

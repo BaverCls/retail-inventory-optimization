@@ -1,7 +1,7 @@
 # Replenishment and Assortment Planning for a Shelf-Constrained Retail Point, with an LLM Analyst
 
 A university Interdisciplinary Project developing a decision-support system for
-a small retail point. The planned system combines historical sales data with
+a small retail point. The system combines historical sales data with
 demand forecasting, shelf-constrained assortment and replenishment planning,
 and an LLM analytics assistant.
 
@@ -24,7 +24,7 @@ deployment or a complex interface.
 - Frontend: React, Vite, TypeScript.
 - Backend: Python, FastAPI.
 - Database: PostgreSQL with SQLAlchemy and Alembic.
-- Analytical modules: primarily Python (pending integration).
+- Analytical modules: Python, with saved results published to PostgreSQL.
 
 ## Architecture
 
@@ -51,7 +51,8 @@ tests/                    Reserved for system and cross-module tests
 
 ## Current status
 
-The repository provides the CENG-1 data platform and integrated dashboard.
+The core modules are integrated in one FastAPI and React application backed by
+PostgreSQL.
 
 - A reproducible import validates the curated workbook for machine 9561, creates
   canonical weekly sales, and loads the migrated PostgreSQL schema. FastAPI
@@ -61,15 +62,19 @@ The repository provides the CENG-1 data platform and integrated dashboard.
 - The [assortment CLI](docs/optimization.md) compares Greedy and Dynamic Programming
   on shared inputs and saves results for the optimization read API. The
   workbook-backed demonstration uses provisional assumptions.
-- Overview, Products & Data, Demand Forecast, and Assortment Optimization use
-  the read API. Replenishment, Scenario Sandbox, and AI Analyst show their
-  integration status until their respective components are available.
+- The 32-slot assortment and `(s,S)` replenishment tabs show the published IE-2
+  plan. The earlier 20-slot comparison stays available as a labeled prototype.
+- AI Analyst turns a question into a bounded read-only query and shows the
+  returned rows. It requires `GEMINI_API_KEY`. Written explanations of the rows
+  and live Gemini verification remain open.
+- Scenario Sandbox, under Planning, shows saved simulation results.
 
 The historical source is the [curated 9561 workbook](data/reference/Otomat_9561_Veri_Seti.xlsx),
 prepared from the Conlon & Mortimer replication package. Its
 [profile](docs/data/dataset-profile.md) and [dictionary](docs/data/data-dictionary.md)
-document the available fields and quality limitations. IE-2 approval of
-assortment inputs and the exact `(s,S)` replenishment policy remains pending.
+document the available fields and quality limitations. IE-2 approved the
+assortment and replenishment results and their assumptions on 2026-12-20.
+[IE-2 contract](docs/contracts/ie2-contract.md)
 
 ## Getting started
 
@@ -104,6 +109,7 @@ the environment and `.venv/bin/python` for subsequent commands. Activation is
 not required.
 
 See the [backend setup guide](backend/README.md) for PostgreSQL configuration.
+Set `GEMINI_API_KEY` in the ignored root `.env` to enable AI Analyst.
 
 For port 8001, [health](http://127.0.0.1:8001/health) and
 [interactive API documentation](http://127.0.0.1:8001/docs) are available.
@@ -146,6 +152,4 @@ TypeScript validation; `npm.cmd run typecheck` is also available separately.
 - [Architecture decisions](docs/decisions/) and [open decisions](docs/decisions/open-decisions.md)
 - Component guides: [backend](backend/README.md), [frontend](frontend/README.md), [optional scenario migration](modules/scenario-engine/MIGRATION.md)
 
-Next, review the forecasting settings and results with IE-1 and confirm inputs
-and rules for assortment and replenishment with IE-2. The
-[roadmap](docs/planning/ceng1-roadmap.md) describes the handoffs.
+Remaining work is listed in the [implementation status](docs/planning/status.md#next-work).

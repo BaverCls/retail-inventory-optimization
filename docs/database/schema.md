@@ -119,9 +119,13 @@ subsequent migrations and explicitly enable RLS on new project tables.
 Downgrading this revision leaves access protections in place.
 [QA-06 verification](../planning/phase-4.1-quality-audit.md#qa-06-remediation-and-verification)
 
-## Replenishment handoff
+## IE-2 plans and reporting views
 
-Recorded stock, slot capacity, unit prices and costs support IE-2's review.
-Replenishment persistence depends on IE-2's approved output and requirements.
-Operational assumptions and CENG-2 read access to approved analytical results
-remain TBD in the [integration contracts](../contracts/).
+Revision `0006_final_planning` adds `ie2_runs`. Each append-only row stores a
+validated plan as JSON, its unique SHA-256 fingerprint and a foreign key to the
+source `report4_runs` forecast.
+
+The `retail_reporting` schema exposes `sales`, `forecasts`, `plans` and `policies`.
+Only these views are granted to `retail_analyst_reader`, a role without login.
+The analyst assumes it inside a read-only transaction.
+[IE-2 contract](../contracts/ie2-contract.md) · [CENG-2 contract](../contracts/ceng2-contract.md)

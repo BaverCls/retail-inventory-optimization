@@ -50,7 +50,7 @@ are preserved separately from curated slot-based sales totals.
 | `column_number` | Slot_Ziyaret / Kolon | Integer | Observed `column_num`. |
 | `product_id` | Slot_Ziyaret / Ürün ID | Integer | Observed `new_pro_id` at that visit. References the catalog. |
 | `capacity` | Slot_Ziyaret / Slot kapasitesi | Integer | Observed slot capacity in units. |
-| `par_level` | Slot_Ziyaret / Dolum hedefi (par) | Integer | Observed historical operator fill target in units. Future policy settings remain TBD. |
+| `par_level` | Slot_Ziyaret / Dolum hedefi (par) | Integer | Observed historical operator fill target in units. The approved IE-2 policy uses its own targets. |
 | `arrival_stock` | Slot_Ziyaret / Varış stoku | Integer | Upstream-derived calculated arrival inventory, `current_inv_calc`. |
 | `counted_arrival_stock` | Slot_Ziyaret / Varışta sayılan stok | Integer | Observed recorded count, `current_inv_enter`. |
 | `units_added` | Slot_Ziyaret / Eklenen | Integer | Observed quantity added during service, `added`. |

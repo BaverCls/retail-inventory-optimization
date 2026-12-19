@@ -1,6 +1,8 @@
 # IE-2 Integration Contract
 
-Status: Pending — interface details require owner/consumer confirmation.
+Status: IE-2 approved the 32-slot allocation, `(s,S)` results and their cost and
+service assumptions on 2026-12-20, as reported by the project team. The published
+interface is implemented.
 
 Aligned to finalized Progress Report No. 1. IE-2 leads assortment optimization
 formulation, inventory replenishment planning, and operational performance
@@ -12,93 +14,82 @@ replenishment ownership does not transfer to CENG-1.
 
 | Item | Agreement |
 | --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Persistence requirements | TBD |
-| CENG-2 requirements | TBD |
+| Input | Saved Report 4 forecast handoff and the submitted IE-2 product parameters |
+| Output | DP and Greedy slots per product, with expected gross profit, for 1, 2, 3 and 5 visits per week |
+| Invocation method | Offline replay, then `python -m app.services.publish_ie2 <platform_plan.json>` |
+| Persistence requirements | Append-only `ie2_runs`, linked to the exact forecast run |
+| CENG-2 requirements | Read access through `retail_reporting.plans` |
 
-The agreed methodological basis is capacity-constrained Knapsack, comparing
-Greedy and Dynamic Programming by objective value, capacity utilization, and
-computational performance. Exact formulation, coefficients, capacity units,
-input structures, and discretization remain subject to IE-2 confirmation.
+The decision is the number of slots per product, from 0 to 5, within 32 slots.
+The objective is expected gross profit over 13 weeks. Demand per visit uses the
+IE-1 mean and residual uncertainty. Slot capacity is the 95th percentile of
+end-of-visit stock per slot in 2008 before the test period. DP is exact and
+Greedy adds the slot with the largest gain.
+[Implementation](../../modules/ie2/report4/sim.py)
 
 The [CENG-1 prototype](../optimization.md) can run both algorithms on explicit
 coefficients and store a comparison for review. Its CLI and read API describe the
-CENG-1 implementation. The shared interface and academic formulation above
-remain pending with IE-2 and consumers.
+CENG-1 implementation. It uses a separate 0/1 formulation with a provisional
+20-slot budget and is not the approved IE-2 result.
 
 ## Replenishment
 
 | Item | Agreement |
 | --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Persistence requirements | TBD |
-| CENG-2 requirements | TBD |
+| Input | Allocated slots, physical slot capacity, IE-1 mean and residual uncertainty, ABC class and visit schedule |
+| Output | `reorder_point`, `target_stock` and simulated performance for each schedule |
+| Invocation method | Published in the same bundle as the allocation |
+| Persistence requirements | Append-only `ie2_runs` |
+| CENG-2 requirements | Read access through `retail_reporting.plans` and `retail_reporting.policies` |
 
-The policy family is `(s,S)`. Exact formulas and parameter rules for reorder
-point `s`, order-up-to level `S`, lead times, costs, safety stock, service level,
-estimated lost sales, and replenishment timing remain **TBD** with IE-2.
+The policy is periodic review `(R,s,S)`. `d` and `sigma` are the
+daily demand mean and uncertainty derived from the weekly IE-1 values. `z` is the
+normal quantile of the service target.
 
-An agreed delivery can refer to the canonical product and machine IDs and, when
-used, the UUIDs of saved forecasts and assortment comparisons. CENG-1 can
-resolve product, visit and stock observations through the [retail API](../api/api-design.md).
-Historical ending stock and par levels retain their workbook meanings. Saved
-future forecasts are model-generated sales estimates. IE-2 supplies the policy
-inputs, approved output values, units, timing and operational definitions.
-CENG-1 can validate references and the agreed output structure through the
-replenishment adapter once the interface is confirmed.
+| Parameter | Approved rule | Basis |
+| --- | --- | --- |
+| Review period `R` | 7 / visits per week | Visit schedule |
+| Order-up-to level `S` | Slots × physical slot capacity | Derived |
+| Reorder point `s` | `ceil(d × R + z × sigma × sqrt(R))`, capped at `S` | IE-1 forecast and service target |
+| Service targets | 95% (A), 90% (B), 85% (C) cycle service | Assumption |
+| Lead time | 0 days; the operator refills during the visit | Observed practice |
+| Visit cost | 10 per visit | Assumption |
+| Refill cost | 0.10 per product refilled | Assumption |
+| Holding cost | 25% of unit cost per year | Assumption |
+| Lost sales penalty | Lost unit margin, without goodwill cost or substitution | Assumption |
 
-This illustrative reference payload uses existing identifier shapes. Policy
-fields and the required/optional status of run references remain TBD.
-
-```json
-{
-  "pos_id": 9561,
-  "product_id": 155,
-  "forecast_run_id": "00000000-0000-4000-8000-000000000001",
-  "optimization_run_id": "00000000-0000-4000-8000-000000000002"
-}
-```
+IE-2 reports costs in USD. The source workbook does not state a currency. Approval
+does not turn these assumptions into observed data. Publication rejects a plan
+whose `s` exceeds `S`.
 
 ## Operational definitions
 
-IE-2 leads operational interpretation; exact calculation responsibilities and
-interfaces are coordinated with CENG-1 and CENG-2. The following pending items
-are preserved from the initial skeleton without adopting its old LLM ownership.
+IE-2 defines these measures in its Report 4 analysis. The slow-moving and
+dead-stock thresholds are IE-2 proposals.
 
 | Item | Lost sales | Dead stock |
 | --- | --- | --- |
-| Definition | TBD | TBD |
-| Calculation owner | TBD | TBD |
-| Persistence | TBD | TBD |
+| Definition | Reconstructed demand not served in the simulation | More than 13 weeks of cover at the test-period sales rate, or no sale for at least 4 consecutive weeks on the shelf |
+| Calculation owner | IE-2, `sim.py` | IE-2, `step4.py` |
+| Persistence | Per schedule in the published plan | Results workbook; not in the shared database |
 
-Distinguish observed sales/inventory, derived estimates, and assumed parameters.
-Neither a mock screen nor an unprofiled dataset field settles these definitions.
+A slow-moving product sells less than one unit per operator visit. Distinguish
+observed sales and inventory, derived estimates and assumed parameters.
 
 ## Related responsibilities and open decisions
 
 LLM/Text-to-SQL is now documented in [the CENG-2 contract](ceng2-contract.md),
 not assigned to IE-2. See [methodology](../methodology.md) for confirmed scope.
 
-- Confirm the mathematical/operational details and required data with IE-2.
-- Confirm input/output, invocation, errors, persistence, and consumers before
-  implementing cross-module interfaces.
-- Confirm operational metrics, calculation assignment, and how assumptions are
-  recorded and interpreted in reports and the analyst.
-
-Owner and consumer confirmation is required before finalizing a shared schema,
-replenishment validation, persistence or exposure.
+- Decide with CENG-2 whether dead stock and ABC results belong in the analyst.
+- Coordinate any change to the formulas, parameters or published output first.
 
 ## Report 4 inputs from IE-1
 
 The historical `GET /api/v1/forecasting/report-4/runs/{run_id}/handoff`
 returns the candidates recorded at the last visit before the test window.
 IE-1 and IE-2 supplied the methodology and experimental reference material.
-CENG-1 integrated these upstream forecast inputs. Downstream adoption and
-contract sign-off remain with IE-2 and relevant consumers.
+CENG-1 integrated these upstream forecast inputs. The approved IE-2 plan uses them.
 
 | Fields | Meaning |
 | --- | --- |
@@ -121,9 +112,7 @@ The [offline IE-2 replay](../../modules/ie2/report4/README.md#replay-with-a-save
 uses the existing handoff to refresh weekly forecasts and residual uncertainty
 for the submitted 25-product experiment. It records the forecast run and input
 fingerprints and retains the other submitted experiment inputs, including ABC
-classes, for comparability. The shared online output, persistence and dashboard
-contract remain pending for revisions to the academic methodology. The current
-application publishes verified historical replay bundles with
+classes, for comparability. The application publishes verified historical replay bundles with
 `python -m app.services.publish_ie2 <platform_plan.json>`. The append-only run
 references the exact saved forecast handoff. Both React tabs read
 `GET /api/v1/ie2/plan`, which returns a saved run with schedule comparisons,

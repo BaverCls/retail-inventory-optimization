@@ -1,6 +1,7 @@
 # CENG-2 Integration Contract
 
-Status: Pending — interface details require owner/consumer confirmation.
+Status: The analyst interface is implemented. CENG-2 sign-off, written explanations
+and live Gemini verification remain open.
 
 Aligned to finalized Progress Report No. 1. CENG-2 owns the LLM-assisted analytical
 component, Text-to-SQL implementation, system integration, and testing. CENG-1
@@ -17,37 +18,29 @@ autonomously change inventory decisions.
 
 | Item | Agreement |
 | --- | --- |
-| Input | TBD |
-| Output | TBD |
-| Invocation method | TBD |
-| Data access method | TBD |
-| Required database tables/views | TBD |
-| Structured output format | TBD |
-| LLM provider | TBD |
+| Input | `question`, 1 to 500 characters |
+| Output | `status`, `view`, `columns`, `rows` and `truncated`. A written explanation of the rows is not implemented. |
+| Invocation method | `POST /api/v1/analyst/query`, used by the AI Analyst page |
+| Data access method | The provider returns a structured query plan. The backend validates it and compiles parameterized SQL. The model does not supply SQL text. |
+| Required database tables/views | The four `retail_reporting` views below |
+| Structured output format | `status` is `ok`, `not_configured`, `provider_error`, `data_unavailable` or `unsupported` |
+| LLM provider | Gemini, configured with `GEMINI_API_KEY` and optionally `GEMINI_MODEL` |
 
 ## Text-to-SQL
 
-Text-to-SQL is included in the finalized methodological scope, not an undecided
-feature. Its implementation and final interface remain pending.
+Text-to-SQL is included in the finalized methodological scope.
 
 | Item | Agreement |
 | --- | --- |
-| Allowed database access | Read-only requirement; exact mechanism/scope TBD |
-| Reporting views | TBD |
+| Allowed database access | Read-only transaction under `retail_analyst_reader`, three-second timeout, at most 50 displayed rows |
+| Reporting views | `sales`, `forecasts`, `plans`, `policies` |
 
-No database access is granted and no query-control mechanism is implemented by
-this document. Agree permitted data/views, query validation, failure behavior,
-and result handling with CENG-1 before connecting the analyst.
+The views cover weekly sales, the latest saved planning forecast and the latest
+published IE-2 plan. ABC classes, dead stock and scenario results are outside
+their scope. CENG-2 decides with CENG-1 whether to add them.
 
-The [IE-2 SQLite prototype](../../modules/ie2/report4/llm/README.md) is available
-for offline evaluation. Its read-only query executor checks the local table
-allowlist during execution. Decisions on the common application's PostgreSQL
-views and public analyst interface are now implemented for the curated study at
-`POST /api/v1/analyst/query`. The existing Gemini provider returns a bounded
-structured query plan. The backend compiles it to parameterized SQL over four
-reporting views and executes under `retail_analyst_reader` in a read-only
-transaction with a three-second SQL timeout and a maximum of 50 displayed rows.
-The answer shows returned rows and their data source. Set `GEMINI_API_KEY` locally.
+The [IE-2 SQLite prototype](../../modules/ie2/report4/llm/README.md) remains
+available for offline evaluation.
 
 ## System integration and testing
 
@@ -84,13 +77,16 @@ Report 5 and to the later, unadjusted hold-out.
 
 ### Historical replay rules
 
+These rows describe the existing [implementation](../../modules/scenario-engine/simulation/replay.py),
+which remains subject to team confirmation.
+
 | Item | Agreement |
 | --- | --- |
-| Time step | TBD |
-| Initial inventory | TBD |
-| Lead time behavior | TBD |
-| Stockout behavior | TBD |
-| Replenishment behavior | TBD |
+| Time step | Daily between recorded service events |
+| Initial inventory | Shelf stock recorded at the first event |
+| Lead time behavior | None; recorded end stock applies at each service event |
+| Stockout behavior | Substitution or walk-away under the calibrated demand model |
+| Replenishment behavior | Every slot is restored to the stock the operator recorded |
 
 ### Scenario metrics
 
@@ -118,9 +114,10 @@ logic or coupling internals directly to routes/database models.
 
 ## Core open decisions
 
-- Final analyst input/output, invocation, error behavior, provider, and packaging.
-- Permitted data/views, read-only access/query controls, and result persistence.
-- Component handoffs and system-level evaluation/test acceptance criteria.
+- Written explanations grounded in the returned rows.
+- Live Gemini evaluation of the shared application.
+- Whether the analyst should cover ABC classes, dead stock and scenarios.
+- System-level test cases and acceptance criteria.
 
 Optional scenario questions do not block the core data/forecasting/optimization,
 replenishment, and LLM integration roadmap.

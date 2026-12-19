@@ -57,14 +57,16 @@ origin. Database credentials belong only in the backend environment.
    predictions. MAPE is already in percent and MASE is a ratio. Unavailable
    metrics, failed model outcomes, and incomplete future forecasts are shown
    explicitly.
-4. **Planning → Assortment Optimization** opens the latest saved run by default.
-   Select another recent run or use its `run` query parameter to review it.
-   Check both algorithms' selections, capacity, and objective gap. The
-   provisional badge and provenance describe the assumed budget and forecast
-   sales contribution. The view reads saved results.
-5. **Replenishment**, **Scenario Sandbox**, and **AI Analyst** show awaiting
-   integration states. IE-2 owns the replenishment policy. Scenario work is
-   optional. CENG-2 owns the analyst integration.
+4. **Planning → Assortment Optimization** shows the published 32-slot IE-2 plan
+   with DP, Greedy and observed slots for each visit frequency. The earlier
+   20-slot comparison opens separately and keeps its provisional badge,
+   provenance and `run` query parameter.
+5. **Planning → Replenishment** shows `s`, `S` and simulated performance against
+   the operator baseline, with the assumptions listed.
+6. **Planning → Scenario Sandbox** shows saved simulation results with their
+   confidence intervals. It is optional work.
+7. **AI Analyst** shows the rows returned for a question. It reports when the
+   Gemini key is missing.
 
 Loading and empty results are shown in the existing cards. Failed requests
 show an error and retry control. Archived fixtures under `src/data/mock/`

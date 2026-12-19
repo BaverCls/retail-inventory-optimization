@@ -135,11 +135,6 @@ Candidate rows use the saved product names and compare both
 input provenance are displayed with the comparison. The dashboard reads
 previously saved CLI runs through the optimization read API.
 
-IE-2 still needs to approve the eligible pool, contribution definition and
-values, capacity basis/budget/weights, any exact discretization and the Greedy
-ranking. With the existing one-budget binary model, these are input and
-configuration changes. A different ranking would require changing the Greedy
-ordering. If the academic formulation needs additional constraints or another
-decision variable, review the algorithm and shared contract with the owners.
-Replenishment can use the catalog and saved run references once IE-2 supplies
-its approved output contract. [Replenishment boundary](contracts/ie2-contract.md#replenishment)
+This comparison is a provisional prototype. IE-2 approved a separate 32-slot
+formulation with several slots per product, shown on the same tab.
+[Approved formulation](contracts/ie2-contract.md#assortment-optimization)

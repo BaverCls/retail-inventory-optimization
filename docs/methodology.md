@@ -1,8 +1,7 @@
 # Project methodology
 
 Basis: finalized Progress Report No. 1, as summarized in the supplied project
-realignment brief. This document records its agreed direction, not completed
-implementations or finalized integration payloads. The report governs scope,
+realignment brief. The report governs scope,
 methodology, and responsibilities; [contracts](contracts/) govern agreed
 cross-component interfaces. See [current status](planning/status.md).
 
@@ -31,8 +30,8 @@ replenishment planning even when CENG-1 implements supporting technical logic.
 The leading public dataset source is the Conlon & Mortimer replication package.
 Candidate files are `vv_snacks.parquet`, `vvi_all.parquet`, and
 `product_data.parquet`; the current retail-point filter is `pos_id == 9561`.
-These file/field descriptions come from the planning brief and have **not** been
-validated against local data. See [data guidance](../data/README.md).
+The project uses a curated workbook prepared from that package. Its fields are
+[profiled](data/dataset-profile.md). See [data guidance](../data/README.md).
 
 CENG-1 implements preparation in coordination with IE analytical requirements:
 
@@ -47,8 +46,8 @@ Keep observed records, derived values, model-generated outputs, and assumptions
 distinguishable. Missing holding/ordering costs, lead times, shelf dimensions,
 lost-sales penalties, or other operational values may be supplied as explicit,
 reviewed assumptions. Do not present assumed values as measured data, or silently
-equate observed sales with unconstrained demand. Record provenance and limitations;
-the exact data dictionary and provenance fields remain **TBD** after profiling.
+equate observed sales with unconstrained demand. The
+[data dictionary](data/data-dictionary.md) records provenance and limitations.
 
 ## 2. Demand forecasting
 
@@ -75,10 +74,10 @@ interpretation. CENG-1 implements the agreed **Greedy heuristic** and
 **Dynamic Programming** approaches.
 
 Compare objective function value, capacity utilization, and computational
-performance on agreed inputs. Shelf-capacity and contribution/profit inputs,
-units, objective coefficients, decision variables, discretization, and other
-formulation details require IE-2 confirmation. An interface fixture is not an
-approved objective function. No additional optimizer or detailed planogram
+performance on agreed inputs. IE-2's approved model assigns 0 to 5 slots per product
+within 32 slots to maximize expected gross profit. The earlier 20-slot 0/1
+comparison is a CENG-1 prototype. [Formulation](contracts/ie2-contract.md#assortment-optimization)
+No additional optimizer or detailed planogram
 optimization is included in scope.
 
 ## 4. Inventory replenishment planning
@@ -90,10 +89,8 @@ when the agreed design requires it.
 
 Planning considers demand forecasts, lead times, inventory costs, service level,
 estimated lost sales, and explicit safety-stock assumptions where necessary.
-Exact formulas, parameter estimation, timing, inventory definitions, and rules
-for `s`, `S`, safety stock, service level, lost sales, and dead stock remain
-**TBD** until IE-2 confirms them. This document does not prescribe thresholds,
-defaults, order quantities, or stockout rules.
+IE-2 approved the review-period rule, service targets and cost assumptions on
+2026-12-20. [Formulas and assumptions](contracts/ie2-contract.md#replenishment)
 
 ## 5. LLM-assisted analysis
 
@@ -103,10 +100,10 @@ sales, forecasts, optimization/planning results, summarize outputs, and explain
 them. It must not calculate forecasts, solve optimization models, or autonomously
 change inventory decisions.
 
-The provider, prompt/query/result formats, permitted views, read-only access
-mechanism, query validation, and failure handling remain **TBD** with CENG-2 and
-the data owner. Read-only behavior is a requirement, not a claim that these
-controls or any LLM integration already exist.
+The shared application uses Gemini to plan a bounded query, which the backend
+compiles to parameterized SQL over approved views. It returns the matching rows.
+Written explanations remain to be implemented by CENG-2.
+[Interface and controls](contracts/ceng2-contract.md#llm-analyst)
 
 ## 6. System integration and evaluation
 
@@ -120,11 +117,9 @@ access, and end-to-end consistency. Baseline selection, test cases, evaluation
 windows, and acceptance criteria require agreement with the relevant IE owners
 and CENG-2. Document limitations and assumptions in the final report/presentation.
 
-Preserve the six-screen frontend and its separate mock fixtures. Replace fixtures
-with approved structured outputs once data and contracts are stable. Scenario
+The dashboard reads saved results through the API. Scenario
 Analysis is optional/secondary/experimental and requires reconfirmation before
-it becomes a required integration or evaluation deliverable; no simulation engine
-is needed merely because its prototype page exists.
+it becomes a required evaluation deliverable.
 
 See the [literature review](literature-review.md),
 [system overview](architecture/system-overview.md), and

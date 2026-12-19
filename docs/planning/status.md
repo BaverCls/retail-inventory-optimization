@@ -122,14 +122,18 @@ which changed the forecast handoff fingerprint. The IE-2 plan and AI Analyst
 are served through FastAPI and React. The Analyst needs `GEMINI_API_KEY`;
 live Gemini answers have not been verified.
 
+IE-2 approved the 32-slot allocation, `(s,S)` results and their cost and service
+assumptions on 2026-12-20, as reported by the project team. Earlier sections of
+this page record the state at the time of each phase.
+
 ## Next work
 
-Final integration QA on merged `main` corrected the summer replay, aligned
-Scenario Sandbox's compared replenishment policies and added a reproducible
-offline IE-2 handoff. See the [verification and demonstration guide](final-integration-qa.md)
-for the measured results and the remaining approval gates.
+| Owner | Remaining work |
+| --- | --- |
+| IE-1 | Bias-reduction trial and Croston-type benchmark planned in Report 4, or a stated limitation in the final report. Choose which forecast metrics the final report quotes. |
+| CENG-1 and CENG-2 | Bring the written explanations and the dead-stock and ABC coverage of the [IE-2 analyst prototype](../../modules/ie2/report4/llm/README.md) into the shared application, then evaluate it with live Gemini. |
+| CENG-2 | Final system testing. Carry the documented [hold-out limitation](../../modules/scenario-engine/README.md#validation-and-limitations) into the final report. |
+| CENG-1 | Final visual redesign and database support for any added analyst views. |
+| All | Final report, presentation and demonstration rehearsal. |
 
-IE-1 reviews the corrected comparisons and planning bias. IE-2 confirms
-assortment and replenishment inputs and rules. The final visual redesign
-remains open.
 [Roadmap](ceng1-roadmap.md) · [Open decisions](../decisions/open-decisions.md)

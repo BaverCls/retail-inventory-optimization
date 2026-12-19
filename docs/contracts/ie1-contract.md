@@ -1,6 +1,7 @@
 # IE-1 Integration Contract
 
-Status: Report 4 methodology implemented. Shared consumer sign-off remains pending.
+Status: Report 4 methodology implemented. IE-2's approved plan
+uses the saved handoff.
 
 Aligned to finalized Progress Report No. 1. IE-1 leads problem definition,
 literature review, forecasting methodology, and forecasting evaluation. CENG-1
@@ -24,7 +25,7 @@ and the [IE-2 handoff](ie2-contract.md#report-4-inputs-from-ie-1).
 
 ## Related responsibilities
 
-Assortment and replenishment formulation/planning belong to IE-2; their pending
+Assortment and replenishment formulation/planning belong to IE-2; their
 interface sections are now in [the IE-2 contract](ie2-contract.md). LLM/Text-to-SQL
 and final integration/testing belong to [CENG-2](ceng2-contract.md). This corrects
 the initial skeleton's ownership split without finalizing any API schema.

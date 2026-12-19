@@ -30,7 +30,8 @@ Dashboard / final system
 This is a conceptual collaboration/data flow, not a compulsory runtime order or
 deployment topology. Modules may operate independently through public contracts.
 Prefer direct Python integration where appropriate; REST/JSON remains an option
-when an explicit service boundary is useful. Invocation details remain **TBD**.
+when an explicit service boundary is useful. The current application reads saved
+results and runs no forecast, solver or simulation per request.
 
 ## Responsibilities and existing workspaces
 
@@ -39,7 +40,7 @@ when an explicit service boundary is useful. Invocation details remain **TBD**.
 | IE-1; `modules/ie1/` | Problem definition, literature review, forecasting methodology/evaluation |
 | IE-2; `modules/ie2/` | Assortment formulation, replenishment planning, operational analysis |
 | CENG-1; existing `backend/`, `frontend/`, `data/` and coordinated analytical implementation locations | Preprocessing, agreed forecasting/optimization software, database management, supporting infrastructure/results interface |
-| CENG-2; main LLM implementation placement to be coordinated | LLM analytics, Text-to-SQL, system integration and testing |
+| CENG-2; shared analyst in `backend/app/services/analyst.py` | LLM analytics, Text-to-SQL, system integration and testing |
 | `modules/scenario-engine/` and Planning → Scenario Sandbox | Optional CENG-2 experiment served through the saved-result API |
 
 Directories identify responsibility areas, not rigid technical restrictions or
@@ -75,15 +76,12 @@ are tracked in the [integration contracts](../contracts/).
 
 ## Data and persistence
 
-Profile the reported `vv_snacks.parquet`, `vvi_all.parquet`, and
-`product_data.parquet` files and verify `pos_id == 9561` before approving the data
-dictionary. Then agree common data structures -> reproducible preprocessing ->
-reviewed PostgreSQL schema/loading -> validation of counts and relationships.
+The curated 9561 workbook is [profiled](../data/dataset-profile.md), validated and
+loaded into PostgreSQL through a repeatable import.
 
 Preserve raw originals; separate observed data, derived/model outputs, and
 explicit operational assumptions. Database categories support products, sales,
-prepared data, forecasts, optimization outputs, and relevant planning results;
-actual tables/fields depend on profiling and integration requirements.
+prepared data, forecasts, optimization outputs, and published IE-2 plans.
 See [data guidance](../../data/README.md) and [database concepts](../database/schema.md).
 
 ## Existing frontend and optional scenarios

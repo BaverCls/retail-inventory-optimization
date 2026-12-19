@@ -16,7 +16,7 @@ approved outputs with IE-2 planning and CENG-2 analytical integration through
 documented public interfaces; avoid unnecessary rewrites of others' work.
 
 See [methodology](../../docs/methodology.md),
-[literature review](../../docs/literature-review.md), and the pending
+[literature review](../../docs/literature-review.md), and the
 [IE-1 contract](../../docs/contracts/ie1-contract.md). Do not infer unresolved
 parameters or finalize shared structures without owner/consumer coordination.
 
