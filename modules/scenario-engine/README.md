@@ -31,6 +31,43 @@ from this directory, after installing `requirements.txt` into the repository `.v
 ..\..\.venv\Scripts\python.exe -m simulation.report5
 ```
 
+## Validation and limitations
+
+Weekly unit sales of the machine, from
+[`validation_metrics.csv`](outputs/report4/validation_metrics.csv) and the
+[Report 4 summary](outputs/report4/summary.md). Every check replays the real
+visit calendar and the stock the operator actually left.
+
+| Check | Parameters | Weeks | MAPE | Bias |
+| --- | --- | ---: | ---: | ---: |
+| In-sample, Jan–Aug 2008 | Jan–Aug fit | 32 | 10.8% | +0.7% |
+| Independent test, Jul–Aug 2008 | Fit on Jan–Jun, frozen | 7 | 17.3% | +14.8% |
+| Hold-out, Sep 2008 – Feb 2009 | Jan–Aug fit | 23 | 139.9% | +97.0% |
+| Hold-out, one retrospective multiplier × 0.51 | Jan–Aug fit | 23 | 43.4% | +5.9% |
+
+The independent test is July–August: every parameter was fitted before July.
+Its +14.8% bias reflects lower summer demand, since the model has no seasonality.
+
+The 139.9% hold-out error is not a failure of the replay mechanics. Observed
+monthly sales fell to between 0.35 and 0.66 of the simulated level (0.66 in
+September 2008, 0.35 in December). The replay already uses the real visits,
+including the drop from about five to about three per week from November 2008,
+so the gap is the fall in demand itself. The demand model is stationary: it
+holds the January–August 2008 level and has no trend, seasonality or holiday
+effect. A single multiplier of 0.51 removes the level bias but leaves 43.4% MAPE,
+because the decline is gradual and the Nov–Dec holiday weeks are almost empty.
+That multiplier is computed from the hold-out observations, so it is a diagnostic,
+not a forecast.
+
+Consequences for the scenarios:
+
+- KPIs describe the January–August 2008 demand level. Groups C and D show how
+  they change with lower demand (× 0.8–1.2 and × 0.66 / 0.51 / 0.35).
+- A period like September 2008 – February 2009 would need a time-varying demand
+  level, which this model does not provide.
+- The walk-away probability is calibrated indirectly (p = 0.70, supported range
+  0.37–0.79); Group F repeats the main comparisons at both ends of that range.
+
 ## Scope
 
 CENG-2's core responsibilities are LLM-assisted analytics, Text-to-SQL,
