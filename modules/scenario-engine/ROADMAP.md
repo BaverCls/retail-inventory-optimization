@@ -12,7 +12,7 @@ design. The remaining work is split as follows.
 | --- | --- | --- | --- |
 | **No. 3** | Plan, Methodology and Tools, Progress and Results | Updated plan (this table). Data preparation: calibration window, service events, weekday/weekend days, stock-out censoring. Demand model: censored Negative Binomial MLE per product, Poisson vs NB comparison, weekend factor, market shares. Engine v1: daily Monte Carlo, slot capacities, fill-to-par restocking, share-based substitution, KPIs with 95% CI, common random numbers. First baseline run. | Demand parameter table, naive vs censoring-corrected demand chart, distribution-fit chart, baseline KPI tables (30 / 90 days), stock trajectory chart |
 | **No. 4** (30 Nov – 4 Dec 2026) | Methodology and Tools, Progress and Results | Done (6 Dec): historical replay of the real visit calendar with the stock operators actually left; weekly MAPE in-sample, temporal out-of-sample (fit Jan–Jun, test Jul–Aug 2008) and hold-out Sep 2008 – Feb 2009; `p` calibrated by simulated moments; weekend variability refined with a common weekend demand level (`weekend_sd`, 7 Dec); stock-out frequency check; `p` sensitivity of the baseline KPIs. | `outputs/report4/` (summary, 4 figures, CSV tables) |
-| **No. 5** (14 – 16 Dec 2026) | Methodology and Tools, Progress and Results | Weeks 2–3 (5 – 13 Dec): database adapter (read the project PostgreSQL tables, access via CENG-1); what-if scenarios: restock frequency, Friday-night visit, slot/par allocation, demand ±10% / ±20% and the observed drop; assortment scenarios with IE-2's Knapsack selection and comparison with `(s,S)`; JSON/CSV results for the LLM analyst. | Adapter with tests, scenario comparison tables and charts, JSON/CSV result files |
+| **No. 5** (14 – 16 Dec 2026) | Methodology and Tools, Progress and Results | Done (13 Dec): read-only database adapter (`database.py`, tested on an SQLite copy of the CENG-1 schema; not yet run against the project database); engine options for IE-2's `(s,S)` rule and delisted products; 55 what-if runs (`report5.py`): visit schedule 6/5/3/2/1 per week, IE-2's DP slot allocation, demand ±10% / ±20%, the observed drop (×0.66, ×0.51, ×0.35), fill-to-par vs `(s,S)`, all key runs also at the ends of the `p` range; JSON/CSV result files for the LLM analyst. | `outputs/report5/` (summary, 2 figures, tables, `scenario_*` result files) |
 | **Final report & presentation** (18 – 31 Dec 2026) | Full report, slides | Consolidate results, limitations (data gaps, assumptions), conclusions, individual report, demo. | Simulation chapter, slides, demo run |
 
 ## Data facts behind the plan (from profiling the workbook)
@@ -63,6 +63,10 @@ simulation/engine.py   Scenario settings, run_scenario() -> ScenarioResult (JSON
 simulation/report3.py  tables, figures and baseline runs for Report No. 3
 simulation/replay.py   historical replay on the real visit calendar and shelf states
 simulation/report4.py  p calibration, validation and sensitivity for Report No. 4
+simulation/database.py read-only adapter for the project PostgreSQL tables (DATABASE_URL)
+simulation/scenarios.py what-if building blocks and the JSON/CSV export for the LLM analyst
+simulation/report5.py  what-if scenarios for Report No. 5
+inputs/ie2/            IE-2 slot allocation and (s,S) inputs (copied, see its README)
 tests/                 pytest suite
 ```
 
@@ -74,6 +78,8 @@ Then from `modules/scenario-engine/`:
 ..\..\.venv\Scripts\python.exe -m pytest
 ..\..\.venv\Scripts\python.exe -m simulation.report3
 ..\..\.venv\Scripts\python.exe -m simulation.report4   # about 15 minutes
+..\..\.venv\Scripts\python.exe -m simulation.report5   # about 5 minutes
+..\..\.venv\Scripts\python.exe -m simulation.database  # compare the database with the workbook (needs DATABASE_URL)
 ```
 
-Report outputs are written to `outputs/report3/` and `outputs/report4/` (`summary.md` lists the key numbers).
+Report outputs are written to `outputs/report3/`, `outputs/report4/` and `outputs/report5/` (`summary.md` lists the key numbers).

@@ -2,7 +2,9 @@
 
 Each simulated day:
 1. On a service day (not day 0), every slot is filled up to its fill target
-   ``min(par_level, capacity)``; day 0 starts full.
+   ``min(par_level, capacity)``; day 0 starts full. With ``reorder_points``
+   (an (s, S) rule) a product is refilled only if its stock is at or below s;
+   S is the fill target of its slots.
 2. Each product receives first-choice demand drawn from its daily NB model
    (weekend days scaled by the weekend factor). Optionally all products share
    one random demand level per weekend (``DemandModel.weekend_sd``), which
@@ -12,6 +14,10 @@ Each simulated day:
    otherwise they pick another in-stock product with probability proportional
    to its market share (share of total mean demand). If nothing is in stock the
    sale is lost.
+
+A slot-plan row with capacity 0 keeps a product in the demand model without
+shelf space: its customers still arrive and must substitute or walk away. This
+is how an assortment that drops a product is simulated.
 
 Random numbers come from separate streams per (replication, product) and per
 replication for substitution, so scenarios compared with the same seed use
@@ -93,11 +99,15 @@ class Scenario:
     start_weekday: int = 0
     seed: int = 2026
     keep_trace: bool = False  # keep the day-by-day path of replication 0
+    # (s, S) rule: product_id -> s (units). None = refill every product at every visit.
+    reorder_points: dict[int, int] | None = None
 
     def settings(self) -> dict:
         d = asdict(self)
         d.pop("slot_plan")
-        d["n_slots"] = int(len(self.slot_plan))
+        if self.reorder_points is not None:
+            d["reorder_points"] = {str(k): int(v) for k, v in self.reorder_points.items()}
+        d["n_slots"] = int((self.slot_plan["capacity"] > 0).sum())
         d["products"] = sorted(int(p) for p in self.slot_plan["product_id"].unique())
         d["shelf_capacity_units"] = int(self.slot_plan["capacity"].sum())
         return d
@@ -227,6 +237,14 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
     shape = params.loc[product_ids, "shape"].to_numpy()
     share = lam / lam.sum()
 
+    shelf_units = np.bincount(slot_product, weights=fill_target, minlength=n_prod)
+    reorder = None
+    if sc.reorder_points is not None:
+        missing_s = [int(p) for p, u in zip(product_ids, shelf_units) if u > 0 and int(p) not in sc.reorder_points]
+        if missing_s:
+            raise ValueError(f"no reorder point for products {missing_s}")
+        reorder = np.array([sc.reorder_points.get(int(p), 0) for p in product_ids], dtype=float)
+
     days = np.arange(sc.horizon_days)
     weekday = (sc.start_weekday + days) % 7
     is_service = _restock_days(sc)
@@ -243,12 +261,16 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
         lost = np.zeros(n_prod, dtype=np.int64)
         stockout_days = np.zeros(n_prod, dtype=np.int64)
         weekend_stockouts = 0
-        visits = restocked = 0
+        visits = restocked = refills = 0
         stock_sum = 0.0
 
         for t in days:
             if is_service[t]:
                 gap = np.maximum(fill_target - stock, 0)
+                if reorder is not None:
+                    level = np.bincount(slot_product, weights=stock, minlength=n_prod)
+                    gap = gap * (level <= reorder)[slot_product]
+                refills += int((np.bincount(slot_product, weights=gap, minlength=n_prod) > 0).sum())
                 restocked += int(gap.sum())
                 stock += gap
                 visits += 1
@@ -291,6 +313,7 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
                 "weekend_stockout_product_days": weekend_stockouts,
                 "restock_visits": visits,
                 "units_restocked": restocked,
+                "product_refills": refills,
                 "avg_end_of_day_stock": stock_sum / sc.horizon_days,
             }
         )
@@ -305,7 +328,7 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
     products = pd.concat(prod_rows).groupby("product_id").mean().reset_index()
     products["fill_rate_first_choice"] = products["first_choice_sales"] / products["demand"]
     products["share"] = share
-    products["slots"] = [len(s) for s in slots_of]
+    products["slots"] = [int((fill_target[s] > 0).sum()) for s in slots_of]
     products["shelf_units"] = [int(fill_target[s].sum()) for s in slots_of]
     trace = pd.DataFrame(trace_rows) if sc.keep_trace else None
     return ScenarioResult(scenario=sc.settings(), replications=reps, summary=summarise(reps), products=products, trace=trace)

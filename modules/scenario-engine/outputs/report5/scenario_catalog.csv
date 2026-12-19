@@ -1,0 +1,56 @@
+scenario_id,group,description,visit_schedule,visits_per_week,slot_allocation,replenishment_policy,demand_multiplier,walk_away_prob,horizon_days,replications,seed,slots_used,products_on_shelf,shelf_units
+A_visits_6,A. Visit schedule,"Current slot plan, 6/wk Mon-Sat (Friday-night visit)",6/wk Mon-Sat (Friday-night visit),6,current (Aug 2008),fill to par,1.0,0.7,28,1000,2026,32,25,413
+A_visits_5,A. Visit schedule,"Current slot plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.0,0.7,28,1000,2026,32,25,413
+A_visits_3,A. Visit schedule,"Current slot plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,1.0,0.7,28,1000,2026,32,25,413
+A_visits_2,A. Visit schedule,"Current slot plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,1.0,0.7,28,1000,2026,32,25,413
+A_visits_1,A. Visit schedule,"Current slot plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,1.0,0.7,28,1000,2026,32,25,413
+B_ie2_alloc_5,B. IE-2 slot allocation,IE-2 DP slot allocation for 5/wk Mon-Fri,5/wk Mon-Fri,5,IE-2 DP (5/wk),fill to par,1.0,0.7,28,1000,2026,32,25,424
+B_ie2_alloc_3,B. IE-2 slot allocation,IE-2 DP slot allocation for 3/wk Mon-Wed-Fri,3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.7,28,1000,2026,32,25,411
+B_ie2_alloc_2,B. IE-2 slot allocation,IE-2 DP slot allocation for 2/wk Mon-Thu,2/wk Mon-Thu,2,IE-2 DP (2/wk),fill to par,1.0,0.7,28,1000,2026,32,25,411
+B_ie2_alloc_1,B. IE-2 slot allocation,IE-2 DP slot allocation for 1/wk Mon,1/wk Mon,1,IE-2 DP (1/wk),fill to par,1.0,0.7,28,1000,2026,32,21,389
+C_demand_0.80,C. Demand level,"Demand x0.80, current plan, 5/wk",5/wk Mon-Fri,5,current (Aug 2008),fill to par,0.8,0.7,28,1000,2026,32,25,413
+C_demand_0.90,C. Demand level,"Demand x0.90, current plan, 5/wk",5/wk Mon-Fri,5,current (Aug 2008),fill to par,0.9,0.7,28,1000,2026,32,25,413
+C_demand_1.10,C. Demand level,"Demand x1.10, current plan, 5/wk",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.1,0.7,28,1000,2026,32,25,413
+C_demand_1.20,C. Demand level,"Demand x1.20, current plan, 5/wk",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.2,0.7,28,1000,2026,32,25,413
+D_drop_0.66_visits_5,D. Demand drop,"Demand x0.66 (observed drop), current plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,0.66,0.7,28,1000,2026,32,25,413
+D_drop_0.66_visits_3,D. Demand drop,"Demand x0.66 (observed drop), current plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,0.66,0.7,28,1000,2026,32,25,413
+D_drop_0.66_visits_2,D. Demand drop,"Demand x0.66 (observed drop), current plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,0.66,0.7,28,1000,2026,32,25,413
+D_drop_0.66_visits_1,D. Demand drop,"Demand x0.66 (observed drop), current plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,0.66,0.7,28,1000,2026,32,25,413
+D_drop_0.51_visits_5,D. Demand drop,"Demand x0.51 (observed drop), current plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,0.51,0.7,28,1000,2026,32,25,413
+D_drop_0.51_visits_3,D. Demand drop,"Demand x0.51 (observed drop), current plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,0.51,0.7,28,1000,2026,32,25,413
+D_drop_0.51_visits_2,D. Demand drop,"Demand x0.51 (observed drop), current plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,0.51,0.7,28,1000,2026,32,25,413
+D_drop_0.51_visits_1,D. Demand drop,"Demand x0.51 (observed drop), current plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,0.51,0.7,28,1000,2026,32,25,413
+D_drop_0.35_visits_5,D. Demand drop,"Demand x0.35 (observed drop), current plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
+D_drop_0.35_visits_3,D. Demand drop,"Demand x0.35 (observed drop), current plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
+D_drop_0.35_visits_2,D. Demand drop,"Demand x0.35 (observed drop), current plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
+D_drop_0.35_visits_1,D. Demand drop,"Demand x0.35 (observed drop), current plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,0.35,0.7,28,1000,2026,32,25,413
+E_fill_to_par,E. Replenishment rule,"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.7,28,1000,2026,32,25,411
+E_sS,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.7,28,1000,2026,32,25,411
+E_fill_to_par_demand_0.51,E. Replenishment rule,"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.7,28,1000,2026,32,25,411
+E_sS_demand_0.51,E. Replenishment rule,"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.7,28,1000,2026,32,25,411
+A_visits_6_p_low,A. Visit schedule (p range),"Current slot plan, 6/wk Mon-Sat (Friday-night visit)",6/wk Mon-Sat (Friday-night visit),6,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
+A_visits_5_p_low,A. Visit schedule (p range),"Current slot plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
+A_visits_3_p_low,A. Visit schedule (p range),"Current slot plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
+A_visits_2_p_low,A. Visit schedule (p range),"Current slot plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
+A_visits_1_p_low,A. Visit schedule (p range),"Current slot plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,1.0,0.37,28,1000,2026,32,25,413
+B_ie2_alloc_5_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 5/wk Mon-Fri,5/wk Mon-Fri,5,IE-2 DP (5/wk),fill to par,1.0,0.37,28,1000,2026,32,25,424
+B_ie2_alloc_3_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 3/wk Mon-Wed-Fri,3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
+B_ie2_alloc_2_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 2/wk Mon-Thu,2/wk Mon-Thu,2,IE-2 DP (2/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
+B_ie2_alloc_1_p_low,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 1/wk Mon,1/wk Mon,1,IE-2 DP (1/wk),fill to par,1.0,0.37,28,1000,2026,32,21,389
+E_fill_to_par_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.37,28,1000,2026,32,25,411
+E_sS_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.37,28,1000,2026,32,25,411
+E_fill_to_par_demand_0.51_p_low,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.37,28,1000,2026,32,25,411
+E_sS_demand_0.51_p_low,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.37,28,1000,2026,32,25,411
+A_visits_6_p_high,A. Visit schedule (p range),"Current slot plan, 6/wk Mon-Sat (Friday-night visit)",6/wk Mon-Sat (Friday-night visit),6,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
+A_visits_5_p_high,A. Visit schedule (p range),"Current slot plan, 5/wk Mon-Fri",5/wk Mon-Fri,5,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
+A_visits_3_p_high,A. Visit schedule (p range),"Current slot plan, 3/wk Mon-Wed-Fri",3/wk Mon-Wed-Fri,3,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
+A_visits_2_p_high,A. Visit schedule (p range),"Current slot plan, 2/wk Mon-Thu",2/wk Mon-Thu,2,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
+A_visits_1_p_high,A. Visit schedule (p range),"Current slot plan, 1/wk Mon",1/wk Mon,1,current (Aug 2008),fill to par,1.0,0.79,28,1000,2026,32,25,413
+B_ie2_alloc_5_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 5/wk Mon-Fri,5/wk Mon-Fri,5,IE-2 DP (5/wk),fill to par,1.0,0.79,28,1000,2026,32,25,424
+B_ie2_alloc_3_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 3/wk Mon-Wed-Fri,3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
+B_ie2_alloc_2_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 2/wk Mon-Thu,2/wk Mon-Thu,2,IE-2 DP (2/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
+B_ie2_alloc_1_p_high,B. IE-2 slot allocation (p range),IE-2 DP slot allocation for 1/wk Mon,1/wk Mon,1,IE-2 DP (1/wk),fill to par,1.0,0.79,28,1000,2026,32,21,389
+E_fill_to_par_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,1.0,0.79,28,1000,2026,32,25,411
+E_sS_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x1.00",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",1.0,0.79,28,1000,2026,32,25,411
+E_fill_to_par_demand_0.51_p_high,E. Replenishment rule (p range),"Fill to par, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),fill to par,0.51,0.79,28,1000,2026,32,25,411
+E_sS_demand_0.51_p_high,E. Replenishment rule (p range),"IE-2 (s, S) rule, IE-2 allocation (3/wk), demand x0.51",3/wk Mon-Wed-Fri,3,IE-2 DP (3/wk),"(s, S), s from IE-2",0.51,0.79,28,1000,2026,32,25,411
