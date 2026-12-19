@@ -1,0 +1,19 @@
+{
+  "walk_away_prob": 0.7,
+  "walk_away_prob_range": [
+    0.3688852313974734,
+    0.7865742952699473
+  ],
+  "weekend_sd": 0.41,
+  "weekend_sd_range": [
+    0.275804741224033,
+    null
+  ],
+  "weekend_sd_range_note": "null = beyond the grid maximum 0.60",
+  "weekend_factor": 0.44353174669763384,
+  "first_pass_walk_away_prob": 0.7,
+  "calibration_window": [
+    "2008-01-01",
+    "2008-09-01"
+  ]
+}

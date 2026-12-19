@@ -29,6 +29,7 @@ _SLOT_COLUMNS = {
     "Slot kapasitesi": "capacity",
     "Dolum hedefi (par)": "par_level",
     "Varış stoku": "arrival_stock",
+    "Ziyaret sonu stok": "end_stock",
     "Satılan (adet)": "units_sold",
     "Birim fiyat": "unit_price",
     "Birim maliyet": "unit_cost",

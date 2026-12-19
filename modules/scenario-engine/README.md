@@ -5,6 +5,28 @@ reconfirmation. This directory retains the earlier scenario-engine workspace;
 it is **not CENG-2's definitive primary assignment** under finalized Progress
 Report No. 1.
 
+## What is here now
+
+A working simulation of vending machine 9561 (Python package `simulation/`):
+
+- `data.py` reads `data/reference/Otomat_9561_Veri_Seti.xlsx`; `demand.py` fits the
+  censored Negative Binomial demand model; `engine.py` runs daily Monte Carlo
+  scenarios; `replay.py` replays the real visit calendar for validation.
+- `report3.py` and `report4.py` produce the Progress Report No. 3 and No. 4 outputs
+  in `outputs/report3/` and `outputs/report4/` (each has a `summary.md`).
+  Calibrated parameters for scenario runs: `outputs/report4/calibrated_parameters.json`.
+- It reads the workbook only; it has no database, API or frontend connection yet.
+
+Setup, commands and the report-by-report plan: [ROADMAP.md](ROADMAP.md). Quick start
+from this directory, after installing `requirements.txt` into the repository `.venv`:
+
+```powershell
+..\..\.venv\Scripts\python.exe -m pytest
+..\..\.venv\Scripts\python.exe -m simulation.report4
+```
+
+## Scope
+
 CENG-2's core responsibilities are LLM-assisted analytics, Text-to-SQL,
 system integration, and testing. Its main implementation placement is coordinated
 with the team; this task does not move code or create a new runtime layout.

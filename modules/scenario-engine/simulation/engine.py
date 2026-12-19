@@ -4,7 +4,9 @@ Each simulated day:
 1. On a service day (not day 0), every slot is filled up to its fill target
    ``min(par_level, capacity)``; day 0 starts full.
 2. Each product receives first-choice demand drawn from its daily NB model
-   (weekend days scaled by the weekend factor).
+   (weekend days scaled by the weekend factor). Optionally all products share
+   one random demand level per weekend (``DemandModel.weekend_sd``), which
+   makes weekend sales vary together, as observed.
 3. Demand is served from the product's slots while stock lasts.
 4. Each unserved customer walks away with probability ``walk_away_prob``;
    otherwise they pick another in-stock product with probability proportional
@@ -31,10 +33,49 @@ WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 @dataclass(frozen=True)
 class DemandModel:
-    """Per-product daily demand (weekday mean and NB shape) plus the weekend factor."""
+    """Per-product daily demand (weekday mean and NB shape) plus the weekend factor.
+
+    ``weekend_sd``: standard deviation of a common weekend demand level (Gamma,
+    mean 1) shared by all products and by Saturday and Sunday of one weekend.
+    0 means no common level (each product and day independent).
+    """
 
     params: pd.DataFrame  # product_id, mean_daily, shape
     weekend_factor: float
+    weekend_sd: float = 0.0
+
+
+def draw_demand(
+    product_ids: np.ndarray,
+    lam: np.ndarray,
+    shape: np.ndarray,
+    weekday: np.ndarray,
+    demand: DemandModel,
+    seed: int,
+    rep: int,
+) -> np.ndarray:
+    """First-choice demand per (day, product) for one replication.
+
+    Weekday demand of product i is NB(mean ``lam[i]``, shape ``shape[i]``); a
+    weekend day has mean ``weekend_factor * lam[i]``, multiplied by the common
+    weekend level when ``weekend_sd > 0``. One stream per (replication, product)
+    and one for the weekend levels keep common random numbers across scenarios.
+    """
+    if demand.weekend_sd < 0:
+        raise ValueError("weekend_sd must be >= 0")
+    is_weekend = weekday >= 5
+    day_factor = np.where(is_weekend, demand.weekend_factor, 1.0)
+    level = 1.0
+    if demand.weekend_sd > 0:
+        k = 1.0 / demand.weekend_sd**2
+        weekend_no = np.cumsum(weekday == 5)  # Saturday and Sunday share one draw
+        draws = np.random.default_rng([seed, rep, 3]).gamma(k, 1.0 / k, size=weekend_no.max() + 1)
+        level = np.where(is_weekend, draws[weekend_no], 1.0)
+    dem = np.empty((len(weekday), len(product_ids)), dtype=np.int64)
+    for i, pid in enumerate(product_ids):
+        rng_d = np.random.default_rng([seed, rep, 1, int(pid)])
+        dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, shape[i] / (shape[i] + lam[i] * level))
+    return dem
 
 
 @dataclass(frozen=True)
@@ -115,6 +156,51 @@ def _take(stock: np.ndarray, slot_idx: np.ndarray, qty: int) -> None:
             return
 
 
+def serve_day(
+    stock: np.ndarray,
+    slot_product: np.ndarray,
+    slots_of: list[np.ndarray],
+    demand_today: np.ndarray,
+    share: np.ndarray,
+    walk_away_prob: float,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Serve one day of first-choice demand from slot ``stock`` (updated in place).
+
+    Unmet customers walk away with probability ``walk_away_prob``; the others
+    buy another in-stock product chosen with probability proportional to
+    ``share``. Returns per-product (first-choice sales, substitute sales, lost
+    sales, end-of-day stock).
+    """
+    n_prod = len(share)
+    p_stock = np.bincount(slot_product, weights=stock, minlength=n_prod).astype(np.int64)
+    served = np.minimum(demand_today, p_stock)
+    for i in np.flatnonzero(served):
+        _take(stock, slots_of[i], int(served[i]))
+    p_stock -= served
+    unmet = demand_today - served
+    subs = np.zeros(n_prod, dtype=np.int64)
+    lost = np.zeros(n_prod, dtype=np.int64)
+    if unmet.any():
+        customers = np.repeat(np.arange(n_prod), unmet)
+        rng.shuffle(customers)
+        for c in customers:
+            if rng.random() < walk_away_prob:
+                lost[c] += 1
+                continue
+            w = share * (p_stock > 0)
+            w[c] = 0.0
+            total = w.sum()
+            if total <= 0:
+                lost[c] += 1
+                continue
+            j = rng.choice(n_prod, p=w / total)
+            _take(stock, slots_of[j], 1)
+            p_stock[j] -= 1
+            subs[j] += 1
+    return served, subs, lost, p_stock
+
+
 def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
     """Simulate ``scenario.replications`` independent runs and summarise KPIs."""
     sc = scenario
@@ -139,21 +225,16 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
 
     lam = params.loc[product_ids, "mean_daily"].to_numpy() * sc.demand_multiplier
     shape = params.loc[product_ids, "shape"].to_numpy()
-    nb_p = shape / (shape + lam)
     share = lam / lam.sum()
 
     days = np.arange(sc.horizon_days)
     weekday = (sc.start_weekday + days) % 7
-    day_factor = np.where(weekday >= 5, demand.weekend_factor, 1.0)
     is_service = _restock_days(sc)
 
     rep_rows, prod_rows, trace_rows = [], [], []
     for rep in range(sc.replications):
         # common random numbers: one demand stream per product, one for substitution
-        dem = np.empty((sc.horizon_days, n_prod), dtype=np.int64)
-        for i, pid in enumerate(product_ids):
-            rng_d = np.random.default_rng([sc.seed, rep, 1, int(pid)])
-            dem[:, i] = rng_d.negative_binomial(shape[i] * day_factor, nb_p[i])
+        dem = draw_demand(product_ids, lam, shape, weekday, demand, sc.seed, rep)
         rng_s = np.random.default_rng([sc.seed, rep, 2])
 
         stock = fill_target.copy()
@@ -172,35 +253,16 @@ def run_scenario(scenario: Scenario, demand: DemandModel) -> ScenarioResult:
                 stock += gap
                 visits += 1
             d = dem[t]
-            p_stock = np.bincount(slot_product, weights=stock, minlength=n_prod).astype(np.int64)
-            served = np.minimum(d, p_stock)
-            for i in np.flatnonzero(served):
-                _take(stock, slots_of[i], int(served[i]))
-            p_stock -= served
+            served, subs_today, lost_today, p_stock = serve_day(
+                stock, slot_product, slots_of, d, share, sc.walk_away_prob, rng_s
+            )
             first += served
-            unmet = d - served
-            stockout_days += unmet > 0
+            subs_in += subs_today
+            lost += lost_today
+            short = d > served
+            stockout_days += short
             if weekday[t] >= 5:
-                weekend_stockouts += int((unmet > 0).sum())
-            subs_today = np.zeros(n_prod, dtype=np.int64)
-            if unmet.any():
-                customers = np.repeat(np.arange(n_prod), unmet)
-                rng_s.shuffle(customers)
-                for c in customers:
-                    if rng_s.random() < sc.walk_away_prob:
-                        lost[c] += 1
-                        continue
-                    w = share * (p_stock > 0)
-                    w[c] = 0.0
-                    total = w.sum()
-                    if total <= 0:
-                        lost[c] += 1
-                        continue
-                    j = rng_s.choice(n_prod, p=w / total)
-                    _take(stock, slots_of[j], 1)
-                    p_stock[j] -= 1
-                    subs_in[j] += 1
-                    subs_today[j] += 1
+                weekend_stockouts += int(short.sum())
             stock_sum += stock.sum()
             if sc.keep_trace and rep == 0:
                 for i, pid in enumerate(product_ids):
@@ -259,4 +321,4 @@ def summarise(reps: pd.DataFrame, confidence: float = 0.95) -> pd.DataFrame:
     return pd.DataFrame({"mean": mean, "std": std, "ci_low": mean - half, "ci_high": mean + half})
 
 
-__all__ = ["DemandModel", "Scenario", "ScenarioResult", "run_scenario", "summarise"]
+__all__ = ["DemandModel", "Scenario", "ScenarioResult", "draw_demand", "run_scenario", "serve_day", "summarise"]
