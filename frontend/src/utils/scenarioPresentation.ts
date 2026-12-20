@@ -20,6 +20,17 @@ export function baseScenarioId(id: string) {
   return suffix ? id.slice(0, -suffix.length) : id;
 }
 
+export type Variant = "low" | "base" | "high";
+
+export function scenarioVariant(id: string): Variant {
+  return id.endsWith("_p_low") ? "low" : id.endsWith("_p_high") ? "high" : "base";
+}
+
+/** The group a p-range variant belongs to ("A. Visit schedule (p range)" -> "A. Visit schedule"). */
+export function baseGroup(group: string) {
+  return group.replace(/ \(p range\)$/, "");
+}
+
 /** A KPI of a scenario at the low and high end of the supported walk-away range, when both were run. */
 export function walkAwayRange(scenarios: ScenarioSummary[], id: string, kpi: string) {
   const base = baseScenarioId(id);

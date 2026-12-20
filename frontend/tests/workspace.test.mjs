@@ -26,26 +26,24 @@ test("overview and weekly sales come from the configured API and retain nulls an
   });
   const workspace = createWorkspace("http://fastapi.test/retail/");
   assert.deepEqual(await workspace.overview(signal), observed);
-  assert.deepEqual(salesTimeline(await workspace.weeklySales(signal)), [
-    { week: "2009-01-05", units: 0 },
-    { week: "2009-01-12", units: null },
-    { week: "2009-01-19", units: 125 },
+  const timeline = salesTimeline(await workspace.weeklySales(signal));
+  assert.deepEqual(timeline.map(({ week, record }) => [week, record?.units_sold ?? null]), [
+    ["2009-01-05", 0], ["2009-01-12", null], ["2009-01-19", 125],
   ]);
 });
 
-test("catalog follows API pagination and filters by recorded final-visit presence", async (t) => {
+test("catalog loads once with its totals and filters by name, manufacturer and final-visit presence", async (t) => {
   const catalog = [
-    { product_id: 81, name: "Snack", category: "Bars", present_at_latest_machine_visit: true },
+    { product_id: 81, name: "Snack", category: "Bars", manufacturer: "Acme", present_at_latest_machine_visit: true },
     { product_id: 18, name: "Second snack", category: "Bars", present_at_latest_machine_visit: false },
   ];
   const fetch = mockApi(t, (url) => {
-    assert.equal(url.pathname, "/api/v1/products");
-    assert.equal(url.searchParams.get("page_size"), "100");
-    const page = Number(url.searchParams.get("page"));
-    return Response.json({ items: [catalog[page - 1]], page, page_size: 1, total: 2 });
+    assert.equal(url.pathname, "/api/v1/overview/products");
+    return Response.json({ weeks: ["2009-02-16"], items: catalog });
   });
-  const result = await createWorkspace().catalog(signal);
-  assert.equal(fetch.mock.callCount(), 2);
+  const { items: result } = await createWorkspace().productPerformance(signal);
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.deepEqual(filterProducts(result, "acme", "", ""), [catalog[0]]);
   assert.deepEqual(filterProducts(result, "SNACK", "bars", "historical"), [catalog[1]]);
   assert.deepEqual(filterProducts(result, "81", "", "final"), [catalog[0]]);
   assert.deepEqual(filterProducts(result, "no match", "", ""), []);
@@ -183,10 +181,10 @@ test("503 and missing-product responses reach the caller without substituting fi
 test("offline requests reject and successful empty results remain empty", async (t) => {
   mockApi(t, (url) => {
     if (url.pathname.endsWith("/forecasts")) throw new TypeError("Failed to fetch");
-    return Response.json({ page: 1, page_size: 100, total: 0, items: [] });
+    return Response.json({ weeks: [], page: 1, page_size: 100, total: 0, items: [] });
   });
   const workspace = createWorkspace();
   await assert.rejects(workspace.forecasts(signal), { code: "errorNetwork" });
-  assert.deepEqual(await workspace.catalog(signal), []);
+  assert.deepEqual((await workspace.productPerformance(signal)).items, []);
   assert.deepEqual((await workspace.optimizationRuns(signal)).items, []);
 });

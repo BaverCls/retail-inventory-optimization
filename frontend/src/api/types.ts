@@ -30,6 +30,41 @@ export interface CatalogProduct {
   present_at_latest_machine_visit?: boolean;
 }
 
+export interface ProductPerformance extends CatalogProduct {
+  sales: SalesTotals;
+  /** Aligned to the list's weeks; null marks a week without an observation. */
+  weekly_units: (number | null)[];
+}
+
+export interface ProductPerformanceList {
+  weeks: string[];
+  items: ProductPerformance[];
+}
+
+export interface MachineSlot {
+  slot_id: string;
+  tray_number: number;
+  column_number: number;
+  product_id: number;
+  product_name: string;
+  capacity: number;
+  arrival_stock: number;
+  ending_stock: number;
+}
+
+export interface MachineSnapshot {
+  visit_id: number | null;
+  visited_at: string | null;
+  slots: MachineSlot[];
+  largest_assortment_change: {
+    visited_at: string;
+    products_added: number;
+    products_removed: number;
+    slots_before: number;
+    slots_after: number;
+  } | null;
+}
+
 export interface ProductDetail extends CatalogProduct {
   present_at_latest_machine_visit: boolean;
   sales: SalesTotals;

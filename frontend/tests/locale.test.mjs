@@ -26,8 +26,8 @@ test("both catalogs preserve interpolation fields and localize safe analytical a
     const placeholders = (value) => value.match(/\{\w+\}/g)?.sort() ?? [];
     assert.deepEqual(placeholders(turkish), placeholders(english), key);
   }
-  assert.equal(en("forecast"), "Demand Forecast");
-  assert.equal(tr("forecast"), "Talep Tahmini");
+  assert.equal(en("forecast"), "Demand forecast");
+  assert.equal(tr("forecast"), "Talep tahmini");
   assert.match(tr("noForecastWithHistory", { count: 8 }), /8 haftalık satış kaydı var/);
   assert.equal(knownLabel(tr, "insufficient_history"), "Yetersiz geçmiş veri");
   assert.equal(knownLabel(tr, "unexpected backend detail"), "Ayrıntı bulunmuyor");

@@ -5,11 +5,16 @@ from sqlalchemy.orm import Session
 
 from app.models.retail import Product, SlotVisit, Visit, WeeklyProductSale
 from app.schemas.retail import (
+    AssortmentChange,
     CatalogProduct,
+    MachineSlot,
+    MachineSnapshot,
     OverviewSummary,
     ProductDetail,
     ProductMetadata,
     ProductPage,
+    ProductPerformance,
+    ProductPerformanceList,
     ProductWeeklySales,
     SalesTotals,
     StockObservation,
@@ -76,6 +81,115 @@ def weekly_sales(session: Session) -> list[WeeklySales]:
     week = WeeklyProductSale.week_start
     rows = session.execute(select(week, *sales_sums()).group_by(week).order_by(week)).mappings()
     return [WeeklySales(**row) for row in rows]
+
+
+def largest_assortment_change(session: Session) -> AssortmentChange | None:
+    """The visit whose product set differs most from the visit before it."""
+    order = func.row_number().over(order_by=(Visit.visited_at, Visit.visit_id)).label("position")
+    visits = select(Visit.visit_id, Visit.visited_at, order).subquery()
+    present = (
+        select(visits.c.position, SlotVisit.product_id)
+        .join(SlotVisit, SlotVisit.visit_id == visits.c.visit_id)
+        .distinct()
+        .cte("present")
+    )
+
+    def unmatched(step: int):
+        other = present.alias()
+        # A change is counted at the later of the two visits.
+        at = (present.c.position + (1 if step == 1 else 0)).label("position")
+        return (
+            select(at, func.count().label("products"))
+            .outerjoin(other, (other.c.position == present.c.position + step)
+                       & (other.c.product_id == present.c.product_id))
+            .where(other.c.product_id.is_(None))
+            .group_by(at)
+            .subquery()
+        )
+
+    added, removed = unmatched(-1), unmatched(1)
+    slots = (
+        select(visits.c.position, func.count().label("slots"))
+        .join(SlotVisit, SlotVisit.visit_id == visits.c.visit_id)
+        .group_by(visits.c.position)
+        .cte("slots")
+    )
+    before = slots.alias()
+    total = func.coalesce(added.c.products, 0) + func.coalesce(removed.c.products, 0)
+    row = session.execute(
+        select(
+            visits.c.visited_at,
+            func.coalesce(added.c.products, 0).label("products_added"),
+            func.coalesce(removed.c.products, 0).label("products_removed"),
+            before.c.slots.label("slots_before"),
+            slots.c.slots.label("slots_after"),
+        )
+        .join(slots, slots.c.position == visits.c.position)
+        .join(before, before.c.position == visits.c.position - 1)
+        .outerjoin(added, added.c.position == visits.c.position)
+        .outerjoin(removed, removed.c.position == visits.c.position)
+        .where(total > 0)
+        .order_by(total.desc(), visits.c.position)
+        .limit(1)
+    ).mappings().one_or_none()
+    return AssortmentChange(**row) if row else None
+
+
+def machine_snapshot(session: Session) -> MachineSnapshot:
+    latest = latest_visit(session)
+    if latest is None:
+        return MachineSnapshot(visit_id=None, visited_at=None, slots=[], largest_assortment_change=None)
+    rows = session.execute(
+        select(
+            SlotVisit.slot_id, SlotVisit.tray_number, SlotVisit.column_number, SlotVisit.product_id,
+            Product.name.label("product_name"), SlotVisit.capacity, SlotVisit.arrival_stock, SlotVisit.ending_stock,
+        )
+        .join(Product, Product.product_id == SlotVisit.product_id)
+        .where(SlotVisit.visit_id == latest.visit_id)
+        .order_by(SlotVisit.tray_number, SlotVisit.column_number, SlotVisit.slot_id)
+    )
+    return MachineSnapshot(
+        visit_id=latest.visit_id,
+        visited_at=latest.visited_at,
+        slots=[MachineSlot.model_validate(row) for row in rows],
+        largest_assortment_change=largest_assortment_change(session),
+    )
+
+
+def product_performance(session: Session) -> ProductPerformanceList:
+    """Totals and weekly units for the whole catalog, aligned to one list of weeks."""
+    latest = latest_visit(session)
+    present = set(session.scalars(
+        select(SlotVisit.product_id).where(SlotVisit.visit_id == latest.visit_id)
+    )) if latest else set()
+    totals = {
+        row["product_id"]: row for row in session.execute(
+            select(WeeklyProductSale.product_id, *sales_sums()).group_by(WeeklyProductSale.product_id)
+        ).mappings()
+    }
+    # One row per product is several times faster to fetch than one row per product-week.
+    recorded = cast(WeeklyProductSale.week_start, String) + ":" + cast(WeeklyProductSale.units_sold, String)
+    units = {
+        product_id: dict(pair.split(":") for pair in pairs.split(",")) for product_id, pairs in session.execute(
+            select(WeeklyProductSale.product_id, func.aggregate_strings(recorded, ","))
+            .group_by(WeeklyProductSale.product_id)
+        )
+    }
+    weeks = sorted({week for sold in units.values() for week in sold})
+    empty = {column.key: 0 for column in SALES_COLUMNS}
+    products = session.scalars(select(Product).order_by(func.lower(Product.name), Product.product_id))
+    return ProductPerformanceList(
+        weeks=weeks,
+        items=[
+            ProductPerformance(
+                **ProductMetadata.model_validate(product).model_dump(),
+                present_at_latest_machine_visit=product.product_id in present,
+                sales=SalesTotals(**totals.get(product.product_id, empty)),
+                weekly_units=[units.get(product.product_id, {}).get(week) for week in weeks],
+            )
+            for product in products
+        ],
+    )
 
 
 def list_products(

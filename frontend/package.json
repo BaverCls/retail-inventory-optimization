@@ -14,11 +14,11 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
-    "lucide-react": "^1.65.0",
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5",
-    "recharts": "^3.10.1"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

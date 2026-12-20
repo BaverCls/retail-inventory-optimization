@@ -135,6 +135,50 @@ def test_overview_uses_curated_slot_sales_and_matches_weekly_trend(client):
     assert sum(row["units_sold"] for row in rows) == overview["sales"]["units_sold"]
 
 
+def test_machine_snapshot_lists_final_slots_and_largest_assortment_change(client, dataset):
+    snapshot = client.get("/api/v1/overview/machine").json()
+    source = {s["slot_id"]: s for s in dataset.slot_visits if s["visit_id"] == snapshot["visit_id"]}
+    assert snapshot["visited_at"] == "2009-02-20T06:41:00"
+    assert len(snapshot["slots"]) == len(source) == 32
+    positions = [(slot["tray_number"], slot["column_number"]) for slot in snapshot["slots"]]
+    assert positions == sorted(positions)
+    for slot in snapshot["slots"]:
+        for field in ("product_id", "capacity", "arrival_stock", "ending_stock"):
+            assert slot[field] == source[slot["slot_id"]][field]
+
+    products, slots = {}, {}
+    for row in dataset.slot_visits:
+        products.setdefault(row["visit_id"], set()).add(row["product_id"])
+        slots[row["visit_id"]] = slots.get(row["visit_id"], 0) + 1
+    visits = sorted(dataset.visits, key=lambda row: (row["visited_at"], row["visit_id"]))
+    visits = [(row["visited_at"], row["visit_id"]) for row in visits]
+    changes = [
+        (len(products[new] - products[old]), len(products[old] - products[new]), at, slots[old], slots[new])
+        for (_, old), (at, new) in zip(visits, visits[1:])
+    ]
+    added, removed, at, before, after = max(changes, key=lambda change: change[0] + change[1])
+    assert snapshot["largest_assortment_change"] == {
+        "visited_at": at.isoformat(), "products_added": added, "products_removed": removed,
+        "slots_before": before, "slots_after": after,
+    }
+
+
+def test_product_performance_matches_detail_and_weekly_sales(client):
+    result = client.get("/api/v1/overview/products").json()
+    products = {item["product_id"]: item for item in result["items"]}
+    assert len(products) == 49
+    assert result["weeks"] == sorted(set(result["weeks"]))
+    assert sum(item["sales"]["units_sold"] for item in products.values()) == 78047
+    for product_id in (563, 6472):
+        item = products[product_id]
+        detail = client.get(f"/api/v1/products/{product_id}").json()
+        assert item["sales"] == detail["sales"]
+        assert item["present_at_latest_machine_visit"] == detail["present_at_latest_machine_visit"]
+        weekly = client.get(f"/api/v1/products/{product_id}/weekly-sales").json()
+        recorded = {w: u for w, u in zip(result["weeks"], item["weekly_units"], strict=True) if u is not None}
+        assert recorded == {row["week_start"]: row["units_sold"] for row in weekly}
+
+
 def test_products_filter_and_paginate(client):
     response = client.get("/api/v1/products", params={"search": "M&M", "category": "chocolate", "page_size": 1})
     assert response.status_code == 200

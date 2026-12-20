@@ -7,6 +7,8 @@ def test_read_paths_document_their_supported_errors():
         "/health": {"200"},
         "/api/v1/overview": {"200", "503"},
         "/api/v1/overview/weekly-sales": {"200", "503"},
+        "/api/v1/overview/machine": {"200", "503"},
+        "/api/v1/overview/products": {"200", "503"},
         "/api/v1/products": {"200", "422", "503"},
         "/api/v1/products/{product_id}": {"200", "404", "422", "503"},
         "/api/v1/products/{product_id}/weekly-sales": {"200", "404", "422", "503"},

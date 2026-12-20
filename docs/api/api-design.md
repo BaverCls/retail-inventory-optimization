@@ -10,6 +10,8 @@ port. [Backend setup](../../backend/README.md)
 | `GET /health` | `{"status":"ok"}` for process liveness, independently of database configuration |
 | `GET /api/v1/overview` | Machine ID, earliest and latest visit timestamps, visit count, historical catalog count, distinct products at the latest visit, sales totals, and empty-on-arrival rate |
 | `GET /api/v1/overview/weekly-sales` | Machine totals by Monday, oldest first |
+| `GET /api/v1/overview/machine` | Slots at the final recorded visit with product, capacity, arrival and ending stock, plus the visit whose product set changed most from the one before it |
+| `GET /api/v1/overview/products` | Whole catalog with sales totals and `weekly_units` aligned to one list of `weeks`; null marks a week without an observation |
 | `GET /api/v1/products` | Paginated catalog metadata with `items`, `page`, `page_size`, and `total` for the filtered catalog |
 | `GET /api/v1/products/{product_id}` | Product metadata, full-period sales totals, and latest documented stock observation if available |
 | `GET /api/v1/products/{product_id}/weekly-sales` | Product-week sales totals, distinct slot count, mean capacity, and mean unit price, oldest first |

@@ -1,43 +1,16 @@
-import { useLocale } from "../i18n/locale";
-import {
-  ChartNoAxesCombined,
-  ClipboardCheck,
-  FlaskConical,
-  PackageOpen,
-} from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { PageHeader, StatusBadge } from "../components/common/Ui";
+import { useLocale } from "../i18n/locale";
+import { AssortmentTab } from "./AssortmentPage";
 import { ForecastPage } from "./ForecastPage";
-import { AssortmentTab, ReplenishmentTab } from "./PlanningResults";
+import { ReplenishmentTab } from "./ReplenishmentPage";
 import { ScenariosPage } from "./ScenariosPage";
 
 const tabs = [
-  {
-    id: "forecast",
-    label: "forecast" as const,
-    icon: ChartNoAxesCombined,
-    panel: ForecastPage,
-  },
-  {
-    id: "assortment",
-    label: "assortment" as const,
-    icon: ClipboardCheck,
-    panel: AssortmentTab,
-  },
-  {
-    id: "replenishment",
-    label: "replenishment" as const,
-    icon: PackageOpen,
-    panel: ReplenishmentTab,
-  },
-  {
-    id: "scenario",
-    label: "scenario" as const,
-    icon: FlaskConical,
-    panel: ScenariosPage,
-    optional: true,
-  },
-];
+  { id: "forecast", label: "forecast", panel: ForecastPage, optional: false },
+  { id: "assortment", label: "assortment", panel: AssortmentTab, optional: false },
+  { id: "replenishment", label: "replenishment", panel: ReplenishmentTab, optional: false },
+  { id: "scenario", label: "scenario", panel: ScenariosPage, optional: true },
+] as const;
 
 export function PlanningPage() {
   const { t } = useLocale();
@@ -58,27 +31,20 @@ export function PlanningPage() {
 
   return (
     <>
-      <PageHeader
-        title={t("planning")}
-        description={t("planningDescription")}
-      />
-      <nav className="planning-tabs" aria-label={t("planningNav")}>
-        {tabs.map(({ id, label, icon: Icon, optional }) => (
-          <Link
-            key={id}
-            to={tabUrl(id)}
-            aria-current={id === activeTab.id ? "page" : undefined}
-            className={optional ? "optional-tab" : undefined}
-          >
-            <Icon size={17} aria-hidden="true" />
-            {t(label)}
-            {optional && <StatusBadge>{t("optional")}</StatusBadge>}
-          </Link>
-        ))}
-      </nav>
-      <div className="stack">
-        <ActivePanel />
+      <div className="page-head">
+        <div>
+          <h1>{t("planning")}</h1>
+          <p>{t("planningDescription")}</p>
+        </div>
+        <nav className="subnav" aria-label={t("planningNav")}>
+          {tabs.map(({ id, label, optional }) => (
+            <Link key={id} to={tabUrl(id)} aria-current={id === activeTab.id ? "page" : undefined}>
+              {t(label)}{optional && <small>({t("optional")})</small>}
+            </Link>
+          ))}
+        </nav>
       </div>
+      <ActivePanel />
     </>
   );
 }

@@ -2,8 +2,8 @@ import { apiClient } from "../api/client.ts";
 import type { AnalystAnswer, SavedPlan } from "../api/finalPlanning.ts";
 import type { Report4Detail, Report4Evaluation, Report4Horizon, Report4Planning, Report4Run } from "../api/historicalForecast.ts";
 import type {
-  CatalogProduct, ForecastDetail, ForecastSeries, ForecastSummary,
-  OptimizationDetail, OptimizationRun, Overview, Page, ProductDetail,
+  ForecastDetail, ForecastSeries, ForecastSummary,
+  MachineSnapshot, OptimizationDetail, OptimizationRun, Overview, Page, ProductDetail, ProductPerformanceList,
   ProductWeeklySales, ScenarioDetail, ScenarioSet, WeeklySales,
 } from "../api/types.ts";
 
@@ -14,15 +14,8 @@ export function createWorkspace(baseUrl?: string) {
   return {
     overview: (signal: AbortSignal) => get<Overview>("/overview", signal),
     weeklySales: (signal: AbortSignal) => get<WeeklySales[]>("/overview/weekly-sales", signal),
-    async catalog(signal: AbortSignal) {
-      const items: CatalogProduct[] = [];
-      // Load the full small catalog for category and final-visit filters.
-      for (let page = 1; ; page++) {
-        const response = await get<Page<CatalogProduct>>("/products", signal, { page, page_size: 100 });
-        items.push(...response.items);
-        if (!response.items.length || items.length >= response.total) return items;
-      }
-    },
+    machine: (signal: AbortSignal) => get<MachineSnapshot>("/overview/machine", signal),
+    productPerformance: (signal: AbortSignal) => get<ProductPerformanceList>("/overview/products", signal),
     async product(id: number, signal: AbortSignal) {
       const path = `/products/${id}`;
       const [detail, weekly] = await Promise.all([

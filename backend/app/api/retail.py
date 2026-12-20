@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 from app.api.errors import DATABASE_UNAVAILABLE, not_found
 from app.db.session import get_session
 from app.schemas.retail import (
+    MachineSnapshot,
     OverviewSummary,
     ProductDetail,
     ProductPage,
+    ProductPerformanceList,
     ProductWeeklySales,
     WeeklySales,
 )
@@ -29,6 +31,16 @@ def overview(session: DatabaseSession) -> OverviewSummary:
 @router.get("/overview/weekly-sales")
 def weekly_sales(session: DatabaseSession) -> list[WeeklySales]:
     return retail.weekly_sales(session)
+
+
+@router.get("/overview/machine")
+def machine_snapshot(session: DatabaseSession) -> MachineSnapshot:
+    return retail.machine_snapshot(session)
+
+
+@router.get("/overview/products")
+def product_performance(session: DatabaseSession) -> ProductPerformanceList:
+    return retail.product_performance(session)
 
 
 @router.get("/products")

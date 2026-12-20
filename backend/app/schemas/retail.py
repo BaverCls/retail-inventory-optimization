@@ -30,6 +30,34 @@ class WeeklySales(SalesTotals):
     week_start: date
 
 
+class MachineSlot(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    slot_id: str
+    tray_number: int
+    column_number: int
+    product_id: int
+    product_name: str
+    capacity: int
+    arrival_stock: int
+    ending_stock: int
+
+
+class AssortmentChange(BaseModel):
+    visited_at: datetime
+    products_added: int
+    products_removed: int
+    slots_before: int
+    slots_after: int
+
+
+class MachineSnapshot(BaseModel):
+    visit_id: int | None
+    visited_at: datetime | None
+    slots: list[MachineSlot]
+    largest_assortment_change: AssortmentChange | None
+
+
 class ProductWeeklySales(WeeklySales):
     distinct_slots: int
     average_slot_capacity: Decimal
@@ -47,6 +75,16 @@ class ProductMetadata(BaseModel):
 
 class CatalogProduct(ProductMetadata):
     present_at_latest_machine_visit: bool
+
+
+class ProductPerformance(CatalogProduct):
+    sales: SalesTotals
+    weekly_units: list[int | None]
+
+
+class ProductPerformanceList(BaseModel):
+    weeks: list[date]
+    items: list[ProductPerformance]
 
 
 class ProductPage(BaseModel):
