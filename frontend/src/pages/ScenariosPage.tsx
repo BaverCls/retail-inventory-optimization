@@ -132,7 +132,7 @@ function scenarioLabel(t: Translate, item: ScenarioSummary, language: "en" | "tr
   const visits = t("visitsPerWeek", { visits: item.visits_per_week });
   switch (item.scenario_id[0]) {
     case "A": return visits;
-    case "B": return visits + ", " + phrase(t, baseGroup(item.group));
+    case "B": return visits + ", " + phrase(t, baseGroup(item.group)).replace(/^./, (first) => first.toLocaleLowerCase(language));
     case "C": return demand;
     case "D": return demand + ", " + visits;
     case "E": return phrase(t, item.replenishment_policy) + ", " + demand;
@@ -298,7 +298,7 @@ function ScenarioInputs({ data, scenario }: { data: ScenarioSet; scenario: Scena
         })}</dd></div>
         <div><dt>{t("scPolicy")}</dt><dd>{phrase(t, scenario.replenishment_policy)}</dd></div>
         <div><dt>{t("scMultiplier")}</dt><dd>×{two(scenario.demand_multiplier)}, p = {two(scenario.walk_away_prob)}</dd></div>
-        <div><dt>{t("scScenario")}</dt><dd>{scenario.scenario_id}: {scenario.description}</dd></div>
+        <div><dt>{t("scScenario")}</dt><dd>{scenario.scenario_id}: {scenario.description.replace("IE-2 DP", "Optimized").replaceAll("IE-2 ", "")}</dd></div>
       </dl>
       <details style={{ marginTop: 14 }}>
         <summary>{t("scInputs")}</summary>
